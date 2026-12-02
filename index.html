@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#efe3bf">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Your Highest Timeline</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -40,7 +40,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
 <script type="module">
@@ -1086,6 +1086,346 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
 @media(max-width:600px){.sec-headline{font-size:24px;}}
 /* checkboxes: crisp gold tick on charcoal */
 .chk{border-radius:5px}
+
+/* ═══════════════════ LIGHT MODE OVERHAUL — airy, streamlined ═══════════════════ */
+:root{
+  --y:#f5c518; --y2:rgba(245,197,24,.15); --y3:rgba(245,197,24,.55);
+  --gold:#e0a400; --gold-soft:#f5c518; --gold-pale:#fff3c4; --gold-glow:rgba(245,197,24,.45);
+  --bg:#f4f4f0; --bg2:#ffffff; --bg3:#f8f8f4; --bg4:#f1f1ec; --bg5:#e9e9e3;
+  --b:#e7e7e0; --b2:#dddcd4; --b3:#c6c6bd;
+  --t:#1b1b19; --t2:#6c6c66; --t3:#9c9c94;
+  --green:#12a066; --coral:#e0484d; --blue:#3a6fd0; --purple:#875cf5; --orange:#dd6a1c;
+}
+body{background:radial-gradient(ellipse 1100px 560px at 50% -16%,rgba(245,197,24,.12),transparent 60%),var(--bg);}
+body::before{opacity:.012}
+::selection{background:rgba(245,197,24,.3)}
+.topbar{background:rgba(255,255,255,.86);border:1px solid var(--b);border-bottom:1px solid var(--b2)}
+.topbar-left svg{filter:none}
+.topbar-title{background:none;-webkit-text-fill-color:var(--t);color:var(--t)}
+.topbar-title span{-webkit-text-fill-color:var(--gold);color:var(--gold)}
+.clock{color:var(--t)}
+.topbar-overall-pct{color:var(--gold)}
+.card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
+  background:var(--bg2);border:1px solid var(--b);
+  box-shadow:0 1px 2px rgba(20,20,17,.04),0 14px 30px -24px rgba(20,20,17,.3);
+}
+.card:hover{border-color:var(--y3)}
+.card-title{color:var(--t2)}
+.section-divider{
+  background:linear-gradient(100deg,rgba(245,197,24,.2),rgba(245,197,24,.05) 55%,transparent);
+  border:1px solid var(--b);border-left:5px solid var(--gold);
+  box-shadow:0 1px 2px rgba(20,20,17,.03);
+}
+.section-divider::after{opacity:.3}
+.sec-eyebrow{color:var(--gold)}
+.sec-headline{color:var(--t);text-shadow:none}
+.big-stat{color:var(--t);text-shadow:none}
+.goal-pill{background:var(--bg3);border:1px solid var(--y3);color:var(--t)}
+.goal-pill:hover{background:var(--y2);border-color:var(--gold)}
+.goal-pill.done{color:var(--t3)}
+.goal-pill.done .g-chk{background:var(--green);border-color:var(--green)}
+.sec-track,.prog-track,.hours-bar-wrap,.bal-bar{background:#ededdf}
+.sec-fill,.prog-fill,.hours-bar{background:linear-gradient(90deg,var(--gold-soft),var(--gold))!important}
+.chk{border-color:var(--b3);background:#fff}
+.chk.done{background:var(--y);border-color:var(--gold)}
+.chk.done::after{border-color:#241c00}
+.inp,.jta,.plan-ta,select{background:#fff;border:1px solid var(--b2);color:var(--t)}
+.inp::placeholder,.jta::placeholder,.plan-ta::placeholder{color:var(--t3)}
+.inp:focus,.jta:focus,.plan-ta:focus{border-color:var(--gold)}
+.btn-y,.modal-confirm{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#241c00;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 14px -6px rgba(224,164,0,.5)}
+.btn-ghost{background:#fff;border:1px solid var(--b2);color:var(--t2)}
+.btn-ghost:hover{color:var(--gold);border-color:var(--gold)}
+a[href="kundalini.html"]{color:var(--gold)!important;background:var(--y2)!important;border-color:var(--y3)!important}
+.toast{background:#fff;border-color:var(--gold);box-shadow:0 0 30px -10px var(--gold-glow),0 10px 30px rgba(20,20,17,.18)}
+.viewing-past,.burst-now{background:rgba(245,197,24,.14);border-color:var(--y3);color:var(--gold)}
+.task-row.pace-now{background:rgba(245,197,24,.14)}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#d6d6cd;border:2px solid var(--bg)}
+html::-webkit-scrollbar-thumb:active{background:var(--gold)}
+
+/* ═══════════════════ SHAPE REWORK — softer, borderless, pill forms ═══════════════════ */
+:root{--r:22px;}
+/* cards → borderless floating tiles, bigger radius, airier */
+.card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
+  border:none!important;border-radius:22px;padding:18px 20px;
+  box-shadow:0 2px 5px rgba(20,20,17,.03),0 12px 32px -18px rgba(20,20,17,.2);
+}
+.card:hover{box-shadow:0 2px 5px rgba(20,20,17,.05),0 16px 38px -16px rgba(20,20,17,.28)}
+.card::before,.mission-banner::before,.goals-banner::before,.plan-card::before{display:none!important}
+/* section headers → drop the boxed band, clean header with a gold tab */
+.section-divider{
+  background:none!important;border:none!important;box-shadow:none!important;
+  border-radius:0;padding:0 0 10px 16px;margin:36px 0 14px;position:relative;
+  border-bottom:1px solid var(--b)!important;
+}
+.section-divider::before{content:'';position:absolute;left:0;top:0;height:calc(100% - 14px);width:6px;
+  border-radius:99px;background:linear-gradient(var(--gold-soft),var(--gold));}
+.section-divider::after{display:none!important}
+.sec-eyebrow{color:var(--gold);letter-spacing:.32em}
+.sec-headline{color:var(--t)}
+/* fully-rounded pills + buttons */
+.btn,.btn-y,.btn-ghost,.btn-sm,.modal-confirm,.modal-cancel,.goal-pill,.fpill,.tag-pill,
+.day-nav-today,.day-nav-btn,.trend-rng,.collapse-btn,.timer-btn,.min-chip,.stop-yn,.mood-chip{
+  border-radius:999px!important;
+}
+/* circular checkboxes */
+.chk{border-radius:50%!important;width:19px;height:19px;}
+.chk.done::after{top:3px;left:5px;}
+/* thicker, rounder progress bars */
+.sec-track,.prog-track,.hours-bar-wrap,.bal-bar{height:8px;border-radius:99px;}
+.sec-fill,.prog-fill,.hours-bar{border-radius:99px;}
+/* softer inputs */
+.inp,.jta,.plan-ta,select{border-radius:14px;}
+/* topbar → rounded island */
+.topbar{border:none!important;border-radius:0 0 24px 24px;box-shadow:0 10px 26px -18px rgba(20,20,17,.22);}
+/* task rows: lighter divider */
+.task-row{border-bottom:1px solid var(--b);}
+
+/* ═══════════════ CONTEMPLATION LOOK — editorial, serif heads, teal accent ═══════════════ */
+:root{
+  /* calm teal replaces gold across all accents */
+  --y:#1f9e8f; --y2:rgba(31,158,143,.10); --y3:rgba(31,158,143,.42);
+  --gold:#1b8e82; --gold-soft:#27b3a4; --gold-pale:#d9f0ec; --gold-glow:rgba(31,158,143,.3);
+  --biz:#1b8e82;
+  /* warm paper, near-black ink, soft hairlines */
+  --bg:#f6f5f1; --bg2:#ffffff; --bg3:#faf9f5; --bg4:#f1f0ea; --bg5:#e9e8e1;
+  --b:#ebe9e2; --b2:#e0ded5; --b3:#cdcbc1;
+  --t:#1d1d1a; --t2:#767469; --t3:#a5a399;
+  --serif:'Fraunces',Georgia,serif;
+}
+body{background:var(--bg)!important;}
+body::before{display:none!important}
+::selection{background:rgba(31,158,143,.22)}
+/* topbar: clean white, serif wordmark, lowercase elegance */
+.topbar{background:rgba(255,255,255,.9)!important;border:none!important;border-bottom:1px solid var(--b)!important;border-radius:0!important;box-shadow:none!important}
+.topbar-title{font-family:var(--serif);font-weight:600;letter-spacing:0;text-transform:none;font-size:21px;color:var(--t);-webkit-text-fill-color:var(--t)}
+.topbar-title span{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.clock{font-family:var(--mono);color:var(--t2);font-weight:500}
+/* section headers: big elegant serif, airy, hairline rule only */
+.section-divider{background:none!important;border:none!important;border-bottom:1px solid var(--b)!important;
+  box-shadow:none!important;border-radius:0!important;padding:0 0 13px 0!important;margin:48px 0 20px!important;}
+.section-divider::before{display:none!important}
+.section-divider::after{display:none!important}
+.sec-eyebrow{color:var(--gold);letter-spacing:.26em;font-weight:600;margin-bottom:8px;font-family:var(--bodyfont)}
+.sec-headline{font-family:var(--serif)!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;font-size:33px;color:var(--t)!important;text-shadow:none!important;line-height:1.05}
+@media(max-width:600px){.sec-headline{font-size:26px}}
+/* cards: minimal paper tiles, soft, airy */
+.card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
+  background:var(--bg2)!important;border:1px solid var(--b)!important;border-radius:18px!important;
+  box-shadow:0 1px 2px rgba(25,25,20,.02),0 20px 44px -32px rgba(25,25,20,.2)!important;padding:21px 22px!important;
+}
+.card:hover{border-color:var(--b2)!important;box-shadow:0 1px 2px rgba(25,25,20,.03),0 22px 48px -30px rgba(25,25,20,.26)!important}
+.card-title{font-family:var(--serif);font-weight:600;text-transform:none;letter-spacing:0;font-size:15px;color:var(--t)}
+.card-title .dot{width:6px;height:6px;box-shadow:none}
+/* buttons: teal pill primary, quiet ghost */
+.btn-y,.modal-confirm{background:var(--gold)!important;color:#fff!important;box-shadow:none!important}
+.btn-ghost{background:#fff!important;border:1px solid var(--b2)!important;color:var(--t2)!important}
+.btn-ghost:hover{border-color:var(--gold)!important;color:var(--gold)!important}
+/* big numbers: serif ink */
+.big-stat{font-family:var(--serif);color:var(--t)!important;text-shadow:none!important;font-weight:600}
+/* progress: teal on warm track */
+.sec-track,.prog-track,.hours-bar-wrap,.bal-bar{background:#ece9e1!important}
+.sec-fill,.prog-fill,.hours-bar{background:var(--gold)!important}
+/* checkboxes: teal tick */
+.chk{border-color:var(--b3)!important;background:#fff!important}
+.chk.done{background:var(--gold)!important;border-color:var(--gold)!important}
+.chk.done::after{border-color:#fff!important}
+/* goal pills */
+.goal-pill{background:var(--bg3)!important;border:1px solid var(--b2)!important;color:var(--t)!important}
+.goal-pill:hover{border-color:var(--gold)!important}
+.goal-pill.done .g-chk{background:var(--green)!important;border-color:var(--green)!important}
+/* inputs: clean paper wells */
+.inp,.jta,.plan-ta,select{background:#fff!important;border:1px solid var(--b2)!important;color:var(--t)!important;border-radius:12px!important}
+.inp:focus,.jta:focus,.plan-ta:focus{border-color:var(--gold)!important}
+/* scrollbar: quiet */
+::-webkit-scrollbar-thumb{background:#d7d5cb!important}
+html::-webkit-scrollbar-thumb:active{background:var(--gold)!important}
+
+/* ═══════════════ PASTEL YELLOW — soft, rounded, puffy cards ═══════════════ */
+:root{
+  /* warm honey accent (visible) + pastel yellow tints */
+  --y:#f5c21f; --y2:rgba(245,194,31,.16); --y3:rgba(240,175,0,.38);
+  --gold:#eca700; --gold-soft:#ffcc33; --gold-pale:#fff0bf; --gold-glow:rgba(245,194,31,.4);
+  --biz:#eca700;
+  /* buttery pastel bg, soft warm white cards, warm ink */
+  --bg:#fbf1c8; --bg2:#fffdf6; --bg3:#fdf7df; --bg4:#f8efce; --bg5:#f2e6bf;
+  --b:#f3e8c4; --b2:#ecdfb4; --b3:#ddcf9f;
+  --t:#2b2820; --t2:#8c856f; --t3:#b6ae94;
+  --serif:'Montserrat',sans-serif;
+}
+body{background:
+  radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,214,70,.4), transparent 55%),
+  radial-gradient(ellipse 800px 480px at 100% 8%, rgba(255,235,160,.35), transparent 55%),
+  var(--bg)!important;}
+body::before{display:none!important}
+::selection{background:rgba(245,194,31,.3)}
+/* topbar: soft cream, rounded, back to clean bold sans */
+.topbar{background:rgba(255,253,246,.88)!important;border:none!important;border-bottom:1px solid var(--b)!important;
+  border-radius:0 0 22px 22px!important;box-shadow:0 10px 26px -18px rgba(190,160,40,.3)!important}
+.topbar-title{font-family:var(--bodyfont)!important;font-weight:800!important;text-transform:uppercase!important;
+  letter-spacing:.04em!important;font-size:16px!important;color:var(--t)!important;-webkit-text-fill-color:var(--t)!important}
+.topbar-title span{color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important}
+.clock{color:var(--t)!important}
+/* section headers: clean bold sans, soft, airy */
+.sec-headline{font-family:var(--bodyfont)!important;font-weight:800!important;text-transform:uppercase!important;
+  letter-spacing:.01em!important;font-size:26px!important;color:var(--t)!important}
+.sec-eyebrow{color:var(--gold)!important}
+.section-divider{border-bottom:1px solid var(--b)!important;margin:40px 0 18px!important;padding:0 0 11px 0!important}
+/* cards: PUFFY soft white tiles, big radius, diffuse warm shadow */
+.card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
+  background:var(--bg2)!important;border:1px solid var(--b)!important;border-radius:24px!important;
+  box-shadow:0 2px 6px rgba(190,160,40,.06),0 16px 40px -22px rgba(190,160,40,.3)!important;padding:20px 22px!important;
+}
+.card:hover{border-color:var(--b2)!important;box-shadow:0 2px 6px rgba(190,160,40,.08),0 20px 46px -20px rgba(190,160,40,.38)!important}
+.card-title{font-family:var(--bodyfont)!important;font-weight:700!important;font-size:12px!important;
+  text-transform:uppercase!important;letter-spacing:.09em!important;color:var(--t2)!important}
+.card-title .dot{box-shadow:0 0 0 4px var(--y2)!important}
+/* buttons: honey pill, soft */
+.btn-y,.modal-confirm{background:linear-gradient(180deg,var(--gold-soft),var(--gold))!important;color:#2b2200!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 18px -8px rgba(236,167,0,.6)!important;border-radius:999px!important}
+.btn-ghost{background:#fff!important;border:1px solid var(--b2)!important;color:var(--t2)!important;border-radius:999px!important}
+.btn-ghost:hover{border-color:var(--gold)!important;color:var(--gold)!important}
+/* big numbers: bold sans ink */
+.big-stat{font-family:var(--bodyfont)!important;font-weight:800!important;color:var(--t)!important}
+/* progress: honey on pale track */
+.sec-track,.prog-track,.hours-bar-wrap,.bal-bar{background:#f1e6bf!important;border-radius:99px!important}
+.sec-fill,.prog-fill,.hours-bar{background:linear-gradient(90deg,var(--gold-soft),var(--gold))!important;border-radius:99px!important}
+/* checkboxes: honey tick */
+.chk{border-color:var(--b3)!important;background:#fff!important}
+.chk.done{background:var(--gold)!important;border-color:var(--gold)!important}
+.chk.done::after{border-color:#fff!important}
+/* goal pills + chips: soft pastel */
+.goal-pill{background:var(--bg3)!important;border:1px solid var(--b2)!important;color:var(--t)!important}
+.goal-pill:hover{border-color:var(--gold)!important;background:var(--y2)!important}
+.goal-pill.done .g-chk{background:var(--green)!important;border-color:var(--green)!important}
+/* inputs: soft rounded cream wells */
+.inp,.jta,.plan-ta,select{background:#fffdf6!important;border:1px solid var(--b2)!important;color:var(--t)!important;border-radius:14px!important}
+.inp:focus,.jta:focus,.plan-ta:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px var(--y2)!important}
+.inp::placeholder,.jta::placeholder,.plan-ta::placeholder{color:var(--t3)!important}
+/* task rows: soft hairline */
+.task-row{border-bottom:1px solid var(--b)!important}
+::-webkit-scrollbar-thumb{background:#e6d7a6!important}
+
+/* ═══════════════ CONTROLS RESHAPE — soft bubble buttons, chips, toggles ═══════════════ */
+/* every button: rounded bubble, gentle press */
+.btn{border-radius:999px!important;font-weight:700!important;border:none!important;
+  transition:transform .08s ease,box-shadow .15s ease,background .15s ease,color .15s ease!important;}
+.btn:active{transform:translateY(1px)!important}
+.btn-sm{padding:7px 14px!important;font-size:11px!important}
+/* secondary → soft cream bubble, no outline */
+.btn-ghost{background:var(--bg4)!important;border:none!important;color:var(--t2)!important;
+  box-shadow:inset 0 0 0 1px rgba(80,60,0,.04)!important}
+.btn-ghost:hover{background:var(--y2)!important;color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--y3)!important}
+/* primary → chunky soft honey */
+.btn-y,.modal-confirm{background:linear-gradient(180deg,var(--gold-soft),var(--gold))!important;color:#2b2200!important;
+  box-shadow:0 2px 0 rgba(200,140,0,.3),0 9px 18px -7px rgba(236,167,0,.55)!important}
+.btn-y:active,.modal-confirm:active{box-shadow:0 1px 0 rgba(200,140,0,.3)!important}
+/* day nav → soft bubbles */
+.day-nav-btn,.day-nav-today{border-radius:999px!important;border:none!important;background:var(--bg4)!important;
+  color:var(--t2)!important;font-weight:700!important;padding:7px 15px!important;box-shadow:inset 0 0 0 1px rgba(80,60,0,.04)!important}
+.day-nav-today{background:linear-gradient(180deg,var(--gold-soft),var(--gold))!important;color:#2b2200!important;box-shadow:0 6px 14px -6px rgba(236,167,0,.5)!important}
+.day-nav-label{font-weight:800!important;color:var(--t)!important}
+/* mood chips → pillowy bubbles, filled honey when active */
+.mood-chip{border-radius:999px!important;border:none!important;background:var(--bg4)!important;color:var(--t2)!important;
+  padding:7px 13px!important;font-weight:700!important;box-shadow:inset 0 0 0 1px rgba(80,60,0,.04)!important;transition:all .12s!important}
+.mood-chip:hover{background:var(--y2)!important}
+.mood-chip.active{background:linear-gradient(180deg,var(--gold-soft),var(--gold))!important;color:#2b2200!important;box-shadow:0 5px 12px -5px rgba(236,167,0,.5)!important}
+/* self-check / tag / type / goal / money / wdw / time / min chips → unified soft bubbles */
+.fpill,.tag-pill,.type-pill,.money-pill,.wdw-chip,.time-chip,.min-chip,.stop-yn{
+  border-radius:999px!important;border:none!important;background:var(--bg4)!important;color:var(--t2)!important;
+  box-shadow:inset 0 0 0 1px rgba(80,60,0,.04)!important;font-weight:700!important}
+.fpill.active,.tag-pill.client,.money-pill.has,.stop-yn.on{
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold))!important;color:#2b2200!important;box-shadow:0 4px 10px -4px rgba(236,167,0,.5)!important}
+/* count badges → soft honey pills */
+.rtp-count-badge,.client-count,.tg-count,.clock{background:transparent!important}
+.rtp-count-badge,.client-count,.tg-count{background:var(--y2)!important;color:var(--gold)!important;border-radius:999px!important;padding:2px 9px!important;font-weight:800!important}
+/* checkboxes → soft tinted ring, chunky honey when done */
+.chk{border-radius:50%!important;border:2px solid var(--b3)!important;background:#fffdf6!important;transition:all .12s!important}
+.chk:hover{border-color:var(--gold)!important}
+.chk.done{background:var(--gold)!important;border-color:var(--gold)!important;box-shadow:0 3px 8px -3px rgba(236,167,0,.6)!important}
+.chk.done::after{border-color:#fff!important}
+/* drag handle → quieter dots */
+.drag-handle{color:var(--t3)!important;opacity:.5!important}
+/* delete × → soft round hover */
+.task-del{border-radius:50%!important;width:22px!important;height:22px!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;color:var(--t3)!important;transition:all .12s!important}
+.task-del:hover{background:rgba(224,72,77,.12)!important;color:var(--coral)!important;opacity:1!important}
+/* history/collapse toggles → soft bubble row */
+.jh-toggle{border-radius:14px!important;background:var(--bg3)!important;padding:9px 13px!important;transition:background .12s!important}
+.jh-toggle:hover{background:var(--y2)!important}
+/* card accent dot → soft tinted halo */
+.card-title .dot{box-shadow:0 0 0 4px var(--y2)!important}
+/* add-row inputs blend in */
+.add-row .inp{background:var(--bg3)!important}
+
+/* ═══════════════════════ 8-BIT VINTAGE — pixel fonts, hard edges, CRT ═══════════════════════ */
+:root{
+  --y:#e3a81a; --y2:rgba(227,168,26,.22); --y3:#b9850f;
+  --gold:#cf960f; --gold-soft:#f0c13a; --gold-pale:#f6e2a2; --gold-glow:rgba(227,168,26,.4);
+  --biz:#cf960f;
+  --bg:#efe3bf; --bg2:#fbf3d6; --bg3:#f3e8c2; --bg4:#ecdfb0; --bg5:#e2d19c;
+  --b:#3a2d17; --b2:#3a2d17; --b3:#6b5630;
+  --t:#3a2d17; --t2:#7c6a3f; --t3:#a28a55;
+  --ink:#3a2d17;
+  --pixbody:'Pixelify Sans','Montserrat',sans-serif; --pixhead:'Press Start 2P',monospace;
+}
+*{border-radius:0!important}
+body{background:var(--bg)!important;font-family:var(--pixbody)!important;color:var(--t);}
+body::before{display:none!important}
+/* faint CRT scanlines */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.05;
+  background:repeating-linear-gradient(0deg,#000 0,#000 1px,transparent 1px,transparent 3px);}
+::selection{background:var(--gold);color:var(--ink)}
+/* topbar: solid parchment, thick base rule, pixel wordmark */
+.topbar{background:var(--bg2)!important;border:none!important;border-bottom:3px solid var(--ink)!important;box-shadow:none!important}
+.topbar-title{font-family:var(--pixhead)!important;font-size:12px!important;letter-spacing:0!important;text-transform:uppercase!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+.topbar-title span{color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important}
+.clock{font-family:var(--mono)!important;color:var(--ink)!important;font-weight:700!important}
+/* section headers: Press Start pixel heading, thick rule */
+.sec-headline{font-family:var(--pixhead)!important;font-size:17px!important;line-height:1.35!important;text-transform:uppercase!important;letter-spacing:0!important;color:var(--ink)!important;text-shadow:none!important}
+@media(max-width:600px){.sec-headline{font-size:12px!important}}
+.sec-eyebrow{font-family:var(--pixbody)!important;color:var(--gold)!important;font-weight:700!important;letter-spacing:.14em!important}
+.section-divider{background:none!important;border:none!important;border-bottom:3px solid var(--ink)!important;box-shadow:none!important;padding:0 0 11px 0!important;margin:42px 0 18px!important}
+.section-divider::before,.section-divider::after{display:none!important}
+/* cards: thick border + hard offset drop shadow */
+.card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
+  background:var(--bg2)!important;border:2px solid var(--ink)!important;box-shadow:4px 4px 0 var(--ink)!important;padding:16px 18px!important;}
+.card:hover{border-color:var(--ink)!important;box-shadow:5px 5px 0 var(--ink)!important}
+.card-title{font-family:var(--pixbody)!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.03em!important;color:var(--ink)!important;font-size:13px!important}
+.card-title .dot{box-shadow:none!important;border:1px solid var(--ink)!important}
+/* buttons: hard-edged, offset shadow, sink on press */
+.btn{font-family:var(--pixbody)!important;font-weight:700!important;border:2px solid var(--ink)!important;box-shadow:2px 2px 0 var(--ink)!important;text-transform:uppercase!important;transition:none!important}
+.btn:active{box-shadow:0 0 0 var(--ink)!important;transform:translate(2px,2px)!important}
+.btn-ghost{background:var(--bg2)!important;color:var(--ink)!important}
+.btn-ghost:hover{background:var(--gold-pale)!important;color:var(--ink)!important}
+.btn-y,.modal-confirm{background:var(--gold)!important;color:var(--ink)!important}
+/* chips / pills / nav: square bordered, fill gold when active */
+.mood-chip,.fpill,.tag-pill,.type-pill,.money-pill,.goal-pill,.wdw-chip,.time-chip,.min-chip,.stop-yn,.day-nav-btn,.day-nav-today{
+  font-family:var(--pixbody)!important;border:2px solid var(--ink)!important;box-shadow:2px 2px 0 var(--ink)!important;background:var(--bg2)!important;color:var(--ink)!important;font-weight:700!important}
+.mood-chip.active,.fpill.active,.day-nav-today,.money-pill.has,.tag-pill.client,.stop-yn.on{background:var(--gold)!important;color:var(--ink)!important}
+.day-nav-label{font-family:var(--pixbody)!important;font-weight:700!important;color:var(--ink)!important}
+/* progress: blocky bordered bar */
+.sec-track,.prog-track,.hours-bar-wrap,.bal-bar{background:var(--bg4)!important;border:2px solid var(--ink)!important;height:13px!important}
+.sec-fill,.prog-fill,.hours-bar{background:var(--gold)!important}
+/* checkboxes: square pixel box */
+.chk{border:2px solid var(--ink)!important;background:var(--bg2)!important;width:18px!important;height:18px!important}
+.chk:hover{background:var(--gold-pale)!important}
+.chk.done{background:var(--gold)!important;border-color:var(--ink)!important;box-shadow:none!important}
+.chk.done::after{border-color:var(--ink)!important}
+/* inputs: inset pixel wells */
+.inp,.jta,.plan-ta,select{background:var(--bg2)!important;border:2px solid var(--ink)!important;color:var(--ink)!important;font-family:var(--pixbody)!important;box-shadow:inset 2px 2px 0 rgba(58,45,23,.12)!important}
+.inp:focus,.jta:focus,.plan-ta:focus{border-color:var(--ink)!important;box-shadow:inset 2px 2px 0 var(--gold)!important}
+.inp::placeholder,.jta::placeholder,.plan-ta::placeholder{color:var(--t3)!important}
+/* big numbers: mono pixel */
+.big-stat{font-family:var(--mono)!important;font-weight:700!important;color:var(--ink)!important}
+/* badges */
+.rtp-count-badge,.client-count,.tg-count{background:var(--gold)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
+.task-del{color:var(--ink)!important}
+.task-del:hover{background:var(--gold)!important;color:var(--ink)!important}
+.task-row{border-bottom:2px solid var(--ink)!important}
+.jh-toggle{border:2px solid var(--ink)!important;background:var(--bg2)!important;box-shadow:2px 2px 0 var(--ink)!important}
+::-webkit-scrollbar-thumb{background:var(--ink)!important;border:none!important}
 </style>
 
 </head>
@@ -1095,9 +1435,8 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
 <!-- TOP BAR -->
 <div class="topbar">
   <div class="topbar-left">
-    <svg width="30" height="30" viewBox="0 0 100 100" style="flex-shrink:0;" aria-label="UTS sun logo"><polygon fill="var(--y)" points="50.0,0.0 55.6,14.4 65.5,2.4 66.3,17.9 79.4,9.5 75.5,24.5 90.5,20.6 82.1,33.7 97.6,34.5 85.6,44.4 100.0,50.0 85.6,55.6 97.6,65.5 82.1,66.3 90.5,79.4 75.5,75.5 79.4,90.5 66.3,82.1 65.5,97.6 55.6,85.6 50.0,100.0 44.4,85.6 34.5,97.6 33.7,82.1 20.6,90.5 24.5,75.5 9.5,79.4 17.9,66.3 2.4,65.5 14.4,55.6 0.0,50.0 14.4,44.4 2.4,34.5 17.9,33.7 9.5,20.6 24.5,24.5 20.6,9.5 33.7,17.9 34.5,2.4 44.4,14.4"/><circle cx="50" cy="50" r="30" fill="#fdfbf4"/><rect x="40" y="38" width="6.5" height="12" rx="3.25" fill="var(--y)"/><rect x="53.5" y="38" width="6.5" height="12" rx="3.25" fill="var(--y)"/><path d="M 38 57 A 12 12 0 0 0 62 57" stroke="var(--y)" stroke-width="6.5" stroke-linecap="round" fill="none"/></svg>
+    <img src="./icons/logo-white.png" alt="UTS" style="width:30px;height:30px;flex-shrink:0;background:var(--ink,#3a2d17);border-radius:4px;padding:3px;box-sizing:border-box;object-fit:contain;">
     <div class="topbar-title">YOUR <span style="color:var(--y);">HIGHEST</span> TIMELINE</div>
-    <a href="kundalini.html" style="font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 13px;border-radius:99px;color:var(--y);background:var(--y2);border:1px solid var(--y3);text-decoration:none;white-space:nowrap;">🌀 Kundalini</a>
     <div class="clock" id="clock">00:00:00</div>
     <div class="topbar-date" id="topDate"></div>
   </div>
@@ -1592,6 +1931,16 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
   </div>
 </div>
 
+<!-- ═══ INTIMACY TRACKER — daily log + correlation vs completion & revenue ═══ -->
+<div class="card" id="cardIntimacy" style="margin-bottom:10px;">
+  <div class="card-hd">
+    <div class="card-title"><span class="dot" style="background:var(--coral)"></span>🔥 Intimacy</div>
+  </div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log the day — see how it tracks with your completion and money.</div>
+  <div id="intimacyBtns" style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;"></div>
+  <div id="intimacyCorr"></div>
+</div>
+
 <div id="moneyZone">
 <div class="section-divider">
   <div class="sec-eyebrow">💵 Fuel</div>
@@ -1727,7 +2076,7 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
   </div>
 </div>
 
-<div style="margin-bottom:10px;">
+<div style="margin-bottom:10px;" id="cardEveningJournal">
 <div class="card">
   <div class="card-title" style="margin-bottom:6px;"><span class="dot" style="background:var(--pink)"></span>Evening Journal</div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--b2);border-radius:8px;">
@@ -3182,9 +3531,10 @@ function ensureTimedTasks(){
   if(changed)sv('evening',evening);
   // Wake up → 6:00am; add the task if the morning list doesn't have one
   var mChanged=false;
+  // Wake up → stamp the actual wake time, no fixed target (no late/early vs 6am)
   var wake=morning.find(function(t){return /wake/i.test(t.name);});
-  if(wake){if(parseClock(wake.dur)===null){wake.dur='6:00am';mChanged=true;}}
-  else{morning.unshift({id:'m'+Date.now(),name:'Wake up',dur:'6:00am'});mChanged=true;}
+  if(wake){if(parseClock(wake.dur)!==null){wake.dur='';mChanged=true;}}
+  else{morning.unshift({id:'m'+Date.now(),name:'Wake up',dur:''});mChanged=true;}
   if(mChanged)sv('morning',morning);
 }
 function togglePersonal(btn){
@@ -3397,6 +3747,42 @@ function openAddTodo(){
 
 // -- SMOKE-FREE STREAKS ----------------------------------------------------------
 let smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
+let intimacyLog=ld('intimacyLog',{});
+const INTIMACY=[{k:'none',l:'No Sex',e:'🚫'},{k:'solo',l:'Solo',e:'✋'},{k:'sex',l:'Sex',e:'❤️'}];
+function setIntimacy(state){
+  var k=viewKey();
+  if(intimacyLog[k]===state)delete intimacyLog[k];else intimacyLog[k]=state;
+  sv('intimacyLog',intimacyLog);
+  renderIntimacy();
+}
+function renderIntimacy(){
+  var bt=document.getElementById('intimacyBtns');if(!bt)return;
+  var k=viewKey();var cur=intimacyLog[k];
+  bt.innerHTML=INTIMACY.map(function(o){
+    var on=cur===o.k;
+    return '<button class="btn btn-sm '+(on?'btn-y':'btn-ghost')+'" style="flex:1;min-width:92px;" onclick="setIntimacy(\''+o.k+'\')">'+o.e+' '+o.l+'</button>';
+  }).join('');
+  var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+  var stats={};INTIMACY.forEach(function(o){stats[o.k]={n:0,pct:0,rev:0};});
+  Object.keys(intimacyLog).forEach(function(d){
+    var s=intimacyLog[d];if(!stats[s])return;
+    stats[s].n++;try{stats[s].pct+=computeDayPct(d).pct;}catch(e){}stats[s].rev+=(revByDay[d]||0);
+  });
+  var rows=INTIMACY.map(function(o){
+    var s=stats[o.k];if(!s.n)return '';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b);flex-wrap:wrap;">'
+      +'<span style="min-width:92px;font-weight:700;font-size:12px;">'+o.e+' '+o.l+'</span>'
+      +'<span style="font-size:11px;color:var(--t2);">'+s.n+' day'+(s.n===1?'':'s')+'</span>'
+      +'<span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(s.pct/s.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span>'
+      +'<span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(s.rev/s.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span>'
+      +'</div>';
+  }).join('');
+  var tot=Object.keys(intimacyLog).length;
+  var corr=document.getElementById('intimacyCorr');if(!corr)return;
+  corr.innerHTML=tot<3
+    ?'<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and the breakdown vs your money &amp; completion shows up here.</div>'
+    :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:2px 0 1px;">By state &mdash; avg day completion &amp; revenue</div>'+rows;
+}
 const SMOKE_KINDS=[{key:'alcohol',label:'Alcohol &#127866;'},{key:'tobacco',label:'Tobacco &#128684;'},{key:'weed',label:'Weed &#127807;'}];
 
 function sunSVG(on){
@@ -7717,6 +8103,20 @@ function doExport() {
   });
   if(!stopDays.length)push('  (no answers in range)');
 
+  // ============================== INTIMACY ==============================
+  hdr('INTIMACY (vs day completion & revenue)');
+  (function(){
+    var il=ld('intimacyLog',{});var keys=Object.keys(il).sort();
+    if(!keys.length){push('  (nothing logged)');return;}
+    var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+    var labels={none:'No Sex',solo:'Solo',sex:'Sex'};var order=['none','solo','sex'];
+    var st={};order.forEach(function(s){st[s]={n:0,pct:0,rev:0};});
+    keys.forEach(function(d){var s=il[d];if(!st[s])return;st[s].n++;try{st[s].pct+=computeDayPct(d).pct;}catch(e){}st[s].rev+=(revByDay[d]||0);});
+    order.forEach(function(s){if(st[s].n)push('  '+labels[s]+': '+st[s].n+' days | '+Math.round(st[s].pct/st[s].n)+'% avg completion | $'+Math.round(st[s].rev/st[s].n)+' avg revenue');});
+    push('');push('  Log (most recent first):');
+    keys.slice().reverse().slice(0,45).forEach(function(d){push('  '+d+'  '+labels[il[d]]);});
+  })();
+
   // ============================== DAYS WITHOUT ==============================
   hdr('DAYS WITHOUT (alcohol / tobacco / weed)');
   SMOKE_KINDS.forEach(function(kind){
@@ -9189,6 +9589,7 @@ function renderAll(){
   safeCall(renderShootLog,'renderShootLog');
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
+  safeCall(renderIntimacy,'renderIntimacy');
   safeCall(renderAllWeeklyTasks,'renderAllWeeklyTasks');
   safeCall(renderDeepWork,'renderDeepWork');
   safeCall(renderBonus,'renderBonus');
@@ -9222,6 +9623,7 @@ function reloadFromStorage(){
   sysLog=ld('sysLog',[]);
   fixLog=ld('fixLog',[]);
   smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
+  intimacyLog=ld('intimacyLog',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
@@ -9310,6 +9712,10 @@ function safeInit(){
         if(_sz)_cl.parentNode.insertBefore(_sz,_cl);
         if(_rz)_cl.parentNode.insertBefore(_rz,_cl);
       }
+      // Intimacy sits right under the Evening Journal (end-of-day reflection)
+      var _in=document.getElementById('cardIntimacy');
+      var _ej=document.getElementById('cardEveningJournal');
+      if(_in&&_ej&&_ej.parentNode)_ej.parentNode.insertBefore(_in,_ej.nextSibling);
     }catch(e){}
     checkMonthEnd();
   }catch(e){

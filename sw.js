@@ -1,7 +1,7 @@
 /* YOUR LIFE - YOUR TIMELINE : service worker
    Bump CACHE_VERSION any time you redeploy index.html so phones pick up
    the new build instead of serving a stale one. */
-const CACHE_VERSION = 'ylyt-v3';
+const CACHE_VERSION = 'ylyt-v14';
 const SHELL = CACHE_VERSION + '-shell';
 
 // Everything here is relative, so it works whether the site lives at the
@@ -10,6 +10,7 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
+  './icons/logo-white.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png'
