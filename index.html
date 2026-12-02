@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#efe3bf">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Your Highest Timeline</title>
+<title>Gemma</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Highest Timeline">
+<meta name="apple-mobile-web-app-title" content="Gemma">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 /* -- PWA: register the service worker (required for the install prompt) ------
@@ -1435,8 +1435,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 <!-- TOP BAR -->
 <div class="topbar">
   <div class="topbar-left">
-    <img src="./icons/logo-white.png" alt="UTS" style="width:30px;height:30px;flex-shrink:0;background:var(--ink,#3a2d17);border-radius:4px;padding:3px;box-sizing:border-box;object-fit:contain;">
-    <div class="topbar-title">YOUR <span style="color:var(--y);">HIGHEST</span> TIMELINE</div>
+    <img src="./icons/logo-white.png" alt="Gemma" style="width:28px;height:28px;flex-shrink:0;object-fit:contain;">
+    <div class="topbar-title"><span style="color:var(--y);">Gemma</span></div>
     <div class="clock" id="clock">00:00:00</div>
     <div class="topbar-date" id="topDate"></div>
   </div>
@@ -3748,40 +3748,64 @@ function openAddTodo(){
 // -- SMOKE-FREE STREAKS ----------------------------------------------------------
 let smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
 let intimacyLog=ld('intimacyLog',{});
-const INTIMACY=[{k:'none',l:'No Sex',e:'🚫'},{k:'solo',l:'Solo',e:'✋'},{k:'sex',l:'Sex',e:'❤️'}];
-function setIntimacy(state){
-  var k=viewKey();
-  if(intimacyLog[k]===state)delete intimacyLog[k];else intimacyLog[k]=state;
-  sv('intimacyLog',intimacyLog);
-  renderIntimacy();
+// Per-day model: {sex:[time,...], solo:[time,...]}. Count = array length.
+// Legacy values ('none'/'solo'/'sex' strings) are normalized on read.
+function intimacyNorm(v){
+  if(v&&typeof v==='object'&&!Array.isArray(v))return {sex:(v.sex||[]).slice(),solo:(v.solo||[]).slice()};
+  if(v==='sex')return {sex:['—'],solo:[]};
+  if(v==='solo')return {sex:[],solo:['—']};
+  return {sex:[],solo:[]};
+}
+function intimacyAdd(type){
+  var k=viewKey();var day=intimacyNorm(intimacyLog[k]);
+  var def=(typeof nowStr==='function')?nowStr():'';
+  var t=window.prompt('About what time? (estimate is fine)',def);
+  if(t===null)return;
+  day[type].push(t.trim()||def);
+  intimacyLog[k]=day;sv('intimacyLog',intimacyLog);renderIntimacy();
+}
+function intimacyDel(type,idx){
+  var k=viewKey();var day=intimacyNorm(intimacyLog[k]);
+  day[type].splice(idx,1);intimacyLog[k]=day;sv('intimacyLog',intimacyLog);renderIntimacy();
+}
+function intimacyNone(){
+  var k=viewKey();intimacyLog[k]={sex:[],solo:[]};sv('intimacyLog',intimacyLog);renderIntimacy();
+}
+function intimRow(type,label,emoji,day){
+  var arr=day[type]||[];
+  var chips=arr.map(function(t,i){return '<span class="time-chip" style="cursor:pointer;" onclick="intimacyDel(\''+type+'\','+i+')" title="tap to remove">'+t+' &#215;</span>';}).join(' ');
+  return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--b);">'
+    +'<span style="min-width:72px;font-weight:700;font-size:13px;">'+emoji+' '+label+'</span>'
+    +'<span class="rtp-count-badge">'+arr.length+'&#215;</span>'
+    +(chips?'<span style="display:flex;gap:5px;flex-wrap:wrap;">'+chips+'</span>':'')
+    +'<button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="intimacyAdd(\''+type+'\')">+ Add time</button>'
+    +'</div>';
 }
 function renderIntimacy(){
   var bt=document.getElementById('intimacyBtns');if(!bt)return;
-  var k=viewKey();var cur=intimacyLog[k];
-  bt.innerHTML=INTIMACY.map(function(o){
-    var on=cur===o.k;
-    return '<button class="btn btn-sm '+(on?'btn-y':'btn-ghost')+'" style="flex:1;min-width:92px;" onclick="setIntimacy(\''+o.k+'\')">'+o.e+' '+o.l+'</button>';
-  }).join('');
+  var k=viewKey();var day=intimacyNorm(intimacyLog[k]);
+  bt.innerHTML=intimRow('sex','Sex','&#10084;&#65039;',day)+intimRow('solo','Solo','&#9995;',day)
+    +'<div style="padding-top:9px;"><button class="btn btn-ghost btn-sm" onclick="intimacyNone()">Mark nothing today</button></div>';
   var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
-  var stats={};INTIMACY.forEach(function(o){stats[o.k]={n:0,pct:0,rev:0};});
+  var cats={sex:{n:0,pct:0,rev:0,c:0},solo:{n:0,pct:0,rev:0,c:0},none:{n:0,pct:0,rev:0,c:0}};
   Object.keys(intimacyLog).forEach(function(d){
-    var s=intimacyLog[d];if(!stats[s])return;
-    stats[s].n++;try{stats[s].pct+=computeDayPct(d).pct;}catch(e){}stats[s].rev+=(revByDay[d]||0);
+    var dd=intimacyNorm(intimacyLog[d]);var sx=dd.sex.length,so=dd.solo.length;
+    var cat=sx>0?'sex':(so>0?'solo':'none');var c=cats[cat];
+    c.n++;c.c+=(sx+so);try{c.pct+=computeDayPct(d).pct;}catch(e){}c.rev+=(revByDay[d]||0);
   });
-  var rows=INTIMACY.map(function(o){
-    var s=stats[o.k];if(!s.n)return '';
+  var meta=[{k:'sex',l:'&#10084;&#65039; Days with sex'},{k:'solo',l:'&#9995; Solo only'},{k:'none',l:'&#128683; Nothing'}];
+  var rows=meta.map(function(m){var c=cats[m.k];if(!c.n)return '';
     return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b);flex-wrap:wrap;">'
-      +'<span style="min-width:92px;font-weight:700;font-size:12px;">'+o.e+' '+o.l+'</span>'
-      +'<span style="font-size:11px;color:var(--t2);">'+s.n+' day'+(s.n===1?'':'s')+'</span>'
-      +'<span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(s.pct/s.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span>'
-      +'<span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(s.rev/s.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span>'
-      +'</div>';
-  }).join('');
+      +'<span style="min-width:120px;font-weight:700;font-size:12px;">'+m.l+'</span>'
+      +'<span style="font-size:11px;color:var(--t2);">'+c.n+' day'+(c.n===1?'':'s')+'</span>'
+      +'<span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(c.pct/c.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span>'
+      +'<span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(c.rev/c.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span>'
+      +'</div>';}).join('');
   var tot=Object.keys(intimacyLog).length;
   var corr=document.getElementById('intimacyCorr');if(!corr)return;
   corr.innerHTML=tot<3
     ?'<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and the breakdown vs your money &amp; completion shows up here.</div>'
-    :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:2px 0 1px;">By state &mdash; avg day completion &amp; revenue</div>'+rows;
+    :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">By state &mdash; avg day completion &amp; revenue</div>'+rows;
 }
 const SMOKE_KINDS=[{key:'alcohol',label:'Alcohol &#127866;'},{key:'tobacco',label:'Tobacco &#128684;'},{key:'weed',label:'Weed &#127807;'}];
 
@@ -5830,7 +5854,8 @@ function renderTrendChart(hist){
   const histS=ld('histSplit',{});
   const dateKeys=trendDateKeys(hist);
   const long=dateKeys.length>45;
-  const labels=[],values=[],bizVals=[],lifeVals=[],titles=[],moneyVals=[];
+  const labels=[],values=[],bizVals=[],lifeVals=[],titles=[],moneyVals=[],intimacyVals=[],intimacyMeta=[];
+  const intimacyLog2=ld('intimacyLog',{});
   const rawHist=ld('hist',{}); // snapshot fallback only, for days with no tracker data
   // -- money line: sum of that day's logged revenue, same date range as the
   // rest of the chart, so you can eyeball how money moves against mood/life --
@@ -5857,6 +5882,11 @@ function renderTrendChart(hist){
     const entry=getJournalEntry(journals,k);
     titles.push(entry?entry.title:'');
     moneyVals.push(revByDay[k]||0);
+    if(intimacyLog2.hasOwnProperty(k)){
+      var dd=intimacyNorm(intimacyLog2[k]);var cnt=dd.sex.length+dd.solo.length;
+      intimacyVals.push(Math.min(100,cnt*25));
+      intimacyMeta.push((dd.sex.length?dd.sex.length+'× sex':'')+(dd.sex.length&&dd.solo.length?', ':'')+(dd.solo.length?dd.solo.length+'× solo':'')||'nothing');
+    }else{intimacyVals.push(null);intimacyMeta.push('');}
   });
   var lbl=document.getElementById('trendLbl');
   if(lbl)lbl.textContent=trendRange==='14d'?'Completion trend (14 days)':trendRange==='month'?'Completion trend (this month)':'Completion trend (all time · '+dateKeys.length+' days)';
@@ -5901,12 +5931,28 @@ function renderTrendChart(hist){
         pointHitRadius:6,
         borderWidth:long?1.5:2,
         yAxisID:'y1'
+      },
+      {
+        label:'Intimacy',
+        data:intimacyVals,
+        borderColor:'#ff5fa2',
+        backgroundColor:'rgba(255,95,162,0.10)',
+        fill:false,spanGaps:true,
+        pointBackgroundColor:'#ff5fa2',
+        pointBorderColor:'#fff',
+        pointBorderWidth:1,
+        pointRadius:long?0:3.5,
+        pointStyle:'rectRot',
+        pointHitRadius:6,
+        borderWidth:long?1.5:2.5,
+        borderDash:[5,3]
       }
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
       interaction:{mode:'index',intersect:false},
+      elements:{line:{tension:0.4,borderCapStyle:'round',borderJoinStyle:'round'},point:{hoverRadius:5}},
       plugins:{
-      legend:{display:true,position:'top',align:'end',labels:{color:'#666',boxWidth:8,boxHeight:8,font:{size:8},padding:6}},
+      legend:{display:true,position:'top',align:'end',labels:{color:'#7c6a3f',boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:9,weight:'600'},padding:8}},
       tooltip:{
         callbacks:{
           title:function(items){
@@ -5917,6 +5963,7 @@ function renderTrendChart(hist){
             var v=item.raw;
             if(v===null||v===undefined)return null;
             if(item.dataset.label==='Money')return 'Money: $'+v.toLocaleString();
+            if(item.dataset.label==='Intimacy')return 'Intimacy: '+(intimacyMeta[item.dataIndex]||'—');
             return item.dataset.label+': '+v+'%';
           },
           afterBody:function(items){
@@ -5933,9 +5980,9 @@ function renderTrendChart(hist){
         }
       }
     },
-      scales:{x:{ticks:{color:'#444',font:{size:8},maxTicksLimit:long?6:5},grid:{display:false}},
-              y:{ticks:{color:'#444',font:{size:8},stepSize:50},grid:{color:'#161616'},min:0,max:100},
-              y1:{position:'right',beginAtZero:true,ticks:{color:'#ff6b6b',font:{size:8},callback:function(v){return '$'+v;}},grid:{display:false}}}}
+      scales:{x:{ticks:{color:'#7c6a3f',font:{size:8},maxTicksLimit:long?6:5},grid:{display:false},border:{color:'rgba(58,45,23,.25)'}},
+              y:{ticks:{color:'#7c6a3f',font:{size:8},stepSize:50},grid:{color:'rgba(58,45,23,.08)'},border:{display:false},min:0,max:100},
+              y1:{position:'right',beginAtZero:true,ticks:{color:'#e0686d',font:{size:8},callback:function(v){return '$'+v;}},grid:{display:false},border:{display:false}}}}
   });
 
   // ── purple START chart, stacked above — the whole test-month era ──
@@ -5969,8 +6016,8 @@ function renderTrendChart(hist){
           interaction:{mode:'index',intersect:false},
           plugins:{legend:{display:false},
             tooltip:{callbacks:{label:function(it){return it.raw+'%';}}}},
-          scales:{x:{ticks:{color:'#444',font:{size:8},maxTicksLimit:6},grid:{display:false}},
-                  y:{ticks:{color:'#444',font:{size:8},stepSize:50},grid:{color:'#161616'},min:0,max:100}}}
+          scales:{x:{ticks:{color:'#7c6a3f',font:{size:8},maxTicksLimit:6},grid:{display:false}},
+                  y:{ticks:{color:'#7c6a3f',font:{size:8},stepSize:50},grid:{color:'rgba(58,45,23,.08)'},min:0,max:100}}}
       });
     }
   }
@@ -6040,8 +6087,8 @@ function renderCompChart(hist){
     type:'bar',
     data:{labels,datasets:[{data:values,backgroundColor:values.map(v=>v===100?'#f2c94c':v>50?'#f2c94c66':'#f2c94c22'),borderRadius:3}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:'#444',font:{size:9},maxTicksLimit:8},grid:{color:'#161616'}},
-              y:{ticks:{color:'#444',font:{size:9}},grid:{color:'#161616'},min:0,max:100}}}
+      scales:{x:{ticks:{color:'#7c6a3f',font:{size:9},maxTicksLimit:8},grid:{color:'rgba(58,45,23,.08)'}},
+              y:{ticks:{color:'#7c6a3f',font:{size:9}},grid:{color:'rgba(58,45,23,.08)'},min:0,max:100}}}
   });
 }
 
@@ -6641,8 +6688,8 @@ function renderRevenue(){
       revChart=new Chart(ctx,{type:'line',
         data:{labels:sorted.map(([k])=>fmtDate(k)),datasets:[{data:sorted.map(([,v])=>Math.round(v)),borderColor:'#f2c94c',backgroundColor:'rgba(242,201,76,0.07)',fill:true,tension:0.4,pointBackgroundColor:'#f2c94c',pointRadius:3,borderWidth:2}]},
         options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
-          scales:{x:{ticks:{color:'#444',font:{size:9}},grid:{color:'#161616'}},
-                  y:{ticks:{color:'#444',font:{size:9},callback:v=>'$'+v},grid:{color:'#161616'},beginAtZero:true}}}
+          scales:{x:{ticks:{color:'#7c6a3f',font:{size:9}},grid:{color:'rgba(58,45,23,.08)'}},
+                  y:{ticks:{color:'#7c6a3f',font:{size:9},callback:v=>'$'+v},grid:{color:'rgba(58,45,23,.08)'},beginAtZero:true}}}
       });
     }
   }
@@ -7862,7 +7909,7 @@ function doExport() {
   var dateRange = start.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' to ' + end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 
   // ============================== HEADER ==============================
-  push('YOUR HIGHEST TIMELINE -- FULL DATA EXPORT');
+  push('GEMMA -- FULL DATA EXPORT');
   push(rangeLabel + ' | ' + dateRange);
   push('Generated ' + new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));
   push('Note: weekly-scoped sections (recurring schedule, laundry, calls, content/product) cover the whole week any day in range touches.');
@@ -8109,12 +8156,18 @@ function doExport() {
     var il=ld('intimacyLog',{});var keys=Object.keys(il).sort();
     if(!keys.length){push('  (nothing logged)');return;}
     var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
-    var labels={none:'No Sex',solo:'Solo',sex:'Sex'};var order=['none','solo','sex'];
-    var st={};order.forEach(function(s){st[s]={n:0,pct:0,rev:0};});
-    keys.forEach(function(d){var s=il[d];if(!st[s])return;st[s].n++;try{st[s].pct+=computeDayPct(d).pct;}catch(e){}st[s].rev+=(revByDay[d]||0);});
-    order.forEach(function(s){if(st[s].n)push('  '+labels[s]+': '+st[s].n+' days | '+Math.round(st[s].pct/st[s].n)+'% avg completion | $'+Math.round(st[s].rev/st[s].n)+' avg revenue');});
+    function nm(v){if(v&&typeof v==='object'&&!Array.isArray(v))return {sex:v.sex||[],solo:v.solo||[]};if(v==='sex')return {sex:['-'],solo:[]};if(v==='solo')return {sex:[],solo:['-']};return {sex:[],solo:[]};}
+    var cats={sex:{n:0,pct:0,rev:0,c:0},solo:{n:0,pct:0,rev:0,c:0},none:{n:0,pct:0,rev:0,c:0}};
+    var totSex=0,totSolo=0;
+    keys.forEach(function(d){var dd=nm(il[d]);var sx=dd.sex.length,so=dd.solo.length;totSex+=sx;totSolo+=so;
+      var cat=sx>0?'sex':(so>0?'solo':'none');var c=cats[cat];c.n++;c.c+=(sx+so);try{c.pct+=computeDayPct(d).pct;}catch(e){}c.rev+=(revByDay[d]||0);});
+    push('  Totals: '+totSex+' sex, '+totSolo+' solo across '+keys.length+' logged days');
+    var lbl={sex:'Days with sex',solo:'Solo only',none:'Nothing'};
+    ['sex','solo','none'].forEach(function(s){var c=cats[s];if(c.n)push('  '+lbl[s]+': '+c.n+' days | '+Math.round(c.pct/c.n)+'% avg completion | $'+Math.round(c.rev/c.n)+' avg revenue');});
     push('');push('  Log (most recent first):');
-    keys.slice().reverse().slice(0,45).forEach(function(d){push('  '+d+'  '+labels[il[d]]);});
+    keys.slice().reverse().slice(0,45).forEach(function(d){var dd=nm(il[d]);
+      var parts=[];if(dd.sex.length)parts.push('sex '+dd.sex.length+'x ('+dd.sex.join(', ')+')');if(dd.solo.length)parts.push('solo '+dd.solo.length+'x ('+dd.solo.join(', ')+')');
+      push('  '+d+'  '+(parts.length?parts.join(' | '):'nothing'));});
   })();
 
   // ============================== DAYS WITHOUT ==============================
@@ -8491,7 +8544,7 @@ function doExportRaw(){
   }
   var out={
     _meta:{
-      app:'YOUR HIGHEST TIMELINE',
+      app:'GEMMA',
       exported:new Date().toISOString(),
       exportedLocal:new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}),
       keys:Object.keys(data).length,

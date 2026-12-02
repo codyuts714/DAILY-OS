@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Your Highest Timeline",
-  "short_name": "Highest Timeline",
+  "name": "Gemma",
+  "short_name": "Gemma",
   "description": "Personal daily operating system - habits, today list, bursts, money and trends.",
   "start_url": "./",
   "scope": "./",
