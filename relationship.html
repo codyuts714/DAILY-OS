@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#efe3bf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Us · Gemma</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
+
+<script type="module">
+// ── FIREBASE: same project + same Google account as Gemma ──────────────────
+// Relationship data lives under rel_* keys. This page READS Gemma keys
+// (lifeDaily, revLog, intimacyLog) but never writes them.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({
+  apiKey: "AIzaSyAN8AKGvvpmxg1sXbf7yJEQjXCYI492yas",
+  authDomain: "life-8b09d.firebaseapp.com",
+  projectId: "life-8b09d",
+  storageBucket: "life-8b09d.firebasestorage.app",
+  messagingSenderId: "689257861908",
+  appId: "1:689257861908:web:d4745821e30787bfb62801"
+});
+const db = getFirestore(app), auth = getAuth(app), provider = new GoogleAuthProvider();
+let UID = null, unsub = null;
+const lastPushed = {}, pending = {};
+const READ_KEYS = ['lifeDaily','revLog','intimacyLog'];
+const mine = k => k.slice(0,4) === 'rel_' || k === 'intimacyLog'; // intimacyLog is shared with Gemma's Intimacy tracker
+
+window.sv_cloud = async (key, value) => {
+  if(!mine(key)) return;
+  const payload = JSON.stringify(value);
+  if(!UID){ pending[key] = value; return; }
+  if(lastPushed[key] === payload) return;
+  lastPushed[key] = payload;
+  try{ await setDoc(doc(db,'users',UID,'data',key), { value: payload, ts: Date.now() }); }
+  catch(e){ delete lastPushed[key]; pending[key] = value; setTimeout(flush, 5000); }
+};
+function flush(){ if(!UID) return; Object.keys(pending).forEach(k => { const v = pending[k]; delete pending[k]; window.sv_cloud(k, v); }); }
+
+function listen(){
+  if(unsub) unsub();
+  unsub = onSnapshot(collection(db,'users',UID,'data'), snap => {
+    let changed = false;
+    snap.docChanges().forEach(ch => {
+      if(ch.type === 'removed') return;
+      const id = ch.doc.id;
+      if(!mine(id) && !READ_KEYS.includes(id)) return;
+      if(ch.doc.metadata.hasPendingWrites) return;
+      try{
+        const data = ch.doc.data();
+        const incoming = JSON.stringify(JSON.parse(data.value));
+        const local = localStorage.getItem(id);
+        if(local === incoming) return;
+        const inTs = data.ts || 0, locTs = parseInt(localStorage.getItem('_ts_'+id) || '0', 10);
+        if(mine(id) && local !== null && locTs > inTs){ delete lastPushed[id]; window.sv_cloud(id, JSON.parse(local)); return; }
+        localStorage.setItem(id, incoming);
+        localStorage.setItem('_ts_'+id, String(inTs || Date.now()));
+        changed = true;
+      }catch(e){}
+    });
+    if(changed && window.relReload) window.relReload();
+    setSync('☁ live', 'ok');
+  }, err => { console.warn('listener', err); setSync('sync error', 'bad'); });
+}
+function setSync(t, cls){ const b = document.getElementById('syncBadge'); if(b){ b.textContent = t; b.className = 'sync ' + (cls||''); } }
+
+onAuthStateChanged(auth, user => {
+  const btn = document.getElementById('loginBtn');
+  if(user){ UID = user.uid; if(btn) btn.textContent = 'Sign out'; setSync('☁ ' + (user.displayName||'').split(' ')[0], 'ok'); listen(); flush(); }
+  else { UID = null; if(unsub){ unsub(); unsub = null; } if(btn) btn.textContent = 'Sign in'; setSync('local only', ''); }
+});
+window.googleSignIn = async () => {
+  if(auth.currentUser){ await signOut(auth); return; }
+  try{ await signInWithPopup(auth, provider); }catch(e){ console.warn('sign in failed', e); }
+};
+</script>
+
+<style>
+:root{
+  --bg:#efe3bf; --bg2:#fbf3d6; --bg3:#f3e8c2; --bg4:#ecdfb0;
+  --ink:#3a2d17; --t2:#7c6a3f; --t3:#a28a55;
+  --gold:#cf960f; --gold-pale:#f6e2a2;
+  --pink:#d9467a; --pink-pale:#f7d3df;
+  --green:#3f8f5a; --green-pale:#cfe6c9;
+  --coral:#c8452f; --coral-pale:#f4cfc4;
+  --blue:#3d6fa8;
+  --pix:'Pixelify Sans',sans-serif; --head:'Press Start 2P',monospace; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--pix);font-size:15px;line-height:1.4;padding-bottom:60px}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.045;background:repeating-linear-gradient(0deg,#000 0,#000 1px,transparent 1px,transparent 3px)}
+button{font-family:var(--pix);cursor:pointer;color:var(--ink)}
+input,textarea,select{font-family:var(--pix);font-size:15px;color:var(--ink);background:var(--bg2);border:2px solid var(--ink);padding:7px 9px;box-shadow:inset 2px 2px 0 rgba(58,45,23,.12);width:100%}
+textarea{resize:vertical;min-height:60px}
+input:focus,textarea:focus{outline:none;box-shadow:inset 2px 2px 0 var(--pink)}
+
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:3px solid var(--ink);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-family:var(--head);font-size:13px;letter-spacing:0}
+.brand h1 span{color:var(--pink)}
+.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.sync{font-size:12px;color:var(--t2)}
+.sync.ok{color:var(--green)} .sync.bad{color:var(--coral)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+
+.card{background:var(--bg2);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
+.card h2{font-family:var(--pix);font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card h2 .sub{font-size:11px;color:var(--t2);text-transform:none;letter-spacing:0;font-weight:500}
+.sec{font-family:var(--head);font-size:13px;margin:26px 0 12px;padding-bottom:9px;border-bottom:3px solid var(--ink)}
+.sec small{display:block;font-family:var(--pix);font-size:11px;color:var(--pink);letter-spacing:.14em;margin-bottom:6px;font-weight:700}
+.muted{color:var(--t2);font-size:13px}
+.tiny{font-size:11.5px;color:var(--t2)}
+
+.btn{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--bg2);padding:6px 11px;font-weight:700;font-size:13px;text-transform:uppercase}
+.btn:active{box-shadow:none;transform:translate(2px,2px)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.gold{background:var(--gold)}
+.btn.sm{padding:3px 8px;font-size:11.5px}
+a.btn{text-decoration:none;color:var(--ink);display:inline-block}
+
+.daynav{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px}
+.daynav .lbl{font-weight:700;min-width:190px;text-align:center}
+
+/* alerts */
+.alert{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 13px;margin-bottom:10px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.alert.red{background:var(--coral-pale)} .alert.pink{background:var(--pink-pale)} .alert.green{background:var(--green-pale)} .alert.gold{background:var(--gold-pale)}
+.alert b{font-family:var(--head);font-size:10px;display:block;margin-bottom:4px}
+
+/* scoreboard */
+.scores{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.scores{grid-template-columns:repeat(4,1fr)}}
+.score{border:2px solid var(--ink);padding:10px;background:var(--bg3);position:relative}
+.score .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t2)}
+.score .v{font-family:var(--mono);font-weight:700;font-size:30px;line-height:1.1}
+.score .d{font-size:12px;color:var(--t2)}
+.score.rel{background:var(--pink-pale)} .score.life{background:var(--gold-pale)} .score.bat{background:var(--green-pale)}
+.bar{height:10px;border:2px solid var(--ink);background:var(--bg2);margin-top:6px}
+.bar i{display:block;height:100%}
+
+/* toggles */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--bg2);padding:6px 10px;font-weight:700;font-size:13px}
+.seg button.on{background:var(--pink);color:#fff}
+.seg.gold button.on{background:var(--gold);color:var(--ink)}
+.row{margin-bottom:12px}
+.row > label{display:block;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.row > label .hint{text-transform:none;letter-spacing:0;font-weight:500;color:var(--t2)}
+
+.tap10{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:360px}
+.tap10 button{border:2px solid var(--ink);background:var(--bg2);font-family:var(--mono);font-weight:700;font-size:12px;padding:4px 0}
+.tap10 button.on{background:var(--pink);color:#fff}
+.tap10.bat button.on{background:var(--green);color:#fff}
+.tap10 button.fill{background:var(--pink-pale)}
+.tap10.bat button.fill{background:var(--green-pale)}
+.slabel{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;max-width:360px;margin-bottom:3px}
+.slabel span:last-child{font-family:var(--mono)}
+
+.chk{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:2px dashed rgba(58,45,23,.25);cursor:pointer;user-select:none}
+.chk:last-child{border-bottom:none}
+.box{width:18px;height:18px;border:2px solid var(--ink);background:var(--bg2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.chk.on .box{background:var(--coral);color:#fff}
+.chk.on{color:var(--coral)}
+.green-chk.on .box{background:var(--green)} .green-chk.on{color:var(--green)}
+
+.counter{display:flex;align-items:center;gap:6px}
+.counter .n{font-family:var(--mono);font-weight:700;font-size:20px;min-width:28px;text-align:center}
+
+.week7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{border:2px solid var(--ink);text-align:center;padding:6px 2px;font-size:11.5px;font-weight:700;background:var(--bg2);cursor:pointer;user-select:none}
+.wd .dn{font-size:10px;color:var(--t2)}
+.wd .st{font-size:16px;margin-top:2px}
+.wd.together{background:var(--pink);color:#fff} .wd.together .dn{color:#fde}
+.wd.trip{background:var(--blue);color:#fff} .wd.trip .dn{color:#dde}
+.wd.today{outline:3px solid var(--gold);outline-offset:1px}
+.wd.bad{box-shadow:inset 0 0 0 3px var(--coral)}
+
+.log-item{border:2px solid var(--ink);padding:8px 10px;margin-bottom:7px;background:var(--bg3)}
+.log-item .meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--t2);margin-bottom:3px}
+.tag{display:inline-block;border:2px solid var(--ink);padding:0 6px;font-size:11px;font-weight:700;margin-right:4px;background:var(--bg2)}
+.t-win{background:var(--green-pale)} .t-drain{background:var(--coral-pale)} .t-fight{background:var(--coral);color:#fff}
+.t-repair{background:var(--gold-pale)} .t-insight{background:#dbe6f3} .t-need{background:var(--pink-pale)}
+.x{border:none;background:none;font-weight:900;color:var(--t2);font-size:14px;padding:0 3px}
+.x:hover{color:var(--coral)}
+.scroll{max-height:330px;overflow-y:auto;padding-right:4px}
+
+.lights .chk{cursor:default}
+.phase{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.phase div{border:2px solid var(--ink);padding:6px 4px;text-align:center;font-size:11px;font-weight:700;background:var(--bg2)}
+.phase div.cur{background:var(--pink);color:#fff}
+.phase div.done{background:var(--bg4);color:var(--t2)}
+
+.ins{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:700px){.ins{grid-template-columns:1fr 1fr}}
+.ins-item{border:2px solid var(--ink);padding:9px 11px;background:var(--bg3)}
+.ins-item .q{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--t2);letter-spacing:.04em}
+.ins-item .a{font-size:14.5px;margin-top:3px}
+.ins-item .a b{font-family:var(--mono)}
+
+.chartbox{position:relative;height:260px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+
+details{border:2px solid var(--ink);background:var(--bg3);padding:8px 11px;margin-top:8px}
+details summary{font-weight:700;cursor:pointer}
+.proto p{margin:6px 0;font-size:14px}
+.proto ul{margin:4px 0 8px 18px;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:9px 14px;font-weight:700;z-index:1000;display:none}
+</style>
+<style>
+.tagline{font-size:12px;color:var(--t2);text-align:center;margin:-4px 0 12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.scores{grid-template-columns:repeat(2,1fr)!important}
+@media(min-width:700px){.scores{grid-template-columns:repeat(3,1fr)!important}}
+@media(min-width:1050px){.scores{grid-template-columns:repeat(7,1fr)!important}}
+.score.proto{background:#dbe6f3} .score.work{background:#e8dcf1}
+.part{border-top:6px solid var(--ink)}
+.part .pnum{font-family:var(--head);font-size:9px;color:var(--pink);display:block;margin-bottom:4px}
+.laws{font-size:10.5px;color:var(--t3);font-weight:700;letter-spacing:.04em}
+.law{display:inline-block;border:1px solid var(--t3);padding:0 4px;margin-left:3px;font-family:var(--mono);font-size:10px;color:var(--t2)}
+.pitem{display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:2px dashed rgba(58,45,23,.2);cursor:pointer;user-select:none}
+.pitem:last-child{border-bottom:none}
+.pitem .box{margin-top:1px}
+.pitem.on .box{background:var(--green);color:#fff}
+.pitem.on .txt{color:var(--green)}
+.pitem.na{opacity:.38;cursor:default}
+.pitem .txt{flex:1}
+.pitem .why{display:block;font-size:11.5px;color:var(--t2)}
+.chan{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.chan button{border:2px solid var(--ink);background:var(--bg2);padding:6px 2px;font-weight:700;font-size:12px;box-shadow:2px 2px 0 var(--ink)}
+.chan button.on{background:var(--pink);color:#fff}
+.protobar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.protobar .bar{flex:1;margin:0;height:14px}
+.protobar .n{font-family:var(--mono);font-weight:700;font-size:18px}
+.wd .sh{position:absolute;top:1px;right:3px;font-size:11px}
+.wd{position:relative}
+.wd.charge{background:#a8517a;color:#fff}
+.code-item{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:2px dashed rgba(58,45,23,.2)}
+.code-item .n{font-family:var(--head);font-size:9px;color:var(--pink);min-width:22px;padding-top:4px}
+.code-item .t{flex:1;font-size:14.5px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+@media(min-width:600px){.mini{grid-template-columns:repeat(4,1fr)}}
+.mini div{border:2px solid var(--ink);padding:6px 8px;background:var(--bg3)}
+.mini b{display:block;font-family:var(--mono);font-size:18px}
+.mini span{font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fgrid label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:3px}
+.storm{display:none;margin-top:7px}
+.storm.show{display:grid}
+
+.today-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.today-grid{grid-template-columns:1fr 1fr}}
+.tpart{border:2px solid var(--ink);background:var(--bg3);padding:10px 12px}
+.ph{font-family:var(--head);font-size:9.5px;margin-bottom:9px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ph .laws{font-family:var(--mono);font-size:10px;color:var(--t3)}
+.sl{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.sl .hint,.hint{text-transform:none;letter-spacing:0;font-weight:500;color:var(--t2)}
+.seg.small{gap:4px}
+.seg.small button{padding:4px 7px;font-size:12px;box-shadow:1px 1px 0 var(--ink)}
+.seg.proto button.on,.seg.green button.on{background:var(--green);color:#fff}
+.seg.proto button.na{opacity:.35;cursor:default}
+.seg.warnseg button.on{background:var(--coral);color:#fff}
+.tap5{display:grid;grid-template-columns:repeat(5,30px);gap:3px}
+.tap5 button{border:2px solid var(--ink);background:var(--bg2);font-family:var(--mono);font-weight:700;font-size:12px;padding:3px 0}
+.tap5 button.on{background:var(--pink);color:#fff} .tap5 button.fill{background:var(--pink-pale)}
+.tap5.bat button.on{background:var(--green)} .tap5.bat button.fill{background:var(--green-pale)}
+.batline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;max-width:300px}
+.batline span{font-size:13px;font-weight:600}
+.counter{gap:5px}
+.ins-item.dim{opacity:.55}
+.mini b{font-size:17px}
+.mini span{display:block}
+.chan button{padding:4px 2px;font-size:12px}
+
+:root{--pix:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --head:'JetBrains Mono',ui-monospace,monospace;}
+body{-webkit-font-smoothing:antialiased}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:.04em}
+.sec{font-size:22px;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+.sec small{font-family:var(--pix)}
+.ph{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.alert b{font-size:11.5px;font-weight:800;letter-spacing:.06em}
+.score .v{font-weight:800}
+.code-item .n{font-size:12px;font-weight:800}
+.phase div{font-size:12px}
+.btn{text-transform:none;letter-spacing:0}
+/* laws */
+.law.lk{cursor:pointer;background:var(--bg2);color:var(--ink);border:1.5px solid var(--ink);font-weight:700;padding:0 5px}
+.law.lk:hover{background:var(--gold-pale)}
+.claw{display:inline-block;margin-left:5px;font-family:var(--mono);font-size:10px;font-weight:700;padding:0 4px;border:1px solid currentColor;opacity:.75;cursor:help}
+.claw:hover{opacity:1;background:rgba(255,255,255,.35)}
+.seg.proto button[aria-disabled]{opacity:.35;cursor:default}
+.pwhy{margin:0 0 9px}
+.pw-t{font-size:12.5px;color:var(--t2);font-style:italic}
+details.lkey{border:none;background:none;padding:0;margin-top:3px}
+details.lkey summary{font-size:11.5px;font-weight:700;color:var(--pink);cursor:pointer}
+.lline{font-size:12.5px;margin:5px 0;line-height:1.35}
+.lline .law{margin:0 6px 0 0}
+#lawPop{display:none;position:fixed;inset:0;z-index:2000;background:rgba(58,45,23,.35);align-items:center;justify-content:center;padding:18px}
+.lp-card{background:var(--bg2);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);max-width:420px;width:100%;padding:16px 18px}
+.lp-n{font-family:var(--head);font-size:12px;font-weight:700;color:var(--pink)}
+.lp-t{font-family:var(--head);font-size:20px;font-weight:700;margin:2px 0 10px;text-transform:uppercase}
+.lp-s,.lp-h{font-size:14.5px;margin-bottom:9px;line-height:1.45}
+.lp-h{background:var(--green-pale);border:1.5px solid var(--ink);padding:8px 10px}
+
+.bleak{border:1.5px solid var(--ink);background:var(--bg2);padding:6px 10px;margin:2px 0 9px;max-width:100%}
+.bleak summary{font-size:12.5px;font-weight:700;cursor:pointer}
+.bleak .lkn{background:var(--coral);color:#fff;padding:0 6px;font-size:11px;margin-left:4px}
+.bl-what{font-size:12.5px;color:var(--t2);font-style:italic;margin:6px 0}
+.bl-h{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:9px 0 4px}
+.bl-li{font-size:13px;margin:3px 0;line-height:1.35}
+.seg.leakseg button{text-align:left;font-weight:500}
+.seg.leakseg button.on{background:var(--coral);color:#fff}
+.lowhint{font-size:12px;background:var(--coral-pale);border:1.5px solid var(--ink);padding:4px 8px;margin:0 0 5px}
+
+.pbdrop{margin:7px 0;background:var(--bg2);border:1.5px solid var(--ink)}
+.pbdrop summary{font-weight:800;font-size:14px;cursor:pointer;padding:2px 0}
+.pb-d{font-size:12.5px;color:var(--t2);font-style:italic;margin:6px 0 4px}
+.pbrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(58,45,23,.25)}
+.pbrow:last-child{border-bottom:none}
+.pbrow.on .pb-main b{color:var(--pink)}
+.pb-main{flex:1;font-size:13.5px}
+.pb-how{font-size:12.5px;color:var(--t2);margin-top:2px;line-height:1.35}
+.pb-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.pb-st{font-size:11px;color:var(--t2);font-weight:700}
+.pbbest{font-size:13px;background:var(--green-pale);border:1.5px solid var(--ink);padding:7px 10px;margin:6px 0}
+
+.mbox{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--gold-pale);border:1.5px solid var(--ink);padding:9px 11px;margin-bottom:10px}
+.mbox.on{background:var(--green-pale)}
+.mbox .tiny{margin-top:3px}
+.sexn{font-family:var(--mono);font-weight:800;font-size:22px;min-width:26px;text-align:center}
+.rb-now{font-size:12.5px;line-height:1.35;color:var(--t2,#7c6a3f);margin:-1px 0 7px;max-width:520px}
+.rb-now b{font-family:var(--mono,monospace);color:var(--ink,#3a2d17)}
+.rb-guide{border:1.5px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);padding:6px 10px;margin:4px 0 10px}
+.rb-guide summary{font-size:12.5px;font-weight:800;cursor:pointer}
+.rb-rules{font-size:12.5px;margin:7px 0;line-height:1.5;background:var(--gold-pale,#f6e2a2);padding:6px 9px;border:1px solid var(--ink,#3a2d17)}
+.rb-b{margin:9px 0}
+.rb-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.rb-h span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--t2,#7c6a3f)}
+.rb-l{display:flex;gap:8px;font-size:12.5px;line-height:1.35;margin:3px 0}
+.rb-n{font-family:var(--mono,monospace);font-weight:800;min-width:18px;height:18px;border:1.5px solid var(--ink,#3a2d17);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <img src="./icons/logo-white.png" alt="" style="width:26px;height:26px;object-fit:contain" onerror="this.style.display='none'">
+    <h1>GEMMA <span>· US</span></h1>
+  </div>
+  <div class="top-actions">
+    <span id="syncBadge" class="sync">local only</span>
+    <a class="btn sm" href="index.html">← Gemma</a>
+    <button class="btn sm" onclick="copyExport()">📋 Copy for Claude</button>
+    <button class="btn sm pink" id="loginBtn" onclick="googleSignIn()">Sign in</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="daynav">
+    <button class="btn sm" onclick="shiftDay(-1)">◀</button>
+    <div class="lbl" id="dayLbl"></div>
+    <button class="btn sm" onclick="shiftDay(1)">▶</button>
+    <button class="btn sm gold" id="todayBtn" onclick="goToday()">Today</button>
+  </div>
+  <div class="tagline">Contain the magic · Bring order to the chaos</div>
+
+  <div id="alerts"></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Scoreboard <span class="sub" id="sbSub"></span></h2>
+    <div class="scores" id="scores"></div>
+  </div>
+
+  <!-- ═══════════ TODAY ═══════════ -->
+  <div class="card" style="margin-bottom:14px">
+    <h2>Today <span class="sub" id="ciSub"></span></h2>
+    <div class="protobar"><span class="tiny" style="font-weight:700">PROTOCOL</span><div class="bar"><i id="protoFill" style="width:0;background:var(--blue)"></i></div><span class="n" id="protoN">0%</span></div>
+    <div class="today-grid">
+      <!-- I -->
+      <div class="tpart">
+        <div class="ph">I · The Signal <span class="laws" data-laws="2,3,26,48"></span></div><div class="pwhy" data-part="1"></div>
+        <div id="morningBlock" style="display:none"></div>
+        <div class="seg" id="nightSeg" style="margin-bottom:9px"></div>
+        <div id="togBlock">
+          <div class="sl">What we did</div>
+          <div class="seg gold small" id="didSeg"></div>
+          <div style="display:flex;gap:6px;margin:5px 0 9px"><input id="didAdd" placeholder="add your own…" onkeydown="if(event.key==='Enter')addActivity()"><button class="btn sm" onclick="addActivity()">+</button></div>
+          <div id="sexBlock"></div>
+          <div class="sl">After our time together I felt</div>
+          <div class="seg small" id="chargeSeg" style="margin-bottom:9px"></div>
+          <div class="sl">Four channels <span class="hint">present with each other? (Law 3)</span></div>
+          <div class="chan" id="chanSeg" style="margin-bottom:9px"></div>
+        </div>
+        <div class="sl">Us <span class="hint" id="usHint">1–5 each</span></div>
+        <div id="relRows"></div>
+      </div>
+      <!-- IV -->
+      <div class="tpart">
+        <div class="ph">IV · The Battery <span class="laws" data-laws="46,47,48"></span></div><div class="pwhy" data-part="4"></div>
+        <div class="sl">My batteries <span class="hint">1–5</span></div>
+        <div id="batRows" style="margin-bottom:8px"></div>
+        <div class="fgrid" style="margin-bottom:8px">
+          <div><label>Sleep (hrs)</label><input type="number" id="sleepInp" step="0.5" min="0" max="14" placeholder="7.5" oninput="setField('sleep', this.value===''?null:parseFloat(this.value))"></div>
+          <div id="contactWrap"><label>Contact (apart day)</label><div class="seg gold small" id="contactSeg"></div></div>
+        </div>
+        <input id="leakInp" placeholder="Any other leak today? (Law 47)" oninput="setField('leak', this.value)" style="margin-bottom:8px">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+          <div class="counter"><span class="tiny" style="font-weight:700">HELD IT</span><button class="btn sm" onclick="bump('held',-1)">−</button><span class="n" id="heldN">0</span><button class="btn sm" onclick="bump('held',1)">+</button></div>
+          <div class="counter"><span class="tiny" style="font-weight:700">LEAKED</span><button class="btn sm" onclick="bump('leaked',-1)">−</button><span class="n" id="leakN">0</span><button class="btn sm" onclick="bump('leaked',1)">+</button></div>
+        </div>
+        <div class="sl">Warning signs <span class="hint" id="warnSub"></span></div><div class="pwhy" data-part="warn"></div>
+        <div class="seg warnseg small" id="warnSeg"></div>
+      </div>
+      <!-- II III V -->
+      <div class="tpart">
+        <div class="ph">II · The Inner Game <span class="laws" data-laws="10,15,17,18"></span></div><div class="pwhy" data-part="2"></div>
+        <input id="lookInp" placeholder="Today I'm looking for… (Law 10)" oninput="setField('look', this.value)" style="margin-bottom:7px">
+        <div class="seg proto small" id="p2"></div>
+        <div class="ph" style="margin-top:12px">III · Influence <span class="laws" data-laws="27,36,37,48"></span></div><div class="pwhy" data-part="3"></div>
+        <div class="seg proto small" id="p3"></div>
+      </div>
+      <div class="tpart">
+        <div class="ph">V · The Big Laws <span class="laws" data-laws="12,38,46,50,52,54,55"></span></div><div class="pwhy" data-part="5"></div>
+        <div class="seg proto small" id="p5"></div>
+        <input id="dayNote" placeholder="One line about today (optional)" oninput="setField('note', this.value)" style="margin-top:10px">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <!-- PLAYS -->
+    <div class="card">
+      <h2>Charge Each Other <span class="sub" id="sugHint"></span></h2><div class="pwhy" data-part="play"></div>
+      <div class="ins" id="sugList" style="grid-template-columns:1fr"></div>
+      <div class="sl" style="margin-top:12px">The Playbook <span class="hint">80 ways to charge each other, almost all free · open a battery</span></div>
+      <div id="pbBest"></div>
+      <div id="pbList"></div>
+      <details><summary>Drains to avoid together</summary><div id="drainList" style="margin-top:8px"></div></details>
+    </div>
+
+    <!-- WORK -->
+    <div class="card">
+      <h2>Work Together <span class="sub">jobs she pays me for</span></h2><div class="pwhy" data-part="work"></div>
+      <div class="mini" id="shootStats"></div>
+      <div class="fgrid" style="grid-template-columns:1.1fr 1.4fr .8fr .9fr">
+        <div><label>Date</label><input type="date" id="shDate"></div>
+        <div><label>Job</label><input id="shJob" placeholder="what the job was"></div>
+        <div><label>Hours</label><input type="number" id="shHours" min="0" step="0.5" placeholder="6"></div>
+        <div><label>Pay ($)</label><input type="number" id="shPay" min="0" placeholder="500"></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0">
+        <span class="tiny" style="font-weight:700">WORKED TOGETHER</span><div id="shFlow"></div>
+        <div class="pitem" id="shBleed" onclick="shBleed=!shBleed;renderShootForm()" style="border:none;padding:0"><div class="box"></div><span class="txt">Stress bled into us</span></div>
+      </div>
+      <button class="btn pink" onclick="addShoot()">Log job</button>
+      <div class="scroll" id="shootList" style="margin-top:10px;max-height:250px"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SEE IT ═══════════ -->
+  <div class="sec"><small>MAKE SENSE OF IT</small>Money, Life &amp; Us</div>
+  <div class="card" style="margin-bottom:14px">
+    <h2>My Life vs Us <span class="seg gold small" id="rangeSeg"></span></h2>
+    <div class="chartbox"><canvas id="overlapChart"></canvas></div>
+    <div class="legend">
+      <span><i style="background:var(--pink)"></i>Us</span>
+      <span><i style="background:var(--gold)"></i>Life (Gemma)</span>
+      <span><i style="background:var(--green)"></i>Batteries</span>
+      <span><i style="background:var(--blue)"></i>Protocol</span>
+      <span><i style="background:#7a5a00"></i>Revenue (7d)</span>
+      <span><i style="background:rgba(217,70,122,.22)"></i>Together</span>
+      <span><i style="background:rgba(120,70,160,.28)"></i>Work day</span>
+      <span><i style="background:var(--coral)"></i>Warnings</span>
+    </div>
+    <div class="tiny" id="lifeSrc" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Money &amp; Life · Weekly <span class="sub">revenue from Gemma vs how we're doing</span></h2>
+    <div class="mini" id="moneyStats"></div>
+    <div class="chartbox" style="height:240px"><canvas id="moneyChart"></canvas></div>
+    <div class="legend"><span><i style="background:rgba(207,150,15,.75)"></i>Weekly revenue</span><span><i style="background:var(--pink)"></i>Us avg</span><span><i style="background:var(--ink)"></i>Life avg (Gemma)</span></div>
+    <div class="tiny" style="margin-top:6px">Goal: as the container holds, revenue and life trend up while Us stays steady. Hover a week for together days and charge.</div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Patterns <span class="sub">from everything logged</span></h2>
+      <div class="ins" id="insights" style="grid-template-columns:1fr"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Last 28 Days <span class="sub">max <b id="maxRowLbl">2</b> in a row · tap to open</span></h2>
+        <div class="week7" id="cal28"></div>
+        <div class="legend" style="margin-top:8px">
+          <span><i style="background:var(--pink)"></i>Together</span><span><i style="background:var(--blue)"></i>Trip</span><span>💼 work</span>
+          <span><i style="background:var(--bg2);box-shadow:inset 0 0 0 3px var(--coral)"></i>Over limit</span>
+        </div>
+        <div id="ruleStats" class="muted" style="margin-top:8px"></div>
+        <div id="topDid" class="muted" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <h2>Moments <span class="sub" id="momSub"></span></h2>
+        <div class="seg small" id="momType" style="margin-bottom:7px"></div>
+        <input id="momText" placeholder="What happened…" onkeydown="if(event.key==='Enter'&&momType!=='fight')addMoment()">
+        <div class="storm fgrid" id="stormBox">
+          <div><label>I needed</label><input id="needMe" placeholder="unmet need (Law 51)"></div>
+          <div><label>She needed</label><input id="needHer" placeholder="her unmet need"></div>
+          <div style="grid-column:span 2"><label>Easy to get wrong because (Law 36)</label><input id="stormCause" placeholder="tired, hungry, late, work stress…"></div>
+        </div>
+        <div class="storm" id="pauseBox" style="gap:6px;grid-template-columns:1fr 1fr">
+          <button class="btn" id="pzMe" onclick="pauseWho='me';renderMoments()">I called it</button>
+          <button class="btn" id="pzHer" onclick="pauseWho='her';renderMoments()">She called it</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:7px"><input id="momTags" placeholder="tags: texting, late night…" style="flex:1"><button class="btn pink" onclick="addMoment()">Log</button></div>
+        <div class="seg gold small" id="momFilter" style="margin:10px 0 8px"></div>
+        <div class="scroll" id="momList" style="max-height:260px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ WEEKLY ═══════════ -->
+  <div class="sec"><small>ONCE A WEEK · CALM, FED, DAYLIGHT (LAW 27)</small>The Us Talk</div>
+  <div class="card">
+    <h2>Weekly Talk <span class="sub" id="wkSub"></span></h2>
+    <div class="grid two" style="gap:8px 14px">
+      <div class="row"><label>What felt good?</label><textarea id="wkGood" rows="2" oninput="setWeek('good', this.value)"></textarea></div>
+      <div class="row"><label>What drained us?</label><textarea id="wkDrain" rows="2" oninput="setWeek('drain', this.value)"></textarea></div>
+      <div class="row"><label>What need went unnamed? <span class="hint">Law 51</span></label><textarea id="wkNeed" rows="2" oninput="setWeek('need', this.value)"></textarea></div>
+      <div class="row"><label>One adjustment for next week</label><textarea id="wkAdj" rows="2" oninput="setWeek('adjust', this.value)"></textarea></div>
+    </div>
+    <div class="seg small green" id="wkItems"></div>
+    <details style="margin-top:10px"><summary>Past talks</summary><div id="wkHist" style="margin-top:8px"></div></details>
+  </div>
+
+  <!-- ═══════════ RULES ═══════════ -->
+  <div class="sec"><small>THE CONTAINER</small>Rules & Setup</div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Phase <span class="sub" id="phaseSub"></span></h2>
+      <div class="phase" id="phaseBar"></div>
+      <div id="phaseFocus" class="muted" style="margin-bottom:8px"></div>
+      <div class="lights" id="lights"></div>
+      <div class="fgrid" style="margin-top:10px;align-items:end">
+        <div><label>Reset started on</label><input type="date" id="resetInp" onchange="setSetting('resetStart', this.value)"></div>
+        <div><button class="btn sm" onclick="slipBack()">↩ Slipped, drop back</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Our Code <span class="sub">tap ✕ twice to remove</span></h2>
+      <div id="codeList"></div>
+      <div style="display:flex;gap:7px;margin-top:9px"><input id="codeAdd" placeholder="add a rule…" onkeydown="if(event.key==='Enter')addCode()"><button class="btn pink" onclick="addCode()">Add</button></div>
+      <div class="fgrid" style="margin-top:12px">
+        <div><label>Partner name</label><input id="partnerInp" placeholder="optional" oninput="setSetting('partner', this.value)"></div>
+        <div><label>Max days in a row</label><input id="maxRowInp" type="number" min="1" max="7" oninput="setSetting('maxRow', Math.max(1,parseInt(this.value)||2))"></div>
+      </div>
+      <div class="pitem" id="shootCountChk" onclick="setSetting('shootsCount', !S.set.shootsCount)" style="margin-top:6px"><div class="box"></div><span class="txt">Work days count toward the in-a-row limit</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="lawPop" onclick="this.style.display='none'"></div>
+<script>
+// ═════════════════════════ STORAGE (same conventions as Gemma) ═════════════════════════
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const sv=(k,v)=>{const p=JSON.stringify(v);try{if(localStorage.getItem(k)===p)return;localStorage.setItem(k,p);localStorage.setItem('_ts_'+k,String(Date.now()));}catch(e){} if(window.sv_cloud)window.sv_cloud(k,v);};
+
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const BAT_FIELDS=[{k:'mind',l:'Mind'},{k:'heart',l:'Heart'},{k:'attr',l:'Attraction'}];
+const CHANNELS=[{k:'close',l:'Close'},{k:'hands',l:'Hands'},{k:'eyes',l:'Eyes'},{k:'words',l:'Words'}];
+const DEF_ACTS=['Dinner out','Cooked in','Gym','Walk / hike','Beach','Movie / show','Friends','Stayed in','Date night'];
+const WARN=[
+  {id:'w1',law:37,s:'Snapping',t:'Snapping over small stuff'},
+  {id:'w2',law:46,s:'Bad sleep',t:'Sleep slipping'},
+  {id:'w3',law:38,s:'Work slipping',t:'Work or training sliding'},
+  {id:'w4',law:47,s:'Over-texting',t:'Constant texting on an apart day'},
+  {id:'w5',law:51,s:'Sex as a fix',t:'Sex felt like a fix, not a want'},
+  {id:'w6',law:47,s:'Dread / craving',t:'Dreading or craving the next together day'},
+  {id:'w7',law:37,s:'"Us" talk again',t:'Wanted to talk about us again'},
+  {id:'w8',law:37,s:'After-10pm talk',t:'Relationship processing after 10pm'}
+];
+const REL_FIELDS=[{k:'con',l:'Connection'},{k:'calm',l:'Calm'},{k:'spark',l:'Spark'},{k:'space',l:'Space'}];
+// The manual's Daily Protocol, grouped by the five parts. s = short chip label.
+const PROTO=[
+  {id:'m0',part:2,only:'morning',s:'Morning priorities, then split',t:'Morning after a night together: each says your one priority, then go own your day',law:'15 · 38'},
+  {id:'i1',part:2,s:'Owned my first 30 min',t:'No phone or her texts before my own thoughts',law:'10'},
+  {id:'i2',part:2,s:'10 min quiet',t:'Eyes closed, slow breathing, one phrase',law:'18'},
+  {id:'i3',part:2,s:'My work first',t:'One focus block before any relationship talk',law:'15 · 38'},
+  {id:'i4',part:2,s:'24-hr rule held',t:'Didn\'t fire back at anything that set me off',law:'17'},
+  {id:'f1',part:3,s:'Asked only when calm',t:'Big asks only when she was fed, rested, not rushing',law:'27'},
+  {id:'f2',part:3,s:'No decisions flooded',t:'No big decisions or replies while emotional',law:'37'},
+  {id:'f3',part:3,s:'Real 2-way talk',t:'Trading ideas, not processing us',law:'48'},
+  {id:'f4',part:3,s:'Cause before blame',t:'Asked "what made this easy to get wrong?"',law:'36'},
+  {id:'b1',part:5,s:'Did one thing for her',t:'Nothing expected back',law:'54'},
+  {id:'b2',part:5,s:'Celebrated / showed up',t:'Celebrated a win or showed up for a hard moment',law:'52'},
+  {id:'b3',part:5,only:'together',s:'Temple Reset first',t:'Decompressed the first hour, no heavy talk',law:'12'},
+  {id:'b4',part:5,only:'together',s:'Phones down together',t:'One channel at a time',law:'38'},
+  {id:'b5',part:5,s:'Outside 5 min',t:'Real ground, moved my mood',law:'50'},
+  {id:'b6',part:5,s:'Clean inputs',t:'Ate well, no doom-scroll',law:'55'},
+  {id:'b7',part:5,s:'Lights out on time',t:'Sleep is the first thing this charge eats',law:'46'},
+  {id:'b8',part:5,s:'No us-talk after 10pm',t:'"Saturday" and let it sit',law:'37'}
+];
+const WEEK_ITEMS=[
+  {id:'done',t:'Us talk happened'},
+  {id:'wi1',t:'Audited inputs (Laws 8, 55)'},
+  {id:'wi2',t:'Each did one solo social thing'},
+  {id:'wi3',t:'Gave without being asked (Law 54)'},
+  {id:'wi4',t:'Work debriefed separately (Law 38)'}
+];
+const DEF_CODE=[
+  'Max 2 days in a row. Apart days are the recharge.',
+  'No relationship talk after 10pm. Say "Saturday" and let it sit.',
+  'Pause word = 20 minutes apart. Whoever called it comes back.',
+  'Feelings don\'t reason. No big decisions while flooded. (Law 37)',
+  'Ask when calm, fed and rested. (Law 27)',
+  'Name the need, not the fault. (Laws 36, 51)',
+  'Sex is a want, never the fix.',
+  'Work stays work. Shoot talk stays on set. (Law 38)',
+  'Give without keeping score. (Law 54)',
+  'Friendly with all, close with few. What\'s ours stays ours.'
+];
+// ═══ THE LAWS: what each one says and how it helps us (from The Magnetism Manual) ═══
+const LAWS={
+  2:{n:'Turn up your signal',s:'Presence is a skill. Energy, posture and attention are trainable.',h:'Show up as your charged self, not your drained self.'},
+  3:{n:'The four channels',s:'Influence leaves you through closeness, hands, eyes and words.',h:'Real presence with each other, not just being in the same room on phones.'},
+  5:{n:'The eyes',s:'A steady, held look is the strongest channel.',h:'Connection that doesn\'t need more words or more talking.'},
+  8:{n:'Energy is contagious',s:'Moods and habits spread to everyone nearby.',h:'One fried person drains both of you. Fix your state before you walk in.'},
+  9:{n:'See it before you build it',s:'Picture the finished thing first, then build it.',h:'Dream together about where you\'re going instead of rehashing where you\'ve been.'},
+  10:{n:'You see what you look for',s:'Whatever you prime yourself to notice, you find everywhere.',h:'Look for the good in us today and you\'ll actually see it.'},
+  12:{n:'The Temple Reset',s:'A calm ritual before big moments: clean, quiet, phone away.',h:'Arrive calm instead of dumping your whole day into her space.'},
+  14:{n:'What you feed it early',s:'What goes in while something is forming shapes what it becomes.',h:'The habits you set during this rebuild become the relationship.'},
+  15:{n:'Focus amplifies',s:'Concentrated effort compounds; scattered effort cancels out.',h:'Your work gets done, so you\'re not anxious or resentful around her.'},
+  16:{n:'The thought atmosphere',s:'Ideas are in the air; your inputs shape what you think.',h:'Talk about ideas and the world, not only about each other.'},
+  17:{n:'Bad ideas spread fast',s:'Panic and anger go viral; calm spreads slowly. 24-hour rule.',h:'No reactive texts that start fires you have to put out later.'},
+  18:{n:'Daily quiet',s:'Flow and calm states come from daily practice, not reading about them.',h:'A calm baseline you bring into the relationship instead of borrowing hers.'},
+  26:{n:'Resonance',s:'People pick up your frequency more than your words.',h:'Feel the mood you want first, and she\'ll match it.'},
+  27:{n:'Pitch into calm',s:'Influence lands when the other person is relaxed, fed and rested.',h:'Big asks land instead of turning into fights.'},
+  32:{n:'The look',s:'A calm, held look plus silence is one of the strongest moves.',h:'Builds attraction without spending words.'},
+  36:{n:'Judge causes, not people',s:'Kindness beats punishment. Ask what made it easy to get wrong.',h:'You fix what set you both up instead of blaming each other.'},
+  37:{n:'Feelings switch logic off',s:'Nobody can reason while flooded. Don\'t decide while emotional.',h:'No damage done in the heat of it. This is why the pause word works.'},
+  38:{n:'One channel at a time',s:'You can only truly attend to one thing at once.',h:'Work stays work, us stays us, and phones go down when you\'re together.'},
+  39:{n:'Want makes it lighter',s:'Motive changes how heavy effort feels.',h:'Planned dates and anticipation build desire instead of routine.'},
+  40:{n:'Breath is fuel',s:'Cardio, breathing and recovery drive energy.',h:'Training together burns off overstimulation.'},
+  45:{n:'Build reserves',s:'A strong constitution is reserve vital force. Stop sabotaging it.',h:'Protect your health so you have charge to give.'},
+  46:{n:'Five fuel sources',s:'Food, air, light, sun and good people. Sleep and digestion first.',h:'Full tanks mean you stop leaning on each other to fill them.'},
+  47:{n:'Fix the leaks first',s:'Most people lose energy, not lack it. Plug the drains.',h:'Stops over-texting, marathon days and late nights from emptying you both.'},
+  48:{n:'The three batteries',s:'Mind, heart and attraction each charge and trade differently.',h:'Know which tank is low and feed that one first.'},
+  49:{n:'Capture ideas',s:'Ideas are in the air; whoever catches them first wins.',h:'Idea sessions give you something to build together besides the relationship.'},
+  50:{n:'Moods can be moved',s:'Posture, ground, breath and a calm hand shift a state.',h:'Change a bad moment physically instead of talking it to death.'},
+  51:{n:'Storms fill a vacuum',s:'Fights start where a need went unnamed.',h:'Name the need underneath and the fight has nothing to feed on.'},
+  52:{n:'Big heart, big pull',s:'Warmth is magnetic. People follow whoever feels with them.',h:'Celebrating each other makes you want to be around each other.'},
+  54:{n:'Give, or petrify',s:'Giving expands you; hoarding shrinks you. Everyone needs something to care for.',h:'Doing for her charges your heart battery, not just hers.'},
+  55:{n:'You are your inputs',s:'Food, space, feed and people shape your mind.',h:'Clean inputs mean a calmer mood when you\'re together.'},
+  58:{n:'Guard your space',s:'Rooms and work carry whoever is in them.',h:'Keeps set stress and outside noise out of the space you share.'}
+};
+const PART_WHY={
+  1:'How we show up for each other. Presence, not just proximity.',
+  2:'Keep my own head clear so I don\'t bring chaos into us.',
+  3:'How we move each other: good timing, calm, no blame.',
+  4:'Track my charge and the leaks so I\'m never running on empty.',
+  5:'Big heart, clean inputs, giving. What keeps the pull alive.',
+  warn:{laws:[37,46,47,51],t:'Early signs that the charge is turning into overload.'},
+  work:{laws:[38,58],t:'Track the work so you can see if it\'s helping or bleeding into us.'},
+  play:{laws:[48,47],t:'Feed the lowest battery first. End while it\'s still high.'}
+};
+function lawNums(str){return String(str).split(/[^0-9]+/).filter(Boolean).map(Number).filter(n=>LAWS[n]);}
+function lawChips(str){return lawNums(str).map(n=>'<span class="law lk" onclick="event.stopPropagation();showLaw('+n+')">'+n+'</span>').join('');}
+function showLaw(n){
+  const L=LAWS[n];if(!L)return;const p=el('lawPop');
+  p.innerHTML='<div class="lp-card" onclick="event.stopPropagation()"><div class="lp-n">LAW '+n+'</div><div class="lp-t">'+esc(L.n)+'</div><div class="lp-s"><b>What it says:</b> '+esc(L.s)+'</div><div class="lp-h"><b>How it helps us:</b> '+esc(L.h)+'</div><button class="btn sm" onclick="el(\'lawPop\').style.display=\'none\'">Got it</button></div>';
+  p.style.display='flex';
+}
+function lawLine(n){const L=LAWS[n];return '<div class="lline"><span class="law lk" onclick="showLaw('+n+')">'+n+'</span><b>'+esc(L.n)+':</b> '+esc(L.h)+'</div>';}
+function renderLawUI(){
+  document.querySelectorAll('[data-laws]').forEach(e=>{e.innerHTML=lawChips(e.dataset.laws);});
+  document.querySelectorAll('.pwhy').forEach(e=>{
+    const k=e.dataset.part;const w=PART_WHY[k];if(!w)return;
+    if(typeof w==='string'){const laws=lawNums(e.previousElementSibling.querySelector('[data-laws]').dataset.laws);
+      e.innerHTML='<div class="pw-t">'+esc(w)+'</div><details class="lkey"><summary>Laws in play ('+laws.length+')</summary>'+laws.map(lawLine).join('')+'</details>';}
+    else e.innerHTML='<div class="pw-t">'+esc(w.t)+'</div><details class="lkey"><summary>Why ('+w.laws.map(n=>'Law '+n).join(', ')+')</summary>'+w.laws.map(lawLine).join('')+'</details>';
+  });
+}
+// turn "(Law 37)" / "(Laws 36, 51)" in any text into tappable chips
+function linkLaws(html){return html.replace(/\(Laws? ([0-9, ]+)\)/g,(m,g)=>'<span style="white-space:nowrap">'+lawChips(g)+'</span>');}
+// ═══ BATTERY SCORING GUIDE (Law 48) ═══
+var BAT_RUBRIC={
+ mind:{what:'Focus, clarity, ideas. Can you think?',lv:[
+  'Fried. Foggy, can\'t focus 10 minutes, scrolling on autopilot, everything feels like too much.',
+  'Scattered. Jumping between tabs, open loops replaying, reactive, hard to make decisions.',
+  'Functional. You can work, but it takes effort. Some fog, ideas come slow.',
+  'Clear. Long focus blocks, decisions come easy, ideas flowing.',
+  'Sharp. Deep focus, lots of ideas, you could pitch or teach anything right now.']},
+ heart:{what:'Mood, warmth, wanting to give. Do you feel good and connected?',lv:[
+  'Empty. Numb or resentful, everything looks gloomy, avoiding people.',
+  'Low. Irritable, short with people, giving feels like a chore, something unsaid is sitting in you.',
+  'Okay. Neutral mood, fine around people, not much extra to give.',
+  'Warm. Good mood, you want to do things for people, you feel known.',
+  'Full. Carrying sunshine. Generous, grateful, light.']},
+ attr:{what:'Pull, self-respect, containment. Are you centered or chasing?',lv:[
+  'Leaking. Chasing, needing reassurance, over-texting, broke promises to yourself, feel unattractive.',
+  'Needy. Checking for replies, over-explaining, low self-trust.',
+  'Neutral. Steady, not chasing, not magnetic either.',
+  'Magnetic. Centered, kept your word, confident, comfortable in silence.',
+  'Charged. Fully contained, strong presence, people are drawn in and you need nothing from them.']}
+};
+var BAT_RULES=['Score the whole day, not your best or worst moment.','Torn between two numbers? Pick the lower one.','Score at night, before the phone and before bed.','Don\'t compare to her or anyone. Compare to your own normal.','First two weeks you\'re calibrating. Being consistent matters more than being exact.'];
+function rubricLine(k,v){var R=BAT_RUBRIC[k];if(!R||!v)return '';return '<div class="rb-now"><b>'+v+'</b> · '+R.lv[v-1]+'</div>';}
+function rubricGuide(labels){
+  return '<details class="rb-guide"><summary>How do I score these?</summary>'
+   +'<div class="rb-rules">'+BAT_RULES.map(function(r){return '• '+r;}).join('<br>')+'</div>'
+   +['mind','heart','attr'].map(function(k){var R=BAT_RUBRIC[k];return '<div class="rb-b"><div class="rb-h">'+labels[k]+' <span>'+R.what+'</span></div>'+R.lv.map(function(t,i){return '<div class="rb-l"><span class="rb-n">'+(i+1)+'</span>'+t+'</div>';}).join('')+'</div>';}).join('')
+   +'</details>';
+}
+
+// ═══ HOW EACH BATTERY LEAKS · HOW TO PREVENT · HOW TO REPAIR (Laws 47, 48) ═══
+const BLEAK={
+  mind:{
+    what:'Knowledge, direction, focus. Trades through conversation and ideas.',
+    build:[
+      {t:'Hard thinking on something you haven\'t mastered yet, daily',law:'48'},
+      {t:'Read primary sources, not recaps of recaps',law:'16'},
+      {t:'Capture every idea within 60 seconds',law:'49'},
+      {t:'One single-target day a week',law:'15'},
+      {t:'Morning sun and a walk before the screen',law:'46'}],
+    leaks:[
+      {id:'m1',t:'Scattered attention: tabs, multitasking, half-finished work',law:'38'},
+      {id:'m2',t:'Phone or feed first or last thing',law:'55'},
+      {id:'m3',t:'Open loops held in my head',law:'47'},
+      {id:'m4',t:'Replaying or overthinking us',law:'37'},
+      {id:'m5',t:'Reacting to something online or a text',law:'17'},
+      {id:'m6',t:'No deep work today',law:'15'}],
+    prevent:[
+      {t:'Guard the first and last 30 minutes: no phone, no feed, no other voices',law:'10'},
+      {t:'One hard-thinking block: phone in another room, one problem',law:'15 · 38'},
+      {t:'Write every open loop down or close it',law:'47'},
+      {t:'Audit inputs weekly. Cut what leaves you agitated or comparing',law:'55'},
+      {t:'24-hour rule before reacting to anything that sets you off',law:'17'}],
+    repair:[
+      {t:'Ten minutes of quiet breathing, one phrase',law:'18'},
+      {t:'Dump every loop onto paper, then pick one',law:'47'},
+      {t:'Walk outside on real ground for five minutes',law:'50'},
+      {t:'Trade ideas with someone (talk about the world, not about us)',law:'48'}]
+  },
+  heart:{
+    what:'Mood, warmth, the drive to give. Trades through doing for others.',
+    build:[
+      {t:'One real two-way conversation a day where you\'re known',law:'48'},
+      {t:'Give something every day with no return expected',law:'54'},
+      {t:'Have something to care for (the dog, plants, someone who needs help)',law:'54'},
+      {t:'Celebrate other people\'s wins out loud',law:'52'},
+      {t:'Time with friends and family who fill you up, outside the relationship',law:'46 · 8'}],
+    leaks:[
+      {id:'h1',t:'Swallowed something true (it turns into resentment)',law:'51'},
+      {id:'h2',t:'Performing instead of being known',law:'48'},
+      {id:'h3',t:'Gave to get something back / kept score',law:'54'},
+      {id:'h4',t:'Went along with something I didn\'t mean',law:'37'},
+      {id:'h5',t:'Blamed instead of looking at the cause',law:'36'},
+      {id:'h6',t:'Went cold / withheld warmth',law:'52'}],
+    prevent:[
+      {t:'Say the real thing early and small, before it grows',law:'51'},
+      {t:'One genuine two-way conversation a day where you\'re known',law:'48'},
+      {t:'Do one thing for someone with no expectation of return',law:'54'},
+      {t:'Name the needs in the weekly Us talk',law:'51'},
+      {t:'Celebrate her wins out loud',law:'52'}],
+    repair:[
+      {t:'Ask yourself: where did I abandon myself today?',law:'37'},
+      {t:'Name the need, not the fault',law:'51 · 36'},
+      {t:'The calming hand: hold hands, stay calm, no fixing',law:'50'},
+      {t:'Do something kind for anyone, today',law:'54'}]
+  },
+  attr:{
+    what:'The pull between you. Trades through eyes, voice, touch, presence.',
+    build:[
+      {t:'Keep your word to yourself daily. Self-trust is the base of attraction',law:'48'},
+      {t:'Train your body: lungs, strength, posture',law:'40 · 2'},
+      {t:'Leave charge unspent: protect the apart days and the space',law:'47'},
+      {t:'Build anticipation: plan dates ahead and tease them',law:'39'},
+      {t:'Non-sexual touch daily when together: hugs, hands, closeness',law:'3'},
+      {t:'Hold eye contact longer and talk less',law:'5 · 32'},
+      {t:'A full life of your own: work you\'re proud of, your own goals',law:'15'},
+      {t:'Upgrade your signal: grooming, how you dress, how you walk into a room',law:'2'},
+      {t:'Sleep and clean inputs. A tired, scattered person has no pull',law:'46 · 55'},
+      {t:'Hold your center. Don\'t trade charge for reassurance',law:'47'}],
+    leaks:[
+      {id:'a1',t:'Chased or over-texted for a reaction',law:'47'},
+      {id:'a2',t:'Over-explained or over-gave',law:'47'},
+      {id:'a3',t:'Needed reassurance / validation',law:'48'},
+      {id:'a4',t:'Broke a promise to myself (gym, ship, boundary)',law:'48'},
+      {id:'a5',t:'Too much time together, no space or anticipation',law:'39'},
+      {id:'a6',t:'Sex used as a fix',law:'51'}],
+    prevent:[
+      {t:'Keep your word to yourself first: the rep, the ship, the boundary',law:'48'},
+      {t:'Hold your center. Don\'t spend charge to get a reaction',law:'47'},
+      {t:'Respect the apart days. Space builds pull',law:'39 · 47'},
+      {t:'Plan dates ahead so there\'s anticipation',law:'39'},
+      {t:'End the night while it\'s still high',law:'47'}],
+    repair:[
+      {t:'Go quiet. Write the long text in notes, wait 24 hours',law:'47'},
+      {t:'Do the thing you said you\'d do (the self-trust rep)',law:'48'},
+      {t:'Take an apart day and fill your own life',law:'47'},
+      {t:'Next time together: the look, fewer words',law:'5 · 32'}]
+  }
+};
+const BLEAK_IDS={};Object.keys(BLEAK).forEach(b=>BLEAK[b].leaks.forEach(l=>BLEAK_IDS[l.id]={b,t:l.t,law:l.law}));
+let openBat={};
+function toggleLeak(id){const d=ensure(VK);d.bleak=d.bleak||{};if(d.bleak[id])delete d.bleak[id];else d.bleak[id]=true;saveDays();renderLive();}
+function leakCount(k,bat){const d=S.days[k];if(!d||!d.bleak)return 0;return Object.keys(d.bleak).filter(id=>!bat||(BLEAK_IDS[id]&&BLEAK_IDS[id].b===bat)).length;}
+function batBlock(f,d){
+  const B=BLEAK[f.k];const v=d[f.k];const lk=B.leaks.filter(l=>d.bleak&&d.bleak[l.id]).length;
+  const low=v&&v<=2;
+  return '<div class="batline"><span>'+f.l+'</span>'+tapN(5,v,i=>'setScore(\''+f.k+'\','+i+')','bat')+'</div>'+rubricLine(f.k,v)
+   +(low?'<div class="lowhint">Low. Repair: '+esc(B.repair[0].t)+' '+lawChips(B.repair[0].law)+'</div>':'')
+   +'<details class="bleak"'+(openBat[f.k]?' open':'')+' ontoggle="openBat[\''+f.k+'\']=this.open"><summary>'+f.l+': leaks · prevent · build · repair'+(lk?' <span class="lkn">'+lk+' today</span>':'')+'</summary>'
+   +'<div class="bl-what">'+esc(B.what)+'</div>'
+   +'<div class="bl-h">How it leaks <span class="hint">tap what happened today</span></div>'
+   +'<div class="seg small leakseg">'+B.leaks.map(l=>'<button class="'+(d.bleak&&d.bleak[l.id]?'on':'')+'" onclick="toggleLeak(\''+l.id+'\')">'+esc(l.t)+'<span class="claw" onclick="event.stopPropagation();showLaw('+lawNums(l.law)[0]+')">'+lawNums(l.law)[0]+'</span></button>').join('')+'</div>'
+   +'<div class="bl-h">Prevent it</div>'+B.prevent.map(p=>'<div class="bl-li">🛡 '+esc(p.t)+' '+lawChips(p.law)+'</div>').join('')
+   +(B.build?'<div class="bl-h">Build it up</div>'+B.build.map(p=>'<div class="bl-li">🔋 '+esc(p.t)+' '+lawChips(p.law)+'</div>').join(''):'')
+   +'<div class="bl-h">Repair it</div>'+B.repair.map(p=>'<div class="bl-li">🔧 '+esc(p.t)+' '+lawChips(p.law)+'</div>').join('')
+   +'</details>';
+}
+// ═══ SEX (shared with Gemma's intimacyLog) + MORNING SPLIT ═══
+function intimDay(k){const v=ld('intimacyLog',{})[k];if(v&&typeof v==='object'&&!Array.isArray(v))return {sex:(v.sex||[]).slice(),solo:(v.solo||[]).slice()};if(v==='sex')return {sex:['—'],solo:[]};if(v==='solo')return {sex:[],solo:['—']};return null;}
+function sexCount(k){const d=intimDay(k);return d?d.sex.length:null;}
+function sexAdd(){
+  const log=ld('intimacyLog',{});const d=intimDay(VK)||{sex:[],solo:[]};
+  const now=new Date();const t=VK===todayKey()?now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'—';
+  d.sex.push(t);log[VK]=d;sv('intimacyLog',log);S.intim=log;renderLive();
+}
+function sexRemove(){const log=ld('intimacyLog',{});const d=intimDay(VK);if(!d||!d.sex.length)return;d.sex.pop();log[VK]=d;sv('intimacyLog',log);S.intim=log;renderLive();}
+function sexNone(){const log=ld('intimacyLog',{});const d=intimDay(VK)||{sex:[],solo:[]};d.sex=[];log[VK]=d;sv('intimacyLog',log);S.intim=log;renderLive();}
+const SEXQ=[{k:'want',l:'💗 A want',law:'48'},{k:'fix',l:'🩹 A fix',law:'51'},{k:'tired',l:'😴 Too tired',law:'47'}];
+function renderSexMorning(d,n){
+  // morning after a together night
+  const mb=el('morningBlock');const prevTog=night(addDays(VK,-1))==='together';
+  if(prevTog){const on=d.proto&&d.proto.m0;
+    mb.style.display='';
+    mb.innerHTML='<div class="mbox'+(on?' on':'')+'"><div><b>☀ Morning together</b> '+lawChips('15 · 38')+'<div class="tiny">You woke up together. Each say your one priority for today, then split and go own it. Your own day first keeps the charge from turning into a full day of each other.</div></div><button class="btn sm '+(on?'pink':'')+'" onclick="toggleIn(\'proto\',\'m0\')">'+(on?'✓ We split':'We said priorities & split')+'</button></div>';
+  } else mb.style.display='none';
+  // sex on together nights
+  const sb=el('sexBlock');
+  if(n==='together'||n==='trip'){
+    const c=sexCount(VK);const times=(intimDay(VK)||{sex:[]}).sex;
+    sb.style.display='';
+    sb.innerHTML='<div class="sl">Sex tonight '+lawChips('48 · 47')+' <span class="hint">synced with Gemma\'s Intimacy tracker</span></div>'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" onclick="sexRemove()">−</button><span class="sexn">'+(c==null?'–':c)+'</span><button class="btn sm pink" onclick="sexAdd()">+ 1</button>'
+      +'<button class="btn sm" onclick="sexNone()">None tonight</button>'+(times.length?'<span class="tiny">'+times.map(esc).join(' · ')+'</span>':'')+'</div>'
+      +(c?'<div class="seg small" style="margin-bottom:7px">'+SEXQ.map(q=>'<button class="'+(d.sexq===q.k?'on':'')+'" onclick="setField(\'sexq\', day(VK).sexq===\''+q.k+'\'?null:\''+q.k+'\')">'+q.l+'</button>').join('')+'</div>':'')+sexGuideHTML();
+  } else sb.style.display='none';
+}
+const SEX_CHARGE=[
+  {t:'Both of you actually want it. A want on both sides is what fills the battery',law:'48'},
+  {t:'Only when you\'re both regulated: fed, calm, not flooded',law:'27 · 37'},
+  {t:'Slow down and open all four channels first: closeness, hands, eyes, words',law:'3'},
+  {t:'Phones out of the room, lights low, the space calm',law:'38 · 12'},
+  {t:'Be present instead of performing. Presence charges, performance leaks',law:'48'},
+  {t:'Stay close after: no screens, let the calm settle',law:'50'},
+  {t:'Keep it inside lights-out time so tomorrow doesn\'t pay for it',law:'46'}
+];
+const SEX_GUARD=[
+  {t:'Never as the fix after a fight. Repair with words and the need first',law:'51'},
+  {t:'Either of you fried or flooded? Skip it, no guilt',law:'37 · 47'},
+  {t:'Not at the cost of sleep before a work or shoot day',law:'46 · 45'},
+  {t:'Not every together night by default. Leave some charge unspent',law:'47'},
+  {t:'No pressure, no keeping score. A no is fine and changes nothing',law:'54 · 36'},
+  {t:'Logged "a fix" or felt drained twice in a row? Next together night is sex-free: use the attraction plays instead',law:'47 · 48'}
+];
+let openSexGuide=false;
+function sexGuideHTML(){
+  return '<details class="bleak"'+(openSexGuide?' open':'')+' ontoggle="openSexGuide=this.open"><summary>Charge guidelines · guardrails</summary>'
+    +'<div class="bl-what">The attraction battery is the strongest force in the book (Law 48). Spent with care it charges you both; spent recklessly it\'s the biggest leak (Law 47).</div>'
+    +'<div class="bl-h">⚡ How it charges</div>'+SEX_CHARGE.map(x=>'<div class="bl-li">⚡ '+esc(x.t)+' '+lawChips(x.law)+'</div>').join('')
+    +'<div class="bl-h">🚧 Guardrails so it doesn\'t drain</div>'+SEX_GUARD.map(x=>'<div class="bl-li">🚧 '+esc(x.t)+' '+lawChips(x.law)+'</div>').join('')
+    +'</details>';
+}
+function sexDrainStreak(k){
+  // last 2 together nights with sex: both "fix"/"tired" or both rated drained
+  const ks=[];let c=k;for(let i=0;i<21&&ks.length<2;i++){if(sexCount(c)>0)ks.push(c);c=addDays(c,-1);}
+  return ks.length===2&&ks.every(x=>day(x).sexq==='fix'||day(x).sexq==='tired'||(typeof day(x).charge==='number'&&day(x).charge<0));
+}
+// ═══ MONEY (reads Gemma's revLog: [{date, amount, job}]) ═══
+function revByDay(){const m={};(S.rev||[]).forEach(r=>{if(!r||!r.date)return;m[r.date]=(m[r.date]||0)+(parseFloat(r.amount)||0);});return m;}
+let REV={};
+function revDay(k){return REV[k]||0;}
+function revSum(k,n){let s=0;for(let i=0;i<n;i++)s+=revDay(addDays(k,-i));return s;}
+function hasRevData(){return (S.rev||[]).length>0;}
+function weekStats(w){ // w = Monday key
+  const ks=Array.from({length:7},(_,i)=>addDays(w,i)).filter(k=>k<=todayKey());
+  return {w,rev:ks.reduce((s,k)=>s+revDay(k),0),us:avg(ks.map(relScore)),life:avg(ks.map(lifeScore)),tog:ks.filter(k=>night(k)==='together').length,
+    over:ks.filter(k=>isCharge(k)&&runEnding(k)>(S.set.maxRow||2)).length,charge:avg(ks.filter(k=>night(k)!=='apart').map(k=>day(k).charge)),work:S.shoots.filter(s=>ks.includes(s.date)).reduce((a,s)=>a+jobPay(s),0)};
+}
+function lastWeeks(n){const cur=weekOf(todayKey());return Array.from({length:n},(_,i)=>addDays(cur,-7*(n-1-i))).map(weekStats);}
+let mChart=null;
+function renderMoney(){
+  const box=el('moneyStats');if(!box)return;
+  if(!hasRevData()){box.innerHTML='<div class="muted">No revenue yet. This reads the money you log in Gemma (Money card), so log revenue there and it shows up here.</div>';if(mChart){mChart.destroy();mChart=null;}return;}
+  const W=lastWeeks(12);const cur=W[W.length-1];const prev4=W.slice(-8,-4),last4=W.slice(-4);
+  const s4=last4.reduce((a,x)=>a+x.rev,0),p4=prev4.reduce((a,x)=>a+x.rev,0);
+  const trend=p4?Math.round((s4-p4)/p4*100):null;
+  const best=W.reduce((a,b)=>b.rev>a.rev?b:a,W[0]);
+  const avgW=avg(W.slice(0,-1).map(x=>x.rev));
+  const resetK=S.set.resetStart;let sinceTxt='';
+  if(resetK){const before=avg(Array.from({length:28},(_,i)=>revDay(addDays(resetK,-1-i))))*7,after=avg(Array.from({length:Math.min(28,Math.max(1,daysBetween(resetK,todayKey())+1))},(_,i)=>revDay(addDays(resetK,i))))*7;
+    if(daysBetween(resetK,todayKey())>=7)sinceTxt='<div><span>Since the reset</span><b>'+money(after)+'/wk</b><span>vs '+money(before)+'/wk before</span></div>';}
+  box.innerHTML='<div><span>This week</span><b>'+money(cur.rev)+'</b><span>avg week '+money(avgW||0)+'</span></div>'
+    +'<div><span>Last 4 wks vs prior 4</span><b style="color:'+(trend==null?'inherit':trend>=0?'var(--green)':'var(--coral)')+'">'+(trend==null?'–':(trend>0?'+':'')+trend+'%')+'</b><span>'+money(s4)+' vs '+money(p4)+'</span></div>'
+    +'<div><span>Best week</span><b>'+money(best.rev)+'</b><span>week of '+fmtDay(best.w)+'</span></div>'
+    +(sinceTxt||'<div><span>Paid by her (work)</span><b>'+money(W.reduce((a,x)=>a+x.work,0))+'</b><span>last 12 weeks</span></div>');
+  if(typeof Chart==='undefined')return;
+  const data={labels:W.map(x=>{const d=dateOf(x.w);return (d.getMonth()+1)+'/'+d.getDate();}),datasets:[
+    {type:'bar',label:'Revenue',data:W.map(x=>x.rev),backgroundColor:'rgba(207,150,15,.75)',borderColor:'#3a2d17',borderWidth:1.5,yAxisID:'r',order:3},
+    {type:'line',label:'Us',data:W.map(x=>x.us==null?null:Math.round(x.us)),borderColor:'#d9467a',backgroundColor:'#d9467a',borderWidth:3,pointRadius:3,spanGaps:true,tension:.25,yAxisID:'p',order:1},
+    {type:'line',label:'Life',data:W.map(x=>x.life==null?null:Math.round(x.life)),borderColor:'#3a2d17',backgroundColor:'#3a2d17',borderWidth:2,borderDash:[5,4],pointRadius:2,spanGaps:true,tension:.25,yAxisID:'p',order:2}
+  ]};
+  const opts={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>'Week of '+fmtDay(W[it[0].dataIndex].w),
+      label:i=>i.dataset.label==='Revenue'?'Revenue: '+money(i.raw):i.dataset.label+': '+i.raw+'%',
+      afterBody:it=>{const x=W[it[0].dataIndex];return ['Together days: '+x.tog+(x.over?' · over limit '+x.over:''),x.charge!=null?'Charge: '+(x.charge>0?'+':'')+x.charge.toFixed(1):''].filter(Boolean);}}}},
+    scales:{r:{position:'left',beginAtZero:true,ticks:{color:'#7c6a3f',font:{family:'JetBrains Mono',size:10},callback:v=>'$'+(v>=1000?(v/1000)+'k':v)},grid:{color:'rgba(58,45,23,.1)'}},
+      p:{position:'right',min:0,max:100,ticks:{color:'#7c6a3f',font:{family:'JetBrains Mono',size:10},callback:v=>v+'%'},grid:{display:false}},
+      x:{ticks:{color:'#7c6a3f',font:{family:'JetBrains Mono',size:10}},grid:{display:false}}}};
+  if(mChart){mChart.data=data;mChart.options=opts;mChart.update();}else mChart=new Chart(el('moneyChart').getContext('2d'),{data,options:opts});
+}
+function moneyInsights(all,tog,apt){
+  const out=[];if(!hasRevData())return [{q:'Money vs us',a:'<span class="muted">Log revenue in Gemma to see how money moves with the relationship</span>',empty:true}];
+  const W=lastWeeks(26).filter(x=>x.rev>0||x.us!=null||x.tog);
+  const wr=x=>x.rev;
+  out.push(cmp('Weekly revenue: 0–2 vs 3+ together days','0–2 days',grp(W.filter(x=>x.tog<=2),wr),'3+ days',grp(W.filter(x=>x.tog>=3),wr),'$'));
+  out.push(cmp('Weekly revenue when Us averaged 70%+','Us 70%+',grp(W.filter(x=>x.us!=null&&x.us>=70),wr),'Under 70%',grp(W.filter(x=>x.us!=null&&x.us<70),wr),'$'));
+  out.push(cmp('Weekly revenue: inside the limit vs over it','Inside',grp(W.filter(x=>!x.over&&x.tog),wr),'Over',grp(W.filter(x=>x.over),wr),'$'));
+  out.push(cmp('Weekly revenue when together time charged us','Charged (+)',grp(W.filter(x=>x.charge!=null&&x.charge>0),wr),'Drained (−/0)',grp(W.filter(x=>x.charge!=null&&x.charge<=0),wr),'$'));
+  out.push(cmp('Revenue the day after together vs apart','After together',grp(tog.map(k=>addDays(k,1)).filter(k=>k<=todayKey()),revDay),'After apart',grp(apt.map(k=>addDays(k,1)).filter(k=>k<=todayKey()),revDay),'$'));
+  return out;
+}
+// Charge plays: ways to spend together time that fill batteries instead of draining them.
+// bat = which battery it feeds (Law 48). 'ground' = resets both nervous systems.
+const BATS={mind:{l:'Mind',c:'#3d6fa8',d:'Trade ideas and knowledge. Talk about the world, not about us.'},heart:{l:'Heart',c:'#d9467a',d:'Give, appreciate, be known. Warmth without keeping score.'},attr:{l:'Attraction',c:'#a8517a',d:'Eyes, voice, touch, anticipation. Contained, never chased.'},ground:{l:'Ground',c:'#3f8f5a',d:'Reset both nervous systems. Body, earth, breath, rest.'}};
+const PLAYBOOK=[{id:"pm1",bat:"mind",t:"Idea session",how:"Each brings one idea (a shot, a trip, a business move). Build on each other's. Zero relationship talk.",law:"48 \u00b7 49"},
+{id:"pm2",bat:"mind",t:"Teach each other one thing",how:"15 minutes each on something you know that the other doesn't.",law:"48"},
+{id:"pm3",bat:"mind",t:"Read and riff",how:"Same article, chapter or video. Talk about it over coffee.",law:"48 \u00b7 16"},
+{id:"pm4",bat:"mind",t:"Dream board for fun",how:"Mood-board a trip or a non-work project together. See it before you build it.",law:"9"},
+{id:"pm5",bat:"mind",t:"Ask one big question",how:"\"If money didn't matter, what would you do all day?\" Then really listen.",law:"48"},
+{id:"pm6",bat:"mind",t:"Map a dream trip (free)",how:"Pick a place, plan the whole route and days on a map. No booking needed.",law:"9"},
+{id:"pm7",bat:"mind",t:"Learn something new together",how:"One free video or tutorial on something neither of you knows. Try it.",law:"16"},
+{id:"pm8",bat:"mind",t:"Swap one thing you learned",how:"Each shares the most interesting thing you learned this week.",law:"48"},
+{id:"pm9",bat:"mind",t:"Cards or a strategy game",how:"One game, phones away. Friendly competition sharpens both of you.",law:"38"},
+{id:"pm10",bat:"mind",t:"Puzzle together",how:"Crossword, jigsaw, riddle. Two heads on one problem.",law:"38"},
+{id:"pm11",bat:"mind",t:"Set each other's intention",how:"Write each other's \"Today I'm looking for\u2026\" line in the morning.",law:"10"},
+{id:"pm12",bat:"mind",t:"Create something for fun",how:"Shoot, draw, cook or write something with no client and no goal.",law:"9"},
+{id:"pm13",bat:"mind",t:"Brainstorm 10 free dates",how:"Rapid-fire list, no judging. Save the best three.",law:"49"},
+{id:"pm14",bat:"mind",t:"Light debate",how:"Pick a fun topic (best movie ever, aliens). Argue it playfully. Nothing about us.",law:"48"},
+{id:"pm15",bat:"mind",t:"Share a song and why",how:"Each plays one song and says what it does for you.",law:"26"},
+{id:"pm16",bat:"mind",t:"Bookstore or library browse",how:"Pick a book for each other and say why.",law:"16"},
+{id:"pm17",bat:"mind",t:"Swap skills",how:"Teach her a camera or editing trick; she teaches you one of hers.",law:"48"},
+{id:"pm18",bat:"mind",t:"Plan the week's apart days",how:"Sunday, ten minutes: pick your together days and what each of you is building on the apart days.",law:"47 · 15"},
+{id:"pm19",bat:"mind",t:"Walk and talk about a goal",how:"A walk where each talks through one goal and the other asks questions.",law:"40 \u00b7 48"},
+{id:"pm20",bat:"mind",t:"\"What's lighting you up?\"",how:"Ask it, then let them talk for five minutes without steering.",law:"52"},
+{id:"ph1",bat:"heart",t:"Cook together, phones in another room",how:"One meal, slow, no screens. Chew, talk, laugh.",law:"46 \u00b7 38"},
+{id:"ph2",bat:"heart",t:"Wins of the week",how:"Each names one win the other had. Celebrate it out loud.",law:"52"},
+{id:"ph3",bat:"heart",t:"The calming hand",how:"If one of you is low, hold hands and stay calm. No fixing, no advice.",law:"50"},
+{id:"ph4",bat:"heart",t:"Care for something together",how:"Walk the dog, plant something, help a friend move.",law:"54"},
+{id:"ph5",bat:"heart",t:"Do one thing for them, unasked",how:"Small and specific. Don't mention it, don't keep score.",law:"54"},
+{id:"ph6",bat:"heart",t:"Three specific appreciations",how:"\"I loved how you\u2026\" Three real, specific things, not generic.",law:"52"},
+{id:"ph7",bat:"heart",t:"Handwritten note",how:"Leave a short note somewhere she'll find it later.",law:"58"},
+{id:"ph8",bat:"heart",t:"Ten minutes of pure listening",how:"Ask about her day, then only listen. No advice, no turning it to you.",law:"26 \u00b7 48"},
+{id:"ph9",bat:"heart",t:"Tell the \"how we met\" story",how:"Each tells it from your side. Remember what pulled you in.",law:"10"},
+{id:"ph10",bat:"heart",t:"Make her drink exactly how she likes it",how:"Coffee, tea, smoothie. Get it right without asking.",law:"54"},
+{id:"ph11",bat:"heart",t:"Gratitude swap before bed",how:"Each says one thing you're grateful for about today.",law:"54"},
+{id:"ph12",bat:"heart",t:"Old photos night",how:"Scroll or flip through old photos together and tell the stories.",law:"10"},
+{id:"ph13",bat:"heart",t:"Knock something off her list",how:"Pick one task she's been dreading and help get it done.",law:"54"},
+{id:"ph14",bat:"heart",t:"Share something real",how:"Something you've never told her. Light or deep, but true.",law:"48"},
+{id:"ph15",bat:"heart",t:"Cook her comfort meal",how:"Her favorite childhood dish or comfort food, made by you.",law:"54"},
+{id:"ph16",bat:"heart",t:"Sit in quiet together",how:"Meditate, pray or just sit side by side in silence for ten minutes.",law:"18"},
+{id:"ph17",bat:"heart",t:"Help someone together",how:"Volunteer, help a neighbor, feed someone. Give as a team.",law:"54"},
+{id:"ph18",bat:"heart",t:"\"What do you need this week?\"",how:"Ask it calmly in daylight. Name the need before it turns into a storm.",law:"51 \u00b7 27"},
+{id:"ph19",bat:"heart",t:"Hold her while she talks",how:"Arms around her, no advice, just presence.",law:"50 \u00b7 3"},
+{id:"ph20",bat:"heart",t:"\"I'm proud of you, because\u2026\"",how:"Say it with a specific reason.",law:"52"},
+{id:"pa1",bat:"attr",t:"Dress up for a planned date",how:"Plan it ahead, get ready apart, meet there. Anticipation builds charge.",law:"39 \u00b7 48"},
+{id:"pa2",bat:"attr",t:"Dance in the kitchen",how:"One song, lights low. Eyes, voice, touch, movement.",law:"48"},
+{id:"pa3",bat:"attr",t:"The look",how:"Hold eye contact for 60 seconds, no talking. Awkward, then electric.",law:"5 \u00b7 32"},
+{id:"pa4",bat:"attr",t:"Leave them wanting more",how:"End the night early while it's still high. Containment is the charge.",law:"47"},
+{id:"pa5",bat:"attr",t:"20-second hug hello",how:"Slow greeting, no rush, no phones. Let it land.",law:"3"},
+{id:"pa6",bat:"attr",t:"Hold hands the whole walk",how:"Touch as a constant low charge.",law:"3"},
+{id:"pa7",bat:"attr",t:"Say it out loud, not by text",how:"Tell her the sweet thing in person, close, low voice.",law:"3"},
+{id:"pa8",bat:"attr",t:"Eyes across the room",how:"At a party or dinner, find her eyes and hold them for a beat.",law:"5"},
+{id:"pa9",bat:"attr",t:"Massage, no expectation",how:"Shoulders, hands or feet. Give it fully, expect nothing.",law:"3 \u00b7 50"},
+{id:"pa10",bat:"attr",t:"Name what attracts you",how:"Each says what you find attractive about the other right now.",law:"48"},
+{id:"pa11",bat:"attr",t:"Candlelit dinner at home",how:"Lights off, candles on, phones in another room.",law:"38"},
+{id:"pa12",bat:"attr",t:"Pick each other's outfit",how:"Get ready together and choose what the other wears tonight.",law:"39"},
+{id:"pa13",bat:"attr",t:"One flirt text, then stop",how:"Send one good one during the day. Don't chase the reply.",law:"47"},
+{id:"pa14",bat:"attr",t:"Slow kiss, no agenda",how:"A real kiss that doesn't have to lead anywhere.",law:"3"},
+{id:"pa15",bat:"attr",t:"Read aloud to each other",how:"A page of something good. Voice is a channel.",law:"3"},
+{id:"pa16",bat:"attr",t:"Close-listening one song",how:"Lie close, eyes closed, one song that means something.",law:"26"},
+{id:"pa17",bat:"attr",t:"Compliment her in front of others",how:"Specific and genuine, said where she can hear it.",law:"52"},
+{id:"pa18",bat:"attr",t:"Foreheads together, breathe",how:"Sit close, foreheads touching, breathe slow for a minute.",law:"50 \u00b7 3"},
+{id:"pa19",bat:"attr",t:"Tease a date three days out",how:"Plan it, hint at it, let the anticipation build.",law:"39"},
+{id:"pa20",bat:"attr",t:"Portraits of each other",how:"Take photos of each other. Really look at her through the lens.",law:"32"},
+{id:"pg1",bat:"ground",t:"Temple Reset date",how:"Shower, light meal, lights low, one song, phones away, ten minutes of silence together.",law:"12"},
+{id:"pg2",bat:"ground",t:"Sunset on real ground",how:"Beach or park, shoes off if you can, no agenda.",law:"50"},
+{id:"pg3",bat:"ground",t:"Train together",how:"Gym, run or hike. Lungs working, then food.",law:"40"},
+{id:"pg4",bat:"ground",t:"Morning sun walk, then split",how:"15 minutes of sun together, then each goes to your own day.",law:"46"},
+{id:"pg5",bat:"ground",t:"Barefoot on grass or sand",how:"Ten minutes, feet on the earth, nothing to talk through.",law:"50"},
+{id:"pg6",bat:"ground",t:"Sit by the water",how:"Ocean, lake or fountain. Phones in the car.",law:"50"},
+{id:"pg7",bat:"ground",t:"Stretch together",how:"Fifteen minutes of yoga or stretching side by side.",law:"40"},
+{id:"pg8",bat:"ground",t:"Breathe together",how:"Five minutes of slow box breathing, facing each other.",law:"18"},
+{id:"pg9",bat:"ground",t:"Early night, lights out together",how:"In bed early, no screens. Sleep is the first thing this charge eats.",law:"46"},
+{id:"pg10",bat:"ground",t:"Clean the space, then rest",how:"Twenty minutes tidying together, then enjoy the calm room.",law:"58"},
+{id:"pg11",bat:"ground",t:"Cold water challenge",how:"Cold shower or ocean dip together. Shock the overthinking out.",law:"40"},
+{id:"pg12",bat:"ground",t:"Slow meal, no screens",how:"Eat slowly, chew, actually taste it.",law:"46"},
+{id:"pg13",bat:"ground",t:"Hike somewhere new",how:"A free trail you've never done.",law:"40"},
+{id:"pg14",bat:"ground",t:"Bike ride",how:"Ride the boardwalk or neighborhood, no destination.",law:"40"},
+{id:"pg15",bat:"ground",t:"Stargaze",how:"Lie on a blanket and look up. Say nothing for a while.",law:"50"},
+{id:"pg16",bat:"ground",t:"Silent walk, then share one thing",how:"Fifteen minutes walking without talking, then each shares one thought.",law:"18"},
+{id:"pg17",bat:"ground",t:"Bath or sauna",how:"Hot water, quiet, recovery.",law:"12"},
+{id:"pg18",bat:"ground",t:"Farmers market stroll",how:"Slow wander, taste things, buy one fresh thing to cook.",law:"46"},
+{id:"pg19",bat:"ground",t:"Cook clean from scratch",how:"A simple, clean meal you make together.",law:"55"},
+{id:"pg20",bat:"ground",t:"Lazy afternoon nap",how:"Nap together. Rest is how the batteries refill.",law:"45"}];
+const DRAINS=[
+  {t:'Marathon talks about the relationship',why:'Feelings don\'t reason. Save it for the Us talk.',law:'37'},
+  {t:'Scrolling side by side all night',why:'Two people, zero channels open.',law:'38'},
+  {t:'Venting about work all night',why:'Work leaks into the space meant for you two.',law:'38 · 58'},
+  {t:'Back-to-back days "because it felt good"',why:'Spending charge faster than you make it.',law:'47'},
+  {t:'Using sex to end a fight',why:'Covers the drain instead of fixing it.',law:'51'},
+  {t:'Late nights that wreck tomorrow',why:'Every bad night costs both of you the next day.',law:'45 · 46'},
+  {t:'Asking for big things when one of you is fried',why:'Pitch into calm or it bounces off.',law:'27'}
+];
+const CHARGE=[{k:2,l:'⚡ Charged'},{k:1,l:'Good'},{k:0,l:'Neutral'},{k:-1,l:'Tired'},{k:-2,l:'🪫 Drained'}];
+const MOM_TYPES=[{k:'win',l:'Win'},{k:'drain',l:'Drain'},{k:'fight',l:'Storm'},{k:'pause',l:'Pause'},{k:'repair',l:'Repair'},{k:'insight',l:'Insight'}];
+const PHASES=[
+  {n:'Reset',from:0,to:6,focus:'Get both nervous systems back to baseline. One clean message, minimal contact, sleep, train, work.'},
+  {n:'Re-entry',from:7,to:20,focus:'Prove the container at low intensity. Never past the in-a-row limit.'},
+  {n:'Stabilize',from:21,to:48,focus:'Weekly Us talk, no processing after 10pm, pause word with mandatory return, separate lives.'},
+  {n:'Expand',from:49,to:99999,focus:'More time together only when every green light is on. Hold it 2–3 weeks.'}
+];
+
+let S={};
+function loadAll(){
+  S.days=ld('rel_days',{});
+  S.log=ld('rel_log',[]);
+  S.weeks=ld('rel_weeks',{});
+  S.shoots=ld('rel_shoots',[]);
+  S.code=ld('rel_code',null);
+  S.set=Object.assign({partner:'',maxRow:2,resetStart:todayKey(),phaseOffset:0,shootsCount:true,acts:DEF_ACTS},ld('rel_settings',{}));
+  if(!Array.isArray(S.set.acts))S.set.acts=DEF_ACTS.slice();
+  S.life=ld('lifeDaily',{});
+  S.intim=ld('intimacyLog',{});
+  S.rev=ld('revLog',[]);REV=revByDay();
+}
+
+// ═════════════════════════ DATES ═════════════════════════
+const p2=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dateOf=k=>{const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);};
+const todayKey=()=>keyOf(new Date());
+const addDays=(k,n)=>{const d=dateOf(k);d.setDate(d.getDate()+n);return keyOf(d);};
+const daysBetween=(a,b)=>Math.round((dateOf(b)-dateOf(a))/86400000);
+const weekOf=k=>{const d=dateOf(k);const off=(d.getDay()+6)%7;d.setDate(d.getDate()-off);return keyOf(d);};
+const fmtDay=k=>dateOf(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+let VK=todayKey();
+
+// ═════════════════════════ DAY RECORD ═════════════════════════
+function day(k){return S.days[k]||{};}
+function night(k){const d=S.days[k];return (d&&d.night)||null;}
+function ensure(k){if(!S.days[k])S.days[k]={};return S.days[k];}
+function saveDays(){sv('rel_days',S.days);}
+function setField(f,v){const d=ensure(VK);if(v===null||v===''||v===undefined)delete d[f];else d[f]=v;saveDays();renderLive();}
+function bump(f,n){const d=ensure(VK);d[f]=Math.max(0,(d[f]||0)+n);saveDays();renderLive();}
+function setScore(f,v){const d=ensure(VK);if(d[f]===v)delete d[f];else d[f]=v;saveDays();renderLive();}
+function toggleIn(obj,id){const d=ensure(VK);d[obj]=d[obj]||{};if(d[obj][id])delete d[obj][id];else d[obj][id]=true;saveDays();renderLive();}
+function toggleDid(a){const d=ensure(VK);d.did=d.did||[];const i=d.did.indexOf(a);if(i>=0)d.did.splice(i,1);else d.did.push(a);saveDays();renderLive();}
+function addActivity(){const v=el('didAdd').value.trim();if(!v)return;if(!S.set.acts.includes(v)){S.set.acts.push(v);sv('rel_settings',S.set);}el('didAdd').value='';toggleDid(v);}
+
+function avg(a){a=a.filter(x=>typeof x==='number'&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null;}
+function relScore(k){const d=S.days[k];if(!d)return null;const v=avg(REL_FIELDS.map(f=>d[f.k]));return v==null?null:Math.round(v*20);}
+function batScore(k){const d=S.days[k];if(!d)return null;const v=avg(BAT_FIELDS.map(f=>d[f.k]));return v==null?null:Math.round(v*20);}
+function lifeScore(k){const l=S.life[k];if(l==null)return null;return typeof l==='number'?l:(typeof l.pct==='number'?l.pct:null);}
+function onlyOk(p,k){if(!p.only)return true;if(p.only==='together')return night(k)==='together';if(p.only==='morning')return night(addDays(k,-1))==='together';return true;}
+function protoApplicable(k){return PROTO.filter(p=>onlyOk(p,k));}
+function protoScore(k){const d=S.days[k];if(!d||!d.proto||!Object.keys(d.proto).length)return null;const ap=protoApplicable(k);return Math.round(ap.filter(p=>d.proto[p.id]).length/ap.length*100);}
+function warnCount(k){const d=S.days[k];return d&&d.warn?Object.keys(d.warn).length:0;}
+function warnWindow(k,n){let c=0;for(let i=0;i<n;i++)c+=warnCount(addDays(k,-i));return c;}
+function intimCount(k){const d=S.intim[k];if(!d)return null;if(typeof d==='string')return d==='sex'?1:0;return (d.sex||[]).length;}
+function chanCount(k){const d=S.days[k];return d&&d.ch?Object.keys(d.ch).length:0;}
+function shootsOn(k){return S.shoots.filter(s=>s.date===k);}
+function hasShoot(k){return S.shoots.some(s=>s.date===k);}
+function isCharge(k){return night(k)==='together'||(S.set.shootsCount&&hasShoot(k));}
+function runEnding(k){let n=0,c=k;for(let i=0;i<30;i++){if(isCharge(c)){n++;c=addDays(c,-1);}else break;}return n;}
+function postTripFlag(k){if(night(k)!=='together')return false;return night(addDays(k,-1))==='trip'||night(addDays(k,-2))==='trip';}
+function chargeAvg(keys){return avg(keys.filter(k=>night(k)!=='apart').map(k=>day(k).charge));}
+
+// ═════════════════════════ PHASE ═════════════════════════
+function phaseIdx(k){
+  const start=S.set.resetStart||k;const d=Math.max(0,daysBetween(start,k));
+  let i=PHASES.findIndex(p=>d>=p.from&&d<=p.to);if(i<0)i=0;
+  i=Math.max(0,i-(S.set.phaseOffset||0));
+  if(i===3&&!allGreen(k))i=2;
+  return {i,d};
+}
+function greenLights(k){
+  const keys=n=>Array.from({length:n},(_,i)=>addDays(k,-i));
+  const sl=avg(keys(21).map(x=>day(x).sleep));
+  const storms=S.log.filter(m=>m.type==='fight'&&daysBetween(m.date,k)>=0&&daysBetween(m.date,k)<14).length;
+  const l1=avg(keys(14).map(lifeScore)),l0=avg(keys(28).slice(14).map(lifeScore));
+  const talks=[0,1,2].map(i=>weekOf(addDays(k,-7*i))).filter(w=>S.weeks[w]&&S.weeks[w].done).length;
+  const ch=chargeAvg(keys(21));
+  const over=keys(21).filter(x=>isCharge(x)&&runEnding(x)>(S.set.maxRow||2)).length;
+  return [
+    {t:'Together time charging us (avg above 0, 3 weeks)',ok:ch!=null&&ch>0,v:ch!=null?(ch>0?'+':'')+ch.toFixed(1):'no data'},
+    {t:'No storms in the last 2 weeks',ok:storms===0&&Object.keys(S.days).length>=7,v:storms+' logged'},
+    {t:'Life not slipping (Gemma 14d vs prior 14d)',ok:l1!=null&&(l0==null||l1>=l0-5),v:l1!=null?Math.round(l1)+'% vs '+(l0!=null?Math.round(l0)+'%':'–'):'no data'},
+    {t:'Us talk done 3 weeks running',ok:talks===3,v:talks+'/3'},
+    {t:'Warning signs ≤1 per week (2 weeks)',ok:warnWindow(k,7)<=1&&warnWindow(addDays(k,-7),7)<=1,v:warnWindow(k,7)+' / '+warnWindow(addDays(k,-7),7)},
+    {t:'Inside the in-a-row limit (3 weeks)',ok:over===0,v:over+' over'}
+  ].concat(sl!=null?[{t:'Sleeping 7+ hrs avg (3 weeks)',ok:sl>=7,v:sl.toFixed(1)+'h'}]:[]);
+}
+function allGreen(k){return greenLights(k).every(g=>g.ok);}
+function slipBack(){S.set.phaseOffset=(S.set.phaseOffset||0)+1;sv('rel_settings',S.set);toast('Dropped back a level. No drama.');renderAll();}
+
+// ═════════════════════════ RENDER ═════════════════════════
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function setInput(id,v){const i=el(id);if(i&&document.activeElement!==i)i.value=v==null?'':v;}
+
+function renderNav(){
+  el('dayLbl').textContent=(VK===todayKey()?'TODAY · ':'')+fmtDay(VK);
+  el('todayBtn').style.visibility=VK===todayKey()?'hidden':'visible';
+}
+
+function renderAlerts(){
+  const a=[];const k=VK;const max=S.set.maxRow||2;
+  const w7=warnWindow(k,7);
+  if(w7>=2)a.push(['red','PULL BACK','Warning signs hit '+w7+' in the last 7 days. Make the next day an apart day.']);
+  const run=runEnding(k);
+  if(isCharge(k)&&run>max)a.push(['red','OVER THE LIMIT','Day '+run+' in a row together'+(S.set.shootsCount?' (shoots count)':'')+'. Max is '+max+'. Tomorrow is apart.']);
+  else if(isCharge(k)&&run===max)a.push(['gold','AT THE LIMIT','Day '+run+' of '+max+'. Tomorrow should be apart.']);
+  if(hasShoot(k)&&night(k)==='together')a.push(['gold','HEAVY DAY','Working together AND together tonight. Keep it low-key, no relationship talk, lights out on time.']);
+  if(postTripFlag(k))a.push(['gold','POST-TRIP','Trip just ended. Take 2 days apart first.']);
+  const last3=[0,1,2].map(i=>day(addDays(k,-i)).charge).filter(x=>typeof x==='number');
+  if(last3.length>=2&&last3.every(x=>x<0))a.push(['pink','DRAINING','The last '+last3.length+' together days drained you. Shorter time, a charge play, and more space before the next one.']);
+  if(sexDrainStreak(k))a.push(['pink','SEX IS DRAINING','The last two times were a fix, too tired, or left you drained. Make the next together night sex-free and use the attraction plays instead (Laws 47, 48).']);
+  if(phaseIdx(k).i===2&&allGreen(k))a.push(['green','GREEN LIGHTS','Every light is on. You can try a little more time together and hold it 2–3 weeks.']);
+  el('alerts').innerHTML=a.map(x=>'<div class="alert '+x[0]+'"><div><b>'+x[1]+'</b>'+esc(x[2])+'</div></div>').join('');
+}
+
+function scoreBox(cls,label,val,sub,color,raw){
+  const v=val==null?'–':(raw?val:val+'%');
+  return '<div class="score '+cls+'"><div class="k">'+label+'</div><div class="v"'+(raw&&String(v).length>6?' style="font-size:22px"':'')+'>'+v+'</div><div class="d">'+sub+'</div>'
+    +(!raw&&val!=null?'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,val))+'%;background:'+color+'"></i></div>':'')+'</div>';
+}
+function renderScores(){
+  const k=VK;const last=n=>Array.from({length:n},(_,i)=>addDays(k,-i));
+  const fmt=v=>v==null?'–':Math.round(v)+'%';
+  const ch14=chargeAvg(last(14));
+  const sh30=S.shoots.filter(s=>daysBetween(s.date,k)>=0&&daysBetween(s.date,k)<30);
+  el('scores').innerHTML=
+    scoreBox('rel','Us',relScore(k),'7d avg '+fmt(avg(last(7).map(relScore))),'var(--pink)')+
+    scoreBox('proto','Charge 14d',ch14==null?null:(ch14>0?'+':'')+ch14.toFixed(1),ch14==null?'rate together time':ch14>0?'charging each other':ch14<0?'draining each other':'flat','',true)+
+    scoreBox('life','Life (Gemma)',lifeScore(k),'7d avg '+fmt(avg(last(7).map(lifeScore))),'var(--gold)')+
+    scoreBox('bat','My Batteries',batScore(k),'7d avg '+fmt(avg(last(7).map(batScore))),'var(--green)')+
+    (function(){const r30=revSum(k,30),p30=revSum(addDays(k,-30),30);const ch=p30?Math.round((r30-p30)/p30*100):null;
+      return scoreBox('life','Revenue 30d',hasRevData()?money(r30):'–',hasRevData()?(ch==null?'from Gemma':(ch>=0?'▲ ':'▼ ')+Math.abs(ch)+'% vs prior 30d'):'log it in Gemma','',true);})()+
+    scoreBox('plain','Together 7d',last(7).filter(x=>night(x)==='together').length+'/7','in a row: '+(isCharge(k)?runEnding(k):0)+' · warnings '+warnWindow(k,7),'',true)+
+    scoreBox('work','Work Together 30d',money(sh30.reduce((s,x)=>s+jobPay(x),0)),sh30.reduce((s,x)=>s+(+x.hours||0),0)+'h · '+sh30.length+' job'+(sh30.length===1?'':'s'),'',true);
+  const ph=phaseIdx(k);
+  el('sbSub').textContent='Phase '+ph.i+' · '+PHASES[ph.i].n+' · day '+(ph.d+1);
+}
+
+function tapN(n,cur,fn,cls){let h='<div class="tap'+n+' '+(cls||'')+'">';for(let i=1;i<=n;i++)h+='<button class="'+(cur===i?'on':(cur&&i<cur?'fill':''))+'" onclick="'+fn(i)+'">'+i+'</button>';return h+'</div>';}
+function protoChips(part,d,tog){
+  return PROTO.filter(p=>p.part===part).map(p=>{const na=!onlyOk(p,VK);const on=!na&&d.proto&&d.proto[p.id];
+    return '<button title="'+esc(p.t)+' (Law '+p.law+')'+(na?(p.only==='morning'?' · mornings after a night together':' · together days only'):'')+'" class="'+(on?'on':'')+(na?' na':'')+'" '+(na?'aria-disabled="true"':'onclick="toggleIn(\'proto\',\''+p.id+'\')"')+'>'+(on?'✓ ':'')+esc(p.s)+'<span class="claw" onclick="event.stopPropagation();showLaw('+lawNums(p.law)[0]+')">'+lawNums(p.law)[0]+'</span></button>';}).join('');
+}
+function renderToday(){
+  const d=day(VK);const n=night(VK);const tog=n==='together';const tt=tog||n==='trip';
+  el('nightSeg').innerHTML=[['together','💞 Together'],['apart','🌙 Apart'],['trip','✈ Trip']].map(x=>
+    '<button class="'+((n||'')===x[0]?'on':'')+'" onclick="setNight(\''+x[0]+'\')">'+x[1]+'</button>').join('')
+    +(hasShoot(VK)?'<span class="tag" style="align-self:center;background:#e8dcf1">💼 work day</span>':'');
+  el('togBlock').style.display=tt?'':'none';
+  const did=d.did||[];const acts=S.set.acts.concat(did.filter(a=>!S.set.acts.includes(a)));
+  el('didSeg').innerHTML=acts.map(a=>'<button class="'+(did.includes(a)?'on':'')+'" onclick="toggleDid(\''+jsq(esc(a))+'\')">'+esc(a)+'</button>').join('');
+  el('chargeSeg').innerHTML=CHARGE.map(c=>'<button class="'+(d.charge===c.k?'on':'')+'" onclick="setField(\'charge\', day(VK).charge==='+c.k+'?null:'+c.k+')">'+c.l+'</button>').join('');
+  renderSexMorning(d,n);
+  el('chanSeg').innerHTML=CHANNELS.map(c=>'<button class="'+(d.ch&&d.ch[c.k]?'on':'')+'" onclick="toggleIn(\'ch\',\''+c.k+'\')">'+c.l+'</button>').join('');
+  el('relRows').innerHTML=REL_FIELDS.map(f=>'<div class="batline"><span>'+f.l+'</span>'+tapN(5,d[f.k],i=>'setScore(\''+f.k+'\','+i+')')+'</div>').join('');
+  const rs=relScore(VK);el('usHint').textContent=rs==null?'1–5 each':'= '+rs+'%';
+  el('batRows').innerHTML=rubricGuide({mind:'Mind',heart:'Heart',attr:'Attraction'}).replace('<details class="rb-guide">','<details class="rb-guide"'+(window._rbOpen?' open':'')+' ontoggle="window._rbOpen=this.open">')+BAT_FIELDS.map(f=>batBlock(f,d)).join('');
+  setInput('sleepInp',d.sleep);setInput('leakInp',d.leak);setInput('lookInp',d.look);setInput('dayNote',d.note);
+  el('contactWrap').style.opacity=n==='apart'?1:.45;
+  el('contactSeg').innerHTML=[['light','Light'],['med','Med'],['heavy','Heavy']].map(x=>
+    '<button class="'+(d.contact===x[0]?'on':'')+'" onclick="setField(\'contact\', day(VK).contact===\''+x[0]+'\'?null:\''+x[0]+'\')">'+x[1]+'</button>').join('');
+  el('heldN').textContent=d.held||0;el('leakN').textContent=d.leaked||0;
+  const w=d.warn||{};
+  el('warnSeg').innerHTML=WARN.map(x=>'<button title="'+esc(x.t)+'" class="'+(w[x.id]?'on':'')+'" onclick="toggleIn(\'warn\',\''+x.id+'\')">'+esc(x.s)+'<span class="claw" onclick="event.stopPropagation();showLaw('+x.law+')">'+x.law+'</span></button>').join('');
+  el('warnSub').textContent=warnWindow(VK,7)?warnWindow(VK,7)+' this week · 2+ = pull back':'tap any that showed up';
+  el('p2').innerHTML=protoChips(2,d,tog);el('p3').innerHTML=protoChips(3,d,tog);el('p5').innerHTML=protoChips(5,d,tog);
+  const ps=protoScore(VK);el('protoN').textContent=(ps||0)+'%';el('protoFill').style.width=(ps||0)+'%';
+  const core=[n,rs!=null,batScore(VK)!=null].filter(Boolean).length+(tt&&typeof d.charge==='number'?1:0);
+  el('ciSub').textContent='core '+core+'/'+(tt?4:3)+' · tap what applies, skip the rest';
+}
+function setNight(v){const d=ensure(VK);if(d.night===v)delete d.night;else d.night=v;saveDays();renderAll();}
+
+// ── charge plays: suggestions feed whichever battery is lowest today (Law 48)
+function lowestBattery(k){const d=day(k);const sc=BAT_FIELDS.map(f=>({k:f.k,v:d[f.k]})).filter(x=>x.v);if(!sc.length)return null;sc.sort((a,b)=>a.v-b.v);return sc[0].k;}
+function playStats(id){let n=0;const ch=[];Object.keys(S.days).forEach(k=>{const d=S.days[k];if(d.play&&d.play.includes(id)){n++;if(typeof d.charge==='number')ch.push(d.charge);}});return {n,avg:avg(ch)};}
+function suggestions(k){
+  const low=lowestBattery(k);const seed=dateOf(k).getDate();
+  const score=p=>{const s=playStats(p.id);return (s.avg!=null?s.avg*2:0.5)+(s.n===0?0.6:0)+((PLAYBOOK.indexOf(p)+seed)%4)*0.05;};
+  const pick=bat=>PLAYBOOK.filter(p=>p.bat===bat).sort((a,b)=>score(b)-score(a))[0];
+  const order=low?[low]:[];const rot=['ground','heart','attr','mind'];
+  for(let i=0;i<4;i++){const b=rot[(seed+i)%4];if(!order.includes(b))order.push(b);}
+  return {low,list:order.slice(0,3).map(pick)};
+}
+function togglePlay(id){const d=ensure(VK);d.play=d.play||[];const i=d.play.indexOf(id);if(i>=0)d.play.splice(i,1);else d.play.push(id);saveDays();renderLive();renderPlaybook();}
+function playCard(p,on){
+  const s=playStats(p.id);const b=BATS[p.bat];const when=VK===todayKey()?'today':fmtDay(VK);
+  return '<div class="ins-item" style="border-left:6px solid '+b.c+'"><div class="q" style="display:flex;justify-content:space-between;gap:6px"><span style="color:'+b.c+'">'+b.l+' '+lawChips(p.law)+'</span>'
+    +'<span>'+(s.n?s.n+'× · '+(s.avg!=null?(s.avg>0?'+':'')+s.avg.toFixed(1)+' charge':'unrated'):'not tried')+'</span></div>'
+    +'<div class="a"><b style="font-family:var(--pix)">'+p.t+'</b></div><div class="tiny" style="margin:2px 0 6px">'+p.how+'</div>'
+    +'<button class="btn sm '+(on?'pink':'')+'" onclick="togglePlay(\''+p.id+'\')">'+(on?'✓ Did it '+when:'We did this '+when)+'</button></div>';
+}
+let openPB={};
+function pbRow(p,played){
+  const s=playStats(p.id);const on=played.includes(p.id);
+  return '<div class="pbrow'+(on?' on':'')+'"><div class="pb-main"><b>'+esc(p.t)+'</b> '+lawChips(p.law)
+   +'<div class="pb-how">'+esc(p.how)+'</div></div>'
+   +'<div class="pb-side"><span class="pb-st">'+(s.n?s.n+'× '+(s.avg!=null?(s.avg>0?'⚡ +':'')+s.avg.toFixed(1):''):'new')+'</span>'
+   +'<button class="btn sm '+(on?'pink':'')+'" onclick="togglePlay(\''+p.id+'\')">'+(on?'✓ Did it':'Did it')+'</button></div></div>';
+}
+function renderPlaybook(){
+  const d=day(VK);const played=d.play||[];
+  const sg=suggestions(VK);
+  el('sugHint').textContent=sg.low?BATS[sg.low].l+' battery is lowest, it goes first':'score your batteries to aim these';
+  el('sugList').innerHTML=sg.list.map(p=>playCard(p,played.includes(p.id))).join('')
+    +(played.filter(id=>!sg.list.some(p=>p.id===id)).length?'<div class="tiny">Also did: '+played.filter(id=>!sg.list.some(p=>p.id===id)).map(id=>esc(PLAYBOOK.find(p=>p.id===id).t)).join(', ')+'</div>':'');
+  const best=PLAYBOOK.filter(p=>{const s=playStats(p.id);return s.avg!=null&&s.n>=2;}).sort((a,b)=>playStats(b.id).avg-playStats(a.id).avg).slice(0,5);
+  el('pbBest').innerHTML=best.length?'<div class="pbbest"><b>⚡ What charges us most:</b> '+best.map(p=>esc(p.t)+' <span class="tiny">('+(playStats(p.id).avg>0?'+':'')+playStats(p.id).avg.toFixed(1)+')</span>').join(' · ')+'</div>':'';
+  el('pbList').innerHTML=Object.keys(BATS).map(b=>{
+    const list=PLAYBOOK.filter(p=>p.bat===b);const tried=list.filter(p=>playStats(p.id).n).length;
+    const ch=avg(list.map(p=>playStats(p.id).avg));
+    return '<details class="pbdrop" style="border-left:6px solid '+BATS[b].c+'"'+(openPB[b]?' open':'')+' ontoggle="openPB[\''+b+'\']=this.open"><summary><span style="color:'+BATS[b].c+'">'+BATS[b].l+'</span> · '+list.length+' plays <span class="tiny">'+tried+' tried'+(ch!=null?' · avg '+(ch>0?'+':'')+ch.toFixed(1):'')+'</span></summary>'
+      +'<div class="pb-d">'+esc(BATS[b].d)+'</div>'+list.map(p=>pbRow(p,played)).join('')+'</details>';
+  }).join('');
+  el('drainList').innerHTML=DRAINS.map(x=>'<div class="chk on" style="cursor:default"><div class="box">✕</div><span><b>'+x.t+'</b> '+lawChips(x.law)+'<span style="display:block;color:var(--t2);font-weight:400;font-size:12.5px">'+x.why+'</span></span></div>').join('');
+}
+
+// ── container: last 28 days
+function renderContainer(){
+  const max=S.set.maxRow||2;el('maxRowLbl').textContent=max;
+  const ks=Array.from({length:28},(_,i)=>addDays(todayKey(),i-27));
+  el('cal28').innerHTML=ks.map(k=>{
+    const n=night(k);const cls=n==='together'?'together':n==='trip'?'trip':'';
+    const icon=n==='together'?'💞':n==='trip'?'✈':n==='apart'?'🌙':'·';
+    const bad=isCharge(k)&&runEnding(k)>max;const ch=day(k).charge;
+    return '<div class="wd '+cls+(k===VK?' today':'')+(bad?' bad':'')+'" onclick="jump(\''+k+'\')" title="'+(typeof ch==='number'?CHARGE.find(c=>c.k===ch).l:'')+'">'+(hasShoot(k)?'<span class="sh">💼</span>':'')+'<div class="dn">'+DOW[dateOf(k).getDay()]+' '+dateOf(k).getDate()+'</div><div class="st">'+icon+(typeof ch==='number'?'<span style="font-size:10px">'+(ch>0?'⚡':ch<0?'🪫':'')+'</span>':'')+'</div></div>';
+  }).join('');
+  const all=[...new Set(Object.keys(S.days).concat(S.shoots.map(s=>s.date)))].sort();
+  let breaks=0,longest=0;all.forEach(k=>{if(isCharge(k)){const r=runEnding(k);longest=Math.max(longest,r);if(r>max)breaks++;}});
+  el('ruleStats').innerHTML='Last 28: <b>'+ks.filter(k=>night(k)==='together').length+'</b> together · <b>'+ks.filter(hasShoot).length+'</b> work days · longest run <b>'+longest+'</b> · over the limit: <b style="color:'+(breaks?'var(--coral)':'var(--green)')+'">'+breaks+'</b>';
+  const c={};Object.keys(S.days).forEach(k=>(day(k).did||[]).forEach(a=>c[a]=(c[a]||0)+1));
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,6);
+  el('topDid').innerHTML=top.length?'Most of what we do: '+top.map(a=>'<span class="tag">'+esc(a)+' ×'+c[a]+'</span>').join(' '):'';
+}
+function jump(k){VK=k;el('shDate').value='';renderAll();window.scrollTo({top:0,behavior:'smooth'});}
+
+function renderPhase(){
+  const ph=phaseIdx(VK);
+  el('phaseBar').innerHTML=PHASES.map((p,i)=>'<div class="'+(i===ph.i?'cur':i<ph.i?'done':'')+'">'+i+' · '+p.n+'</div>').join('');
+  el('phaseFocus').textContent=PHASES[ph.i].focus;
+  el('phaseSub').textContent='day '+(ph.d+1)+' since reset'+((S.set.phaseOffset||0)?' · dropped back '+S.set.phaseOffset:'');
+  el('lights').innerHTML=greenLights(VK).map(g=>'<div class="chk green-chk '+(g.ok?'on':'')+'"><div class="box">'+(g.ok?'✓':'')+'</div><span style="flex:1">'+g.t+'</span><span class="tiny">'+esc(g.v)+'</span></div>').join('');
+  setInput('resetInp',S.set.resetStart);
+}
+function setSetting(k,v){S.set[k]=v;if(k==='resetStart')S.set.phaseOffset=0;sv('rel_settings',S.set);renderAll();}
+
+// ── work together (jobs she pays me for)
+let shFlow=null,shBleed=false;
+function renderShootForm(){
+  if(!el('shDate').value)el('shDate').value=VK;
+  el('shFlow').innerHTML=tapN(5,shFlow,i=>'shFlow=(shFlow==='+i+'?null:'+i+');renderShootForm()');
+  const b=el('shBleed');b.className='pitem'+(shBleed?' on':'');b.querySelector('.box').textContent=shBleed?'✓':'';
+}
+function addShoot(){
+  const job=el('shJob').value.trim(),pay=parseFloat(el('shPay').value),hrs=parseFloat(el('shHours').value);
+  if(!job&&!pay&&!hrs){toast('Add the job, hours or pay');return;}
+  S.shoots.push({id:'s'+Date.now(),date:el('shDate').value||VK,job,hours:hrs||0,pay:pay||0,flow:shFlow,bleed:shBleed});
+  sv('rel_shoots',S.shoots);['shJob','shHours','shPay'].forEach(i=>el(i).value='');shFlow=null;shBleed=false;
+  toast('Job logged');renderAll();
+}
+function delShoot(id){if(!confirmDel())return;S.shoots=S.shoots.filter(s=>s.id!==id);sv('rel_shoots',S.shoots);renderAll();}
+function jobPay(s){return +(s.pay!=null?s.pay:s.value)||0;}
+function renderShoots(){
+  const k=todayKey();const m30=S.shoots.filter(s=>daysBetween(s.date,k)>=0&&daysBetween(s.date,k)<30);
+  const pay=S.shoots.reduce((a,s)=>a+jobPay(s),0),hrs=S.shoots.reduce((a,s)=>a+(+s.hours||0),0);
+  const bl=S.shoots.filter(s=>s.bleed).length;
+  el('shootStats').innerHTML='<div><span>30 days</span><b>'+money(m30.reduce((a,s)=>a+jobPay(s),0))+'</b><span>'+m30.reduce((a,s)=>a+(+s.hours||0),0)+'h · '+m30.length+' jobs</span></div>'
+    +'<div><span>All time</span><b>'+money(pay)+'</b><span>'+hrs+'h · '+S.shoots.length+' jobs</span></div>'
+    +'<div><span>Per hour</span><b>'+(hrs?money(pay/hrs):'–')+'</b><span>avg rate</span></div>'
+    +'<div><span>Stress bled</span><b>'+(S.shoots.length?Math.round(bl/S.shoots.length*100)+'%':'–')+'</b><span>of jobs</span></div>';
+  const list=S.shoots.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  el('shootList').innerHTML=list.length?list.map(s=>'<div class="log-item"><div class="meta"><span><b style="color:var(--ink)">'+esc(s.job||s.client||'Job')+'</b> · '+fmtDay(s.date)+'</span><button class="x" onclick="delShoot(\''+s.id+'\')">✕</button></div><div><b>'+money(jobPay(s))+'</b>'+(s.hours?' · '+s.hours+'h'+(jobPay(s)?' · '+money(jobPay(s)/s.hours)+'/h':''):'')+(s.flow?' · worked together '+s.flow+'/5':'')+(s.bleed?' · <span style="color:var(--coral);font-weight:700">bled into us</span>':'')+' · Us that day: <b>'+(relScore(s.date)!=null?relScore(s.date)+'%':'–')+'</b></div></div>').join(''):'<div class="muted">No jobs logged yet.</div>';
+}
+
+// ── moments (pause is a moment type)
+let momType='drain',momFilt='all',pauseWho='me';
+function renderMoments(){
+  el('momType').innerHTML=MOM_TYPES.map(t=>'<button class="'+(momType===t.k?'on':'')+'" onclick="momType=\''+t.k+'\';renderMoments()">'+t.l+'</button>').join('');
+  el('stormBox').className='storm fgrid'+(momType==='fight'?' show':'');
+  el('pauseBox').className='storm'+(momType==='pause'?' show':'');
+  el('pzMe').className='btn'+(pauseWho==='me'?' pink':'');el('pzHer').className='btn'+(pauseWho==='her'?' pink':'');
+  el('momText').placeholder=momType==='pause'?'What it was about (pause word: 20 min, whoever called it comes back)':momType==='fight'?'What the storm was about':'What happened…';
+  el('momFilter').innerHTML=[{k:'all',l:'All'}].concat(MOM_TYPES).map(t=>'<button class="'+(momFilt===t.k?'on':'')+'" onclick="momFilt=\''+t.k+'\';renderMoments()">'+t.l+'</button>').join('');
+  const list=S.log.filter(m=>momFilt==='all'||m.type===momFilt).sort((a,b)=>b.ts-a.ts);
+  const lbl=t=>(MOM_TYPES.find(x=>x.k===t)||{l:t}).l.toUpperCase();
+  el('momList').innerHTML=list.length?list.map(m=>'<div class="log-item"><div class="meta"><span><span class="tag t-'+m.type+'">'+lbl(m.type)+'</span>'+fmtDay(m.date)+(m.type==='pause'?' · '+(m.who==='her'?'she':'I')+' called it':'')+'</span><button class="x" onclick="delMoment(\''+m.id+'\')">✕</button></div><div>'+esc(m.text)+'</div>'
+    +(m.needMe||m.needHer?'<div class="tiny" style="margin-top:3px"><b>I needed:</b> '+esc(m.needMe||'–')+' · <b>She needed:</b> '+esc(m.needHer||'–')+'</div>':'')
+    +(m.cause?'<div class="tiny"><b>Easy to get wrong because:</b> '+esc(m.cause)+'</div>':'')
+    +(m.type==='pause'?'<div class="chk green-chk '+(m.returned?'on':'')+'" onclick="toggleReturn(\''+m.id+'\')" style="border:none;padding:4px 0 0"><div class="box">'+(m.returned?'✓':'')+'</div><span>Came back to it</span></div>':'')
+    +((m.tags||[]).length?'<div style="margin-top:4px">'+m.tags.map(t=>'<span class="tag">#'+esc(t)+'</span>').join('')+'</div>':'')+'</div>').join(''):'<div class="muted">Nothing logged yet. Wins count too.</div>';
+  const c={};S.log.forEach(m=>c[m.type]=(c[m.type]||0)+1);
+  el('momSub').textContent=S.log.length?(c.win||0)+' wins · '+(c.drain||0)+' drains · '+(c.fight||0)+' storms · '+(c.pause||0)+' pauses':'';
+}
+function addMoment(){
+  const t=el('momText').value.trim();if(!t&&momType!=='pause')return;
+  const tags=el('momTags').value.split(',').map(x=>x.trim().toLowerCase().replace(/^#/,'')).filter(Boolean);
+  const m={id:'m'+Date.now(),ts:Date.now(),date:VK,type:momType,text:t,tags};
+  if(momType==='fight'){m.needMe=el('needMe').value.trim();m.needHer=el('needHer').value.trim();m.cause=el('stormCause').value.trim();}
+  if(momType==='pause'){m.who=pauseWho;m.returned=false;}
+  S.log.push(m);sv('rel_log',S.log);
+  ['momText','momTags','needMe','needHer','stormCause'].forEach(i=>el(i).value='');toast(momType==='pause'?'Pause logged. 20 minutes. Come back.':'Logged');renderAll();
+}
+function toggleReturn(id){const m=S.log.find(x=>x.id===id);if(m){m.returned=!m.returned;sv('rel_log',S.log);renderAll();}}
+function delMoment(id){if(!confirmDel())return;S.log=S.log.filter(m=>m.id!==id);sv('rel_log',S.log);renderAll();}
+let _delArm=0;function confirmDel(){const now=Date.now();if(now-_delArm<2500){_delArm=0;return true;}_delArm=now;toast('Tap ✕ again to delete');return false;}
+
+// ── weekly
+function curWeek(){return weekOf(VK);}
+function setWeek(f,v){const w=curWeek();S.weeks[w]=S.weeks[w]||{};S.weeks[w][f]=v;sv('rel_weeks',S.weeks);}
+function toggleWeekItem(id){const w=curWeek();S.weeks[w]=S.weeks[w]||{};S.weeks[w][id]=!S.weeks[w][id];sv('rel_weeks',S.weeks);renderAll();}
+function renderWeek(){
+  const w=curWeek();const o=S.weeks[w]||{};
+  el('wkSub').textContent='week of '+fmtDay(w);
+  [['wkGood','good'],['wkDrain','drain'],['wkNeed','need'],['wkAdj','adjust']].forEach(x=>setInput(x[0],o[x[1]]));
+  el('wkItems').innerHTML=WEEK_ITEMS.map(x=>'<button class="'+(o[x.id]?'on':'')+'" onclick="toggleWeekItem(\''+x.id+'\')">'+(o[x.id]?'✓ ':'')+linkLaws(x.t)+'</button>').join('');
+  const past=Object.keys(S.weeks).filter(k=>k!==w).sort().reverse();
+  el('wkHist').innerHTML=past.length?past.map(k=>{const x=S.weeks[k];return '<div class="log-item"><div class="meta"><span>Week of '+fmtDay(k)+'</span><span>'+(x.done?'✓ talked':'✕ skipped')+'</span></div>'+(x.good?'<div><b>Good:</b> '+esc(x.good)+'</div>':'')+(x.drain?'<div><b>Drained:</b> '+esc(x.drain)+'</div>':'')+(x.need?'<div><b>Unnamed need:</b> '+esc(x.need)+'</div>':'')+(x.adjust?'<div><b>Adjust:</b> '+esc(x.adjust)+'</div>':'')+'</div>';}).join(''):'<div class="muted">No past talks yet.</div>';
+}
+
+// ── code
+function codeList(){return Array.isArray(S.code)?S.code:DEF_CODE.slice();}
+function renderCode(){el('codeList').innerHTML=codeList().map((c,i)=>'<div class="code-item"><span class="n">'+p2(i+1)+'</span><span class="t">'+linkLaws(esc(c))+'</span><button class="x" onclick="delCode('+i+')">✕</button></div>').join('');}
+function addCode(){const v=el('codeAdd').value.trim();if(!v)return;const l=codeList();l.push(v);S.code=l;sv('rel_code',l);el('codeAdd').value='';renderCode();}
+function delCode(i){if(!confirmDel())return;const l=codeList();l.splice(i,1);S.code=l;sv('rel_code',l);renderCode();}
+
+// ── overlap chart
+let range=30,chart=null;
+function renderChart(){
+  el('rangeSeg').innerHTML=[14,30,90].map(n=>'<button class="'+(range===n?'on':'')+'" onclick="range='+n+';renderChart()">'+n+'d</button>').join('');
+  el('lifeSrc').textContent=Object.keys(S.life).length?'Life line = your Gemma day completion %, synced from Gemma.':'Life line is empty: open Gemma once after updating it so it publishes your day scores here.';
+  if(typeof Chart==='undefined')return;
+  const keys=Array.from({length:range},(_,i)=>addDays(VK,i-range+1));
+  const pr=range>30?0:3;
+  const line=(label,fn,color,extra)=>Object.assign({type:'line',label,data:keys.map(fn),borderColor:color,backgroundColor:color,borderWidth:3,pointRadius:pr,spanGaps:true,tension:.25,yAxisID:'y'},extra||{});
+  const band=(label,fn,color)=>({type:'bar',label,data:keys.map(k=>fn(k)?100:null),backgroundColor:color,yAxisID:'y',barPercentage:1,categoryPercentage:1});
+  const data={labels:keys.map(k=>{const d=dateOf(k);return (d.getMonth()+1)+'/'+d.getDate();}),datasets:[
+    line('Us',relScore,'#d9467a'),
+    line('Life',lifeScore,'#cf960f'),
+    line('Batteries',batScore,'#3f8f5a',{borderWidth:2,borderDash:[5,4],pointRadius:pr?2:0}),
+    line('Protocol',protoScore,'#3d6fa8',{borderWidth:2,borderDash:[2,3],pointRadius:pr?2:0}),
+    {type:'line',label:'Revenue 7d',data:keys.map(k=>hasRevData()?revSum(k,7):null),borderColor:'#7a5a00',backgroundColor:'#7a5a00',borderWidth:2,pointRadius:0,spanGaps:true,tension:.3,yAxisID:'rv',hidden:!hasRevData()},
+    {type:'bar',label:'Warnings',data:keys.map(k=>warnCount(k)||null),backgroundColor:'#c8452f',yAxisID:'w',barPercentage:.35,categoryPercentage:1},
+    band('Together',k=>night(k)==='together','rgba(217,70,122,.18)'),
+    band('Work',hasShoot,'rgba(120,70,160,.22)'),
+    band('Trip',k=>night(k)==='trip','rgba(61,111,168,.22)')
+  ]};
+  const opts={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{filter:i=>i.raw!=null,callbacks:{
+      title:it=>fmtDay(keys[it[0].dataIndex]),
+      label:i=>{const L=i.dataset.label,k=keys[i.dataIndex];
+        if(L==='Together'){const did=day(k).did||[],cv=day(k).charge;return '💞 together'+(did.length?': '+did.join(', '):'')+(typeof cv==='number'?' · '+CHARGE.find(c=>c.k===cv).l:'');}
+        if(L==='Work')return '💼 '+shootsOn(k).map(s=>(s.job||s.client||'job')+' '+(s.hours?s.hours+'h ':'')+money(jobPay(s))).join(', ');
+        if(L==='Trip')return '✈ trip';if(L==='Revenue 7d')return 'Revenue (last 7 days): '+money(i.raw);if(L==='Warnings')return '⚠ '+i.raw+' warning sign'+(i.raw>1?'s':'');return L+': '+i.raw+'%';}}}},
+    scales:{y:{min:0,max:100,ticks:{color:'#7c6a3f',font:{family:'JetBrains Mono',size:10}},grid:{color:'rgba(58,45,23,.1)'}},
+      w:{position:'right',min:0,max:8,display:false},
+      rv:{position:'right',beginAtZero:true,display:false},
+      x:{ticks:{color:'#7c6a3f',font:{family:'JetBrains Mono',size:10},maxRotation:0,autoSkip:true,maxTicksLimit:range>30?10:15},grid:{display:false}}}};
+  if(chart){chart.data=data;chart.options=opts;chart.update();}
+  else chart=new Chart(el('overlapChart').getContext('2d'),{data,options:opts});
+}
+
+// ── insights
+function cmp(label,aLbl,a,bLbl,b,suffix){
+  suffix=suffix==null?'%':suffix;const dp=(suffix==='h'||suffix==='')?1:0;
+  if(suffix==='$'){if(a.n<2||b.n<2)return {q:label,a:'<span class="muted">Need 2+ of each ('+a.n+' / '+b.n+')</span>',empty:true};const d=a.v-b.v;return {q:label,a:aLbl+' <b>'+money(a.v)+'</b> vs '+bLbl+' <b>'+money(b.v)+'</b> <span class="tiny">('+(d>=0?'+':'−')+money(Math.abs(d))+', n='+a.n+'/'+b.n+')</span>'};}
+  if(a.n<2||b.n<2)return {q:label,a:'<span class="muted">Need 2+ days of each ('+a.n+' / '+b.n+')</span>',empty:true};
+  const d=a.v-b.v;
+  return {q:label,a:aLbl+' <b>'+(suffix===''&&a.v>0?'+':'')+a.v.toFixed(dp)+suffix+'</b> vs '+bLbl+' <b>'+(suffix===''&&b.v>0?'+':'')+b.v.toFixed(dp)+suffix+'</b> <span class="tiny">('+(d>0?'+':'')+d.toFixed(dp)+', n='+a.n+'/'+b.n+')</span>'};
+}
+function grp(keys,fn){const v=keys.map(fn).filter(x=>typeof x==='number');return {v:avg(v)||0,n:v.length};}
+function renderInsights(){
+  const all=[...new Set(Object.keys(S.days).concat(S.shoots.map(s=>s.date)))].sort();
+  const tog=all.filter(k=>night(k)==='together'),apt=all.filter(k=>night(k)==='apart');
+  const rated=all.filter(k=>typeof day(k).charge==='number'&&night(k)!=='apart');
+  const work=[...new Set(S.shoots.map(s=>s.date))],noWork=all.filter(k=>!hasShoot(k));
+  const chg=k=>day(k).charge;const sc=f=>k=>day(k)[f]!=null?day(k)[f]*20:null;
+  const out=[];
+  if(rated.length){const c=rated.filter(k=>chg(k)>0).length,dr=rated.filter(k=>chg(k)<0).length,av=avg(rated.map(chg));
+    out.push({q:'Did together time charge us?',a:'Charged <b style="color:var(--green)">'+Math.round(c/rated.length*100)+'%</b> · Drained <b style="color:var(--coral)">'+Math.round(dr/rated.length*100)+'%</b> of '+rated.length+' days · avg <b>'+(av>0?'+':'')+av.toFixed(1)+'</b>'});}
+  else out.push({q:'Did together time charge us?',a:'<span class="muted">Rate "After our time together I felt…"</span>',empty:true});
+  const actC={};rated.forEach(k=>(day(k).did||[]).concat((day(k).play||[]).map(id=>PLAYBOOK.find(p=>p.id===id).t)).forEach(a=>(actC[a]=actC[a]||[]).push(chg(k))));
+  const rk=Object.keys(actC).filter(a=>actC[a].length>=2).sort((a,b)=>avg(actC[b])-avg(actC[a]));
+  out.push({q:'What charges us vs drains us',a:rk.length?rk.slice(0,3).map(a=>'⚡ '+esc(a)+' <b>'+(avg(actC[a])>0?'+':'')+avg(actC[a]).toFixed(1)+'</b> <span class="tiny">n='+actC[a].length+'</span>').join('<br>')+(rk.length>3&&avg(actC[rk[rk.length-1]])<0?'<br>🪫 '+esc(rk[rk.length-1])+' <b>'+avg(actC[rk[rk.length-1]]).toFixed(1)+'</b>':''):'<span class="muted">Needs 2+ rated days per activity</span>',empty:!rk.length});
+  out.push(cmp('Charge: day 1 vs day 2+ in a row','Day 1',grp(rated.filter(k=>runEnding(k)===1),chg),'Day 2+',grp(rated.filter(k=>runEnding(k)>=2),chg),''));
+  moneyInsights(all,tog,apt).forEach(o=>out.push(o));
+  // work
+  out.push(cmp('Us on work days vs other days','Work days',grp(work,relScore),'Other',grp(noWork,relScore)));
+  out.push(cmp('Us the day after working together','After work',grp(work.map(k=>addDays(k,1)),relScore),'Other',grp(noWork,relScore)));
+  const longJ=S.shoots.filter(s=>s.hours>=6).map(s=>s.date),shortJ=S.shoots.filter(s=>s.hours>0&&s.hours<6).map(s=>s.date);
+  out.push(cmp('Us after long jobs (6h+) vs short','6h+',grp(longJ,relScore),'Under 6h',grp(shortJ,relScore)));
+  const bled=S.shoots.filter(s=>s.bleed).map(s=>addDays(s.date,1)),clean=S.shoots.filter(s=>!s.bleed).map(s=>addDays(s.date,1));
+  out.push(cmp('Next day when work stress bled vs didn\'t','Bled',grp(bled,relScore),'Clean',grp(clean,relScore)));
+  const wk={};S.shoots.forEach(s=>{const w=weekOf(s.date);wk[w]=wk[w]||{h:0,p:0};wk[w].h+=(+s.hours||0);wk[w].p+=jobPay(s);});
+  const wks=Object.keys(wk);
+  if(wks.length>=3){const heavy=wks.filter(w=>wk[w].h>=10),light=wks.filter(w=>wk[w].h<10);
+    const wkUs=w=>avg(Array.from({length:7},(_,i)=>relScore(addDays(w,i))));
+    out.push(cmp('Us in weeks with 10h+ of work together','10h+ weeks',grp(heavy,wkUs),'Lighter weeks',grp(light,wkUs)));}
+  // life & me
+  out.push(cmp('Us: together vs apart days','Together',grp(tog,relScore),'Apart',grp(apt,relScore)));
+  out.push(cmp('Life (Gemma) the day after together vs apart','After together',grp(tog.map(k=>addDays(k,1)),lifeScore),'After apart',grp(apt.map(k=>addDays(k,1)),lifeScore)));
+  out.push(cmp('My batteries: together vs apart','Together',grp(tog,batScore),'Apart',grp(apt,batScore)));
+  out.push(cmp('Sleep: together vs apart','Together',grp(tog,k=>day(k).sleep),'Apart',grp(apt,k=>day(k).sleep),'h'));
+  out.push(cmp('Us when I run the protocol (60%+)','60%+',grp(all.filter(k=>protoScore(k)>=60),relScore),'Under 60%',grp(all.filter(k=>protoScore(k)!=null&&protoScore(k)<60),relScore)));
+  out.push(cmp('Spark when we use 3+ of the four channels','3+',grp(tog.filter(k=>chanCount(k)>=3),sc('spark')),'Fewer',grp(tog.filter(k=>chanCount(k)<3),sc('spark'))));
+  const heavyC=apt.filter(k=>day(k).contact==='heavy'),lightC=apt.filter(k=>day(k).contact&&day(k).contact!=='heavy');
+  out.push(cmp('Next day after heavy vs light contact (apart days)','After heavy',grp(heavyC.map(k=>addDays(k,1)),relScore),'After light',grp(lightC.map(k=>addDays(k,1)),relScore)));
+  out.push(cmp('Spark on days with sex vs without (Gemma)','With',grp(all.filter(k=>intimCount(k)>0),sc('spark')),'Without',grp(all.filter(k=>intimCount(k)===0),sc('spark'))));
+  // sex (from the shared intimacy log)
+  const togS=tog.filter(k=>sexCount(k)!=null);
+  if(togS.length){const tot=togS.reduce((s,k)=>s+sexCount(k),0);out.push({q:'Sex on together nights',a:'<b>'+togS.filter(k=>sexCount(k)>0).length+'</b> of '+togS.length+' logged nights · <b>'+tot+'</b> times · avg <b>'+(tot/togS.length).toFixed(1)+'</b> per night'});}
+  out.push(cmp('Charge after: together nights with sex vs without','With sex',grp(rated.filter(k=>sexCount(k)>0),chg),'Without',grp(rated.filter(k=>sexCount(k)===0),chg),''));
+  out.push(cmp('My attraction battery the day after sex vs not','After sex',grp(tog.filter(k=>sexCount(k)>0).map(k=>addDays(k,1)),k=>day(k).attr!=null?day(k).attr*20:null),'After none',grp(tog.filter(k=>sexCount(k)===0).map(k=>addDays(k,1)),k=>day(k).attr!=null?day(k).attr*20:null)));
+  out.push(cmp('Charge after: sex as a want vs as a fix','Want',grp(rated.filter(k=>day(k).sexq==='want'),chg),'Fix / tired',grp(rated.filter(k=>day(k).sexq==='fix'||day(k).sexq==='tired'),chg),''));
+  out.push(cmp('Life (Gemma) the day after sex vs not','After sex',grp(tog.filter(k=>sexCount(k)>0).map(k=>addDays(k,1)),lifeScore),'After none',grp(tog.filter(k=>sexCount(k)===0).map(k=>addDays(k,1)),lifeScore)));
+  // morning split
+  const mornings=all.filter(k=>night(addDays(k,-1))==='together');
+  out.push(cmp('Life (Gemma) on mornings we split vs didn\'t','Split',grp(mornings.filter(k=>day(k).proto&&day(k).proto.m0),lifeScore),'Didn\'t',grp(mornings.filter(k=>!(day(k).proto&&day(k).proto.m0)),lifeScore)));
+  // battery leaks
+  const lc={};all.filter(k=>k>=addDays(todayKey(),-30)).forEach(k=>Object.keys(day(k).bleak||{}).forEach(id=>lc[id]=(lc[id]||0)+1));
+  const byB=BAT_FIELDS.map(f=>{const ids=Object.keys(lc).filter(id=>BLEAK_IDS[id]&&BLEAK_IDS[id].b===f.k).sort((a,b)=>lc[b]-lc[a]);return ids.length?'<b>'+f.l+':</b> '+esc(BLEAK_IDS[ids[0]].t)+' <b>×'+lc[ids[0]]+'</b>':null;}).filter(Boolean);
+  out.push({q:'Top leak per battery (30d)',a:byB.length?byB.join('<br>'):'<span class="muted">Open a battery dropdown and tap the leaks that happened</span>',empty:!byB.length});
+  const topLeak=Object.keys(lc).sort((a,b)=>lc[b]-lc[a])[0];
+  if(topLeak){const bb=BLEAK_IDS[topLeak].b;out.push(cmp('My '+BAT_FIELDS.find(f=>f.k===bb).l.toLowerCase()+' battery on days I "'+BLEAK_IDS[topLeak].t.split(' (')[0].toLowerCase()+'"','Leaked',grp(all.filter(k=>day(k).bleak&&day(k).bleak[topLeak]),k=>day(k)[bb]!=null?day(k)[bb]*20:null),'Didn\'t',grp(all.filter(k=>!(day(k).bleak&&day(k).bleak[topLeak])),k=>day(k)[bb]!=null?day(k)[bb]*20:null)));}
+  out.push(cmp('Us on days with 0 leaks vs 2+ leaks','0 leaks',grp(all.filter(k=>leakCount(k)===0&&day(k).mind),relScore),'2+ leaks',grp(all.filter(k=>leakCount(k)>=2),relScore)));
+  // drains
+  const wc={};const since=addDays(todayKey(),-30);
+  all.filter(k=>k>=since).forEach(k=>Object.keys(day(k).warn||{}).forEach(id=>wc[id]=(wc[id]||0)+1));
+  const topW=Object.keys(wc).sort((a,b)=>wc[b]-wc[a]).slice(0,3);
+  out.push({q:'Most common warning signs (30d)',a:topW.length?topW.map(id=>esc(WARN.find(w=>w.id===id).t)+' <b>×'+wc[id]+'</b>').join('<br>'):'<span class="muted">None in 30 days</span>',empty:!topW.length});
+  const tc={};S.log.filter(m=>m.type==='drain'||m.type==='fight').forEach(m=>(m.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const leaks={};all.forEach(k=>{const l=(day(k).leak||'').trim().toLowerCase();if(l)leaks[l]=(leaks[l]||0)+1;});
+  const topT=Object.keys(tc).sort((a,b)=>tc[b]-tc[a]).slice(0,4),topL=Object.keys(leaks).sort((a,b)=>leaks[b]-leaks[a]).slice(0,3);
+  out.push({q:'What keeps draining us',a:(topT.length||topL.length)?topT.map(t=>'<span class="tag">#'+esc(t)+'</span><b>×'+tc[t]+'</b>').join(' ')+(topL.length?(topT.length?'<br>':'')+topL.map(l=>esc(l)+' <b>×'+leaks[l]+'</b>').join(' · '):''):'<span class="muted">Tag drains/storms, fill in "biggest leak"</span>',empty:!(topT.length||topL.length)});
+  const needs=S.log.filter(m=>m.type==='fight'&&(m.needMe||m.needHer));
+  out.push({q:'Storms: the needs underneath (Law 51)',a:needs.length?needs.slice(-3).reverse().map(m=>'<b>'+fmtDay(m.date)+':</b> me → '+esc(m.needMe||'–')+' · her → '+esc(m.needHer||'–')).join('<br>'):'<span class="muted">Log storms with both needs</span>',empty:!needs.length});
+  const pz=S.log.filter(m=>m.type==='pause');
+  if(pz.length)out.push({q:'Pause word',a:'<b>'+pz.length+'</b> pauses · came back <b>'+Math.round(pz.filter(m=>m.returned).length/pz.length*100)+'%</b> · I called <b>'+pz.filter(m=>m.who!=='her').length+'</b>, she called <b>'+pz.filter(m=>m.who==='her').length+'</b>'});
+  const H=all.reduce((s,k)=>s+(day(k).held||0),0),L=all.reduce((s,k)=>s+(day(k).leaked||0),0);
+  if(H+L)out.push({q:'Containment',a:'Held <b>'+H+'</b> · Leaked <b>'+L+'</b> · <b>'+Math.round(H/(H+L)*100)+'%</b> held'});
+  const pc={};all.forEach(k=>{const d=day(k);if(!d.proto)return;protoApplicable(k).forEach(p=>{pc[p.id]=pc[p.id]||[0,0];pc[p.id][1]++;if(d.proto[p.id])pc[p.id][0]++;});});
+  const weak=Object.keys(pc).filter(id=>pc[id][1]>=3).sort((a,b)=>pc[a][0]/pc[a][1]-pc[b][0]/pc[b][1]).slice(0,3);
+  if(weak.length)out.push({q:'Protocol steps I skip most',a:weak.map(id=>esc(PROTO.find(p=>p.id===id).s)+' <b>'+Math.round(pc[id][0]/pc[id][1]*100)+'%</b>').join(' · ')});
+  // show real findings first, empty ones last
+  const ordered=out.filter(o=>!o.empty).concat(out.filter(o=>o.empty));
+  el('insights').innerHTML=ordered.map(o=>'<div class="ins-item'+(o.empty?' dim':'')+'"><div class="q">'+o.q+'</div><div class="a">'+o.a+'</div></div>').join('');
+}
+
+// ── export
+function copyExport(){
+  const k=todayKey();const keys=Array.from({length:30},(_,i)=>addDays(k,i-29));const ph=phaseIdx(k);
+  let t='RELATIONSHIP TRACKER EXPORT (last 30 days) · '+fmtDay(k)+'\nBuilt on The Magnetism Manual (Signal, Inner Game, Influence, Battery, Big Laws)\n';
+  t+='Phase: '+PHASES[ph.i].n+' · day '+(ph.d+1)+' since reset · max '+(S.set.maxRow||2)+' days in a row'+(S.set.shootsCount?' (work days count)':'')+'\n\n';
+  t+='DATE | TOGETHER? | WHAT WE DID | PLAYS | SEX (times, want/fix) | CHARGE (-2..+2) | CHANNELS | US% | con/calm/spark/space (1-5) | LIFE% | BATT% mind/heart/attr | PROTOCOL% | sleep | contact | leak | held/leaked | battery leaks | warnings | looking for | note\n';
+  keys.forEach(x=>{const d=S.days[x];if(!d&&lifeScore(x)==null&&!hasShoot(x))return;const e=d||{};
+    t+=[x,(e.night||'-')+(hasShoot(x)?' +WORK':''),(e.did||[]).join(', ')||'-',(e.play||[]).map(id=>(PLAYBOOK.find(p=>p.id===id)||{t:id}).t).join(', ')||'-',(sexCount(x)??'-')+(e.sexq?' '+e.sexq:''),e.charge??'-',Object.keys(e.ch||{}).join('/')||'-',relScore(x)??'-',REL_FIELDS.map(f=>e[f.k]??'-').join('/'),lifeScore(x)??'-',(batScore(x)??'-')+' '+BAT_FIELDS.map(f=>e[f.k]??'-').join('/'),protoScore(x)??'-',e.sleep??'-',e.contact||'-',e.leak||'-',(e.held||0)+'/'+(e.leaked||0),Object.keys(e.bleak||{}).map(id=>BLEAK_IDS[id]?BLEAK_IDS[id].b+': '+BLEAK_IDS[id].t:id).join('; ')||'-',Object.keys(e.warn||{}).map(id=>WARN.find(w=>w.id===id).t).join('; ')||'-',e.look||'-',e.note||''].join(' | ')+'\n';});
+  t+='\nWORK TOGETHER (jobs she pays me for)\n';S.shoots.filter(s=>s.date>=keys[0]).sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>t+=s.date+' · '+(s.job||s.client||'job')+' · '+(s.hours||'?')+'h · paid '+money(jobPay(s))+' · worked together '+(s.flow||'-')+'/5 · stress bled into us: '+(s.bleed?'yes':'no')+' · Us that day: '+(relScore(s.date)??'-')+'%\n');
+  t+='\nMOMENTS\n';S.log.filter(m=>m.date>=keys[0]).sort((a,b)=>a.ts-b.ts).forEach(m=>t+=m.date+' ['+(m.type==='fight'?'storm':m.type)+'] '+(m.type==='pause'?(m.who==='her'?'she':'I')+' called it · came back: '+(m.returned?'yes':'no')+' · ':'')+m.text+(m.needMe||m.needHer?' (I needed: '+(m.needMe||'-')+' / she needed: '+(m.needHer||'-')+')':'')+(m.cause?' (easy to get wrong because: '+m.cause+')':'')+(m.tags&&m.tags.length?' #'+m.tags.join(' #'):'')+'\n');
+  t+='\nWEEKLY TALKS\n';Object.keys(S.weeks).sort().forEach(w=>{const o=S.weeks[w];t+='Week of '+w+' · '+WEEK_ITEMS.map(x=>(o[x.id]?'✓ ':'✕ ')+x.t).join(' | ')+'\n  good: '+(o.good||'')+'\n  drained: '+(o.drain||'')+'\n  unnamed need: '+(o.need||'')+'\n  adjust: '+(o.adjust||'')+'\n';});
+  t+='\nWEEKLY MONEY & LIFE (last 12 weeks)\n'+lastWeeks(12).map(x=>'Week of '+x.w+' · revenue '+money(x.rev)+' · Us '+(x.us==null?'-':Math.round(x.us)+'%')+' · Life '+(x.life==null?'-':Math.round(x.life)+'%')+' · together '+x.tog+' days'+(x.over?' (over limit '+x.over+')':'')+' · charge '+(x.charge==null?'-':x.charge.toFixed(1))+' · paid by her '+money(x.work)).join('\n')+'\n';
+  t+='\nOUR CODE\n'+codeList().map((c,i)=>(i+1)+'. '+c).join('\n');
+  t+='\n\nPATTERNS\n'+Array.from(document.querySelectorAll('#insights .ins-item:not(.dim)')).map(n=>'- '+n.querySelector('.q').textContent+': '+n.querySelector('.a').textContent).join('\n');
+  t+='\n\nPROMPT: I\'m stabilizing a high-charge relationship that burned out from overload. We also work together (she pays me for jobs). The tracker follows the Magnetism Manual. Tell me straight: what is charging us, what is draining us, whether work is bleeding into us, whether money and life are growing as we stabilize, whether I\'m keeping the container, and the one adjustment that matters most next week.\n';
+  const done=()=>toast('Copied. Paste into Claude.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);
+}
+function fallbackCopy(t,cb){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();cb();}
+function toast(m){const t=el('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2200);}
+
+function shiftDay(n){VK=addDays(VK,n);el('shDate').value='';renderAll();}
+function goToday(){VK=todayKey();el('shDate').value='';renderAll();}
+
+function renderLive(){renderToday();renderScores();renderAlerts();renderChart();renderMoney();renderInsights();renderContainer();renderPhase();renderPlaybook();renderShoots();}
+function renderAll(){
+  renderNav();renderLive();renderShootForm();renderLawUI();renderMoments();renderWeek();renderCode();
+  setInput('partnerInp',S.set.partner);setInput('maxRowInp',S.set.maxRow||2);
+  const sc=el('shootCountChk');sc.className='pitem'+(S.set.shootsCount?' on':'');sc.querySelector('.box').textContent=S.set.shootsCount?'✓':'';
+  document.querySelector('.brand h1 span').textContent='· US'+(S.set.partner?' + '+S.set.partner.toUpperCase():'');
+}
+window.relReload=function(){loadAll();renderAll();};
+
+loadAll();
+if(!localStorage.getItem('rel_settings'))sv('rel_settings',S.set);
+renderAll();
+(function(){if(typeof Chart!=='undefined')return;let n=0;const t=setInterval(()=>{n++;if(typeof Chart!=='undefined'){clearInterval(t);renderChart();}else if(n>40)clearInterval(t);},500);})();
+(function(){if(typeof Chart!=='undefined')return;let n=0;const t=setInterval(()=>{n++;if(typeof Chart!=='undefined'){clearInterval(t);renderMoney();}else if(n>40)clearInterval(t);},500);})();
+let _lastToday=todayKey();setInterval(()=>{const t=todayKey();if(t!==_lastToday){if(VK===_lastToday)VK=t;_lastToday=t;renderAll();}},60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
