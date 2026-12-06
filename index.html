@@ -40,7 +40,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
 <script type="module">
@@ -1136,7 +1136,6 @@ body::before{opacity:.012}
   box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 14px -6px rgba(224,164,0,.5)}
 .btn-ghost{background:#fff;border:1px solid var(--b2);color:var(--t2)}
 .btn-ghost:hover{color:var(--gold);border-color:var(--gold)}
-a[href="relationship.html"].us-link{color:#fff!important;background:#d9467a!important;border:2px solid var(--ink,#3a2d17)!important;box-shadow:2px 2px 0 var(--ink,#3a2d17)!important;font-family:var(--pixbody,inherit)!important;text-transform:uppercase;border-radius:0!important}
 a[href="kundalini.html"]{color:var(--gold)!important;background:var(--y2)!important;border-color:var(--y3)!important}
 .toast{background:#fff;border-color:var(--gold);box-shadow:0 0 30px -10px var(--gold-glow),0 10px 30px rgba(20,20,17,.18)}
 .viewing-past,.burst-now{background:rgba(245,197,24,.14);border-color:var(--y3);color:var(--gold)}
@@ -1369,24 +1368,23 @@ body::before{display:none!important}
   --b:#3a2d17; --b2:#3a2d17; --b3:#6b5630;
   --t:#3a2d17; --t2:#7c6a3f; --t3:#a28a55;
   --ink:#3a2d17;
-  --pixbody:'Inter','Montserrat',system-ui,sans-serif; --pixhead:'JetBrains Mono',ui-monospace,monospace;
+  --pixbody:'Pixelify Sans','Montserrat',sans-serif; --pixhead:'Press Start 2P',monospace;
 }
 *{border-radius:0!important}
 body{background:var(--bg)!important;font-family:var(--pixbody)!important;color:var(--t);}
 body::before{display:none!important}
 /* faint CRT scanlines */
-body{-webkit-font-smoothing:antialiased}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.05;
   background:repeating-linear-gradient(0deg,#000 0,#000 1px,transparent 1px,transparent 3px);}
 ::selection{background:var(--gold);color:var(--ink)}
 /* topbar: solid parchment, thick base rule, pixel wordmark */
 .topbar{background:var(--bg2)!important;border:none!important;border-bottom:3px solid var(--ink)!important;box-shadow:none!important}
-.topbar-title{font-family:var(--pixhead)!important;font-size:17px!important;font-weight:800!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+.topbar-title{font-family:var(--pixhead)!important;font-size:12px!important;letter-spacing:0!important;text-transform:uppercase!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 .topbar-title span{color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important}
 .clock{font-family:var(--mono)!important;color:var(--ink)!important;font-weight:700!important}
 /* section headers: Press Start pixel heading, thick rule */
-.sec-headline{font-family:var(--pixhead)!important;font-size:24px!important;font-weight:800!important;line-height:1.25!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:var(--ink)!important;text-shadow:none!important}
-@media(max-width:600px){.sec-headline{font-size:18px!important}}
+.sec-headline{font-family:var(--pixhead)!important;font-size:17px!important;line-height:1.35!important;text-transform:uppercase!important;letter-spacing:0!important;color:var(--ink)!important;text-shadow:none!important}
+@media(max-width:600px){.sec-headline{font-size:12px!important}}
 .sec-eyebrow{font-family:var(--pixbody)!important;color:var(--gold)!important;font-weight:700!important;letter-spacing:.14em!important}
 .section-divider{background:none!important;border:none!important;border-bottom:3px solid var(--ink)!important;box-shadow:none!important;padding:0 0 11px 0!important;margin:42px 0 18px!important}
 .section-divider::before,.section-divider::after{display:none!important}
@@ -1428,6 +1426,46 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 .task-row{border-bottom:2px solid var(--ink)!important}
 .jh-toggle{border:2px solid var(--ink)!important;background:var(--bg2)!important;box-shadow:2px 2px 0 var(--ink)!important}
 ::-webkit-scrollbar-thumb{background:var(--ink)!important;border:none!important}
+
+/* ═══════════════════════ CRM SKIN — clean light/gold, rounded (toggle) ═══════════════════════ */
+body.skin-crm{
+  --y:#e0a400; --y2:rgba(224,164,0,.14); --y3:#b8860b;
+  --gold:#e0a400; --gold-soft:#f5c542; --gold-pale:#fdf6dc; --gold-glow:rgba(224,164,0,.35);
+  --biz:#e0a400;
+  --bg:#fffdf5; --bg2:#ffffff; --bg3:#fff9e9; --bg4:#f3e8c6; --bg5:#efe0b4;
+  --b:#efe2b4; --b2:#e9d79a; --b3:#cbb784;
+  --t:#3a2f17; --t2:#8a784a; --t3:#b6a371; --ink:#3a2f17; --r:18px;
+  background:#fffdf5!important; font-family:'Montserrat',system-ui,sans-serif!important; color:#3a2f17!important;
+}
+body.skin-crm::after{display:none!important}
+body.skin-crm *{border-radius:var(--r)!important}
+body.skin-crm .card,body.skin-crm .week-col,body.skin-crm .target-type,body.skin-crm .rev-stat,body.skin-crm .mission-banner,body.skin-crm .goals-banner,body.skin-crm .plan-card,body.skin-crm .day-nav,body.skin-crm .modal{
+  background:#fff!important;border:1px solid #f0e2b0!important;border-radius:18px!important;box-shadow:0 6px 22px -12px rgba(184,134,11,.30)!important;}
+body.skin-crm .card:hover{border-color:#e9d79a!important;box-shadow:0 10px 26px -12px rgba(184,134,11,.36)!important}
+body.skin-crm .topbar{background:rgba(255,253,245,.9)!important;border:none!important;border-bottom:1px solid #f0e2b0!important;box-shadow:0 2px 12px -8px rgba(184,134,11,.3)!important;backdrop-filter:blur(8px)!important}
+body.skin-crm .topbar-title,body.skin-crm .topbar-title span{font-family:'Montserrat',sans-serif!important;text-transform:none!important;font-size:19px!important;font-weight:800!important;letter-spacing:-.01em!important;-webkit-text-fill-color:initial!important}
+body.skin-crm .clock{font-family:var(--mono)!important;color:#8a784a!important}
+body.skin-crm .sec-headline{font-family:'Montserrat',sans-serif!important;text-transform:none!important;font-size:20px!important;font-weight:800!important;letter-spacing:-.01em!important}
+body.skin-crm .sec-eyebrow{font-family:'Montserrat',sans-serif!important;letter-spacing:.1em!important}
+body.skin-crm .section-divider{background:none!important;border:none!important;border-bottom:2px solid #f0e2b0!important;box-shadow:none!important;padding:0 0 10px 0!important}
+body.skin-crm .card-title{font-family:'Montserrat',sans-serif!important;text-transform:none!important;font-size:15px!important;letter-spacing:0!important}
+body.skin-crm .card-title .dot{border:none!important}
+body.skin-crm .btn,body.skin-crm .mood-chip,body.skin-crm .fpill,body.skin-crm .tag-pill,body.skin-crm .type-pill,body.skin-crm .money-pill,body.skin-crm .goal-pill,body.skin-crm .wdw-chip,body.skin-crm .time-chip,body.skin-crm .min-chip,body.skin-crm .stop-yn,body.skin-crm .day-nav-btn,body.skin-crm .day-nav-today{
+  font-family:'Montserrat',sans-serif!important;border:1px solid #e9d79a!important;box-shadow:none!important;border-radius:999px!important;text-transform:none!important;background:#fff!important;color:#3a2f17!important}
+body.skin-crm .btn-y,body.skin-crm .modal-confirm,body.skin-crm .mood-chip.active,body.skin-crm .fpill.active,body.skin-crm .day-nav-today,body.skin-crm .money-pill.has,body.skin-crm .tag-pill.client,body.skin-crm .stop-yn.on{background:#e0a400!important;color:#2a1e00!important;border-color:#e0a400!important}
+body.skin-crm .btn:active{transform:none!important;box-shadow:none!important}
+body.skin-crm .sec-track,body.skin-crm .prog-track,body.skin-crm .hours-bar-wrap,body.skin-crm .bal-bar{background:#f3e8c6!important;border:none!important;border-radius:999px!important;height:10px!important}
+body.skin-crm .sec-fill,body.skin-crm .prog-fill,body.skin-crm .hours-bar{background:#e0a400!important;border-radius:999px!important}
+body.skin-crm .chk{border:2px solid #e9d79a!important;background:#fff!important;border-radius:50%!important;width:20px!important;height:20px!important;box-shadow:none!important}
+body.skin-crm .chk:hover{background:#fdf6dc!important}
+body.skin-crm .chk.done{background:#e0a400!important;border-color:#e0a400!important}
+body.skin-crm .chk.done::after{border-color:#2a1e00!important}
+body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm select{background:#fff!important;border:1px solid #e9d79a!important;border-radius:12px!important;color:#3a2f17!important;font-family:'Montserrat',sans-serif!important;box-shadow:none!important}
+body.skin-crm .inp:focus,body.skin-crm .jta:focus,body.skin-crm .plan-ta:focus{border-color:#e0a400!important;box-shadow:0 0 0 3px rgba(224,164,0,.15)!important}
+body.skin-crm .rtp-count-badge,body.skin-crm .client-count,body.skin-crm .tg-count{background:#e0a400!important;color:#2a1e00!important;border:none!important}
+body.skin-crm .task-row{border-bottom:1px solid #f0e2b0!important}
+body.skin-crm .big-stat{color:#3a2f17!important}
+body.skin-crm ::-webkit-scrollbar-thumb{background:#e9d79a!important}
 </style>
 
 </head>
@@ -1444,7 +1482,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <span id="syncBadge" style="font-size:11px;color:var(--green);display:none;"></span>
-    <a href="relationship.html" class="us-link" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);text-decoration:none;">💞 Us</a>
+    <button id="skinToggleBtn" onclick="toggleSkin()" title="Switch look" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;">🎨 Skin</button>
     <button onclick="openExportModal()" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;">📊 Export</button>
     <button id="loginBtn" onclick="googleSignIn()" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:none;background:var(--y);color:#000;cursor:pointer;">Sign in with Google</button>
     <div class="topbar-overall" id="topOverallWrap" title="Today's overall completion"><span class="topbar-overall-lbl">TODAY</span><span class="topbar-overall-pct" id="topOverallPct">0%</span></div>
@@ -1459,6 +1497,16 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <button class="day-nav-btn" id="dayNext" onclick="changeDay(1)" disabled>Next →</button>
   <button class="day-nav-today" onclick="goToday()">Today</button>
 </div>
+
+<!-- HEADLINE -->
+<div style="text-align:center;margin:16px 0 20px;font-family:var(--pixhead,'Press Start 2P',monospace);font-size:13px;color:var(--gold);line-height:1.6;text-transform:uppercase;letter-spacing:0;">You are a treasure</div>
+
+<!-- DAILY PROTOCOL — intention + state (Mind/Heart/Attraction) + what pulled me off -->
+<div class="card" id="cardProtocol" style="margin-bottom:10px;">
+  <div class="card-hd"><div class="card-title"><span class="dot" style="background:var(--gold)"></span>Daily Protocol</div></div>
+  <div id="protoBody"></div>
+</div>
+
 <div class="viewing-past" id="viewingPast">📅 Viewing past day — read only</div>
 
 <!-- DAY SCHEDULE / TIME BLOCKS -->
@@ -1860,6 +1908,80 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 </div>
 
 <!-- 30-DAY SCOREBOARD — collapsible; relocated to the bottom at runtime (safeInit). -->
+<div class="card" id="cardScoreboard30" style="margin-bottom:10px;">
+  <div class="card-hd" style="cursor:pointer;" onclick="toggleSb30()">
+    <div class="card-title"><span class="dot" style="background:var(--y)"></span>&#127942; 30-Day Scoreboard</div>
+    <span id="sb30Arrow" style="font-size:11px;color:var(--t3);">&#9656;</span>
+  </div>
+  <div id="sb30Wrap" style="display:none;">
+  <div style="font-size:10px;color:var(--t3);margin-bottom:10px;line-height:1.5;">
+    Proof of work for the OS month &mdash; no unnecessary rebuilding of the OS. This is proof that: you can generate revenue without waiting for panic &middot; finish projects without controlling every step &middot; maintain your body and environment during a busy week &middot; hold emotional uncertainty without compulsively analyzing or acting on it.
+  </div>
+
+  <div id="sbChallengeBox" style="margin-bottom:14px;"></div>
+
+  <div style="margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;">
+      <span id="sbCollectText">$0 of $20,000 collected</span><span class="sec-pct" style="color:var(--y)" id="sbCollectPct">0%</span>
+    </div>
+    <div class="sec-track"><div class="sec-fill" id="sbCollectBar" style="width:0%;background:var(--y)"></div></div>
+  </div>
+
+  <div style="margin-bottom:6px;">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;">
+      <span id="sbRecurText">$0 of $5,000 in new recurring revenue</span><span class="sec-pct" style="color:var(--green)" id="sbRecurPct">0%</span>
+    </div>
+    <div class="sec-track"><div class="sec-fill" id="sbRecurBar" style="width:0%;background:var(--green)"></div></div>
+    <div class="add-row" style="margin-top:6px;">
+      <button class="btn btn-ghost btn-sm" onclick="openAddRecurringRev()" style="width:100%;">+ Add recurring (e.g. Cindy &mdash; 2000/mo)</button>
+    </div>
+    <div id="sbRecurList" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="task-row" style="border-top:1px solid var(--b);margin-top:10px;padding-top:10px;">
+    <button class="chk" id="sbOverdueChk" onclick="toggleOverdueDone()"></button>
+    <div class="task-info"><div class="task-name">All overdue projects assigned, scheduled, or delivered</div><div class="task-ts">Daily check</div></div>
+  </div>
+
+  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
+    <div class="task-name" style="margin-bottom:5px;">One editor handling a complete repeatable workflow</div>
+    <textarea class="jta" id="sbEditorNote" placeholder="Where you're at with this..." style="min-height:50px;" oninput="saveEditorNote(this.value)"></textarea>
+  </div>
+
+  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
+    <div class="task-name">Five sales touches each weekday</div>
+    <div class="choose-note" id="sbSalesTouchNote">0 of 5 sent today</div>
+    <div id="sbSalesTouchList"></div>
+  </div>
+
+  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="task-name">Three workouts per week</div>
+      <span class="sec-pct" style="color:var(--teal)" id="sbWorkoutText">0 of 3 workouts this week</span>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="chk" id="sbWorkoutChk0" onclick="toggleWorkout(0)"></button>
+      <button class="chk" id="sbWorkoutChk1" onclick="toggleWorkout(1)"></button>
+      <button class="chk" id="sbWorkoutChk2" onclick="toggleWorkout(2)"></button>
+    </div>
+  </div>
+
+  <div style="padding:8px 0;">
+    <div class="task-name" style="margin-bottom:6px;">Major reduction in alcohol and weed &mdash; daily check</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0;">
+      <span style="min-width:70px;font-weight:700;font-size:12px;">Alcohol</span>
+      <span style="font-size:11px;color:var(--t2);" id="sbalcoholText">0 of 30 days clean</span>
+      <button class="btn btn-ghost btn-sm" id="sbalcoholBtn" style="margin-left:auto;">Clean today?</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0;">
+      <span style="min-width:70px;font-weight:700;font-size:12px;">Weed</span>
+      <span style="font-size:11px;color:var(--t2);" id="sbweedText">0 of 30 days clean</span>
+      <button class="btn btn-ghost btn-sm" id="sbweedBtn" style="margin-left:auto;">Clean today?</button>
+    </div>
+  </div>
+  </div>
+</div>
+
 <!-- ═══ INTIMACY TRACKER — daily log + correlation vs completion & revenue ═══ -->
 <div class="card" id="cardIntimacy" style="margin-bottom:10px;">
   <div class="card-hd">
@@ -1868,6 +1990,15 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log the day — see how it tracks with your completion and money.</div>
   <div id="intimacyBtns" style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;"></div>
   <div id="intimacyCorr"></div>
+</div>
+
+<div class="card" id="cardSubstance" style="margin-bottom:10px;">
+  <div class="card-hd">
+    <div class="card-title"><span class="dot" style="background:#9b7bd4"></span>🚬 Substances</div>
+  </div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log if you smoked, had weed, or drank — and the estimated time. See how it tracks with your days.</div>
+  <div id="substanceBtns"></div>
+  <div id="substanceCorr"></div>
 </div>
 
 <div id="moneyZone">
@@ -2062,78 +2193,12 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
 </div>
 
-<div class="card" id="cardScoreboard30" style="margin-bottom:10px;">
-  <div class="card-hd" style="cursor:pointer;" onclick="toggleSb30()">
-    <div class="card-title"><span class="dot" style="background:var(--y)"></span>&#127942; 30-Day Scoreboard</div>
-    <span id="sb30Arrow" style="font-size:11px;color:var(--t3);">&#9656;</span>
+<!-- BONUS ROUNDS — end-of-night level-up prompt: 30-Day + Kundalini spirit quest. -->
+<div class="card" id="cardBonus" style="margin-bottom:10px;border-left:4px solid var(--purple);">
+  <div class="card-hd">
+    <div class="card-title"><span class="dot" style="background:var(--purple)"></span>🎁 Bonus Rounds</div>
   </div>
-  <div id="sb30Wrap" style="display:none;">
-  <div style="font-size:10px;color:var(--t3);margin-bottom:10px;line-height:1.5;">
-    Proof of work for the OS month &mdash; no unnecessary rebuilding of the OS. This is proof that: you can generate revenue without waiting for panic &middot; finish projects without controlling every step &middot; maintain your body and environment during a busy week &middot; hold emotional uncertainty without compulsively analyzing or acting on it.
-  </div>
-
-  <div id="sbChallengeBox" style="margin-bottom:14px;"></div>
-
-  <div style="margin-bottom:14px;">
-    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;">
-      <span id="sbCollectText">$0 of $20,000 collected</span><span class="sec-pct" style="color:var(--y)" id="sbCollectPct">0%</span>
-    </div>
-    <div class="sec-track"><div class="sec-fill" id="sbCollectBar" style="width:0%;background:var(--y)"></div></div>
-  </div>
-
-  <div style="margin-bottom:6px;">
-    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;">
-      <span id="sbRecurText">$0 of $5,000 in new recurring revenue</span><span class="sec-pct" style="color:var(--green)" id="sbRecurPct">0%</span>
-    </div>
-    <div class="sec-track"><div class="sec-fill" id="sbRecurBar" style="width:0%;background:var(--green)"></div></div>
-    <div class="add-row" style="margin-top:6px;">
-      <button class="btn btn-ghost btn-sm" onclick="openAddRecurringRev()" style="width:100%;">+ Add recurring (e.g. Cindy &mdash; 2000/mo)</button>
-    </div>
-    <div id="sbRecurList" style="margin-top:6px;"></div>
-  </div>
-
-  <div class="task-row" style="border-top:1px solid var(--b);margin-top:10px;padding-top:10px;">
-    <button class="chk" id="sbOverdueChk" onclick="toggleOverdueDone()"></button>
-    <div class="task-info"><div class="task-name">All overdue projects assigned, scheduled, or delivered</div><div class="task-ts">Daily check</div></div>
-  </div>
-
-  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
-    <div class="task-name" style="margin-bottom:5px;">One editor handling a complete repeatable workflow</div>
-    <textarea class="jta" id="sbEditorNote" placeholder="Where you're at with this..." style="min-height:50px;" oninput="saveEditorNote(this.value)"></textarea>
-  </div>
-
-  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
-    <div class="task-name">Five sales touches each weekday</div>
-    <div class="choose-note" id="sbSalesTouchNote">0 of 5 sent today</div>
-    <div id="sbSalesTouchList"></div>
-  </div>
-
-  <div style="padding:8px 0;border-bottom:1px solid var(--b);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <div class="task-name">Three workouts per week</div>
-      <span class="sec-pct" style="color:var(--teal)" id="sbWorkoutText">0 of 3 workouts this week</span>
-    </div>
-    <div style="display:flex;gap:10px;">
-      <button class="chk" id="sbWorkoutChk0" onclick="toggleWorkout(0)"></button>
-      <button class="chk" id="sbWorkoutChk1" onclick="toggleWorkout(1)"></button>
-      <button class="chk" id="sbWorkoutChk2" onclick="toggleWorkout(2)"></button>
-    </div>
-  </div>
-
-  <div style="padding:8px 0;">
-    <div class="task-name" style="margin-bottom:6px;">Major reduction in alcohol and weed &mdash; daily check</div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0;">
-      <span style="min-width:70px;font-weight:700;font-size:12px;">Alcohol</span>
-      <span style="font-size:11px;color:var(--t2);" id="sbalcoholText">0 of 30 days clean</span>
-      <button class="btn btn-ghost btn-sm" id="sbalcoholBtn" style="margin-left:auto;">Clean today?</button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0;">
-      <span style="min-width:70px;font-weight:700;font-size:12px;">Weed</span>
-      <span style="font-size:11px;color:var(--t2);" id="sbweedText">0 of 30 days clean</span>
-      <button class="btn btn-ghost btn-sm" id="sbweedBtn" style="margin-left:auto;">Clean today?</button>
-    </div>
-  </div>
-  </div>
+  <div id="bonusPrompt"></div>
 </div>
 
 <div class="card" id="planDayCard" style="margin-bottom:10px;border-left:4px solid var(--purple);">
@@ -2798,28 +2863,6 @@ function buildLiveHist(){
   }
   out[todayKey()]=computeDayPct(todayKey()).pct;
   return out;
-}
-// -- LIFE SCORES FOR THE "US" PAGE ------------------------------------------
-// relationship.html can't run computeDayPct itself (it lives here), so Gemma
-// publishes a compact per-day score map under 'lifeDaily'. Debounced; sv()
-// skips the cloud write when nothing changed.
-let _lifePubT=null;
-function publishLifeDaily(){
-  if(_lifePubT)clearTimeout(_lifePubT);
-  _lifePubT=setTimeout(function(){
-    _lifePubT=null;
-    try{
-      var out={};var cutoff=(function(){var d=new Date();d.setDate(d.getDate()-180);return d.toISOString().slice(0,10);})();
-      for(var i=0;i<localStorage.length;i++){
-        var key=localStorage.key(i);
-        if(key&&key.slice(0,3)==='ds_'&&/^\d{4}-\d{2}-\d{2}$/.test(key.slice(3))&&key.slice(3)>=cutoff){
-          var c=computeDayPct(key.slice(3));out[key.slice(3)]={pct:c.pct,p:c.pPct,b:c.bPct};
-        }
-      }
-      var tk=todayKey();var ct=computeDayPct(tk);out[tk]={pct:ct.pct,p:ct.pPct,b:ct.bPct};
-      sv('lifeDaily',out);
-    }catch(e){console.warn('publishLifeDaily failed',e);}
-  },3000);
 }
 const setDS=s=>{var day={m:s.m,e:s.e,t:s.t,s:s.s,vn:s.vn,v:s.v,c:s.c,mo:s.mo,a:s.a,bt:s.bt,co:s.co,pr:s.pr};sv('ds_'+viewKey(),day);var wk=ld('ws_'+weekKey(),{w:{},moves:{}});if(!wk.moves)wk.moves={};sv('ws_'+weekKey(),wk);}
 
@@ -3823,6 +3866,53 @@ function renderIntimacy(){
   corr.innerHTML=tot<3
     ?'<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and the breakdown vs your money &amp; completion shows up here.</div>'
     :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">By state &mdash; avg day completion &amp; revenue</div>'+rows;
+}
+
+// ── SUBSTANCE TRACKER: tobacco / weed / alcohol + estimated times ──
+let substanceLog=ld('substanceLog',{});
+function subNorm(v){v=v||{};return {tobacco:(v.tobacco||[]).slice(),weed:(v.weed||[]).slice(),alcohol:(v.alcohol||[]).slice()};}
+function subAdd(type){var k=viewKey();var day=subNorm(substanceLog[k]);var def=(typeof nowStr==='function')?nowStr():'';var t=window.prompt('About what time? (estimate is fine)',def);if(t===null)return;day[type].push((t||'').trim()||def);substanceLog[k]=day;sv('substanceLog',substanceLog);renderSubstance();}
+function subDel(type,idx){var k=viewKey();var day=subNorm(substanceLog[k]);day[type].splice(idx,1);substanceLog[k]=day;sv('substanceLog',substanceLog);renderSubstance();}
+function subNone(){var k=viewKey();substanceLog[k]={tobacco:[],weed:[],alcohol:[]};sv('substanceLog',substanceLog);renderSubstance();}
+function subRow(type,label,emoji,day){var arr=day[type]||[];var chips=arr.map(function(t,i){return '<span class="time-chip" style="cursor:pointer;" onclick="subDel(\''+type+'\','+i+')" title="tap to remove">'+t+' &#215;</span>';}).join(' ');return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--b);"><span style="min-width:88px;font-weight:700;font-size:13px;">'+emoji+' '+label+'</span><span class="rtp-count-badge">'+arr.length+'&#215;</span>'+(chips?'<span style="display:flex;gap:5px;flex-wrap:wrap;">'+chips+'</span>':'')+'<button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="subAdd(\''+type+'\')">+ Add time</button></div>';}
+function renderSubstance(){var bt=document.getElementById('substanceBtns');if(!bt)return;var k=viewKey();var day=subNorm(substanceLog[k]);
+  bt.innerHTML=subRow('tobacco','Tobacco','&#128684;',day)+subRow('weed','Weed','&#127807;',day)+subRow('alcohol','Alcohol','&#127866;',day)+'<div style="padding-top:9px;"><button class="btn btn-ghost btn-sm" onclick="subNone()">Mark clean today</button></div>';
+  var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+  var g={used:{n:0,pct:0,rev:0},clean:{n:0,pct:0,rev:0}};
+  Object.keys(substanceLog).forEach(function(d){var dd=subNorm(substanceLog[d]);var any=(dd.tobacco.length+dd.weed.length+dd.alcohol.length)>0;var c=any?g.used:g.clean;c.n++;try{c.pct+=computeDayPct(d).pct;}catch(e){}c.rev+=(revByDay[d]||0);});
+  var corr=document.getElementById('substanceCorr');if(!corr)return;var tot=Object.keys(substanceLog).length;
+  if(tot<3){corr.innerHTML='<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and your used-vs-clean completion &amp; money shows up here.</div>';return;}
+  function row(l,c){if(!c.n)return '';return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b);flex-wrap:wrap;"><span style="min-width:120px;font-weight:700;font-size:12px;">'+l+'</span><span style="font-size:11px;color:var(--t2);">'+c.n+' day'+(c.n===1?'':'s')+'</span><span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(c.pct/c.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span><span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(c.rev/c.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span></div>';}
+  corr.innerHTML='<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">Used vs clean &mdash; avg day completion &amp; revenue</div>'+row('&#128683; Clean days',g.clean)+row('&#9888;&#65039; Used days',g.used);
+}
+
+// ── DAILY PROTOCOL: morning intention + nightly 3-battery score + energy leak ──
+let protocolLog=ld('protocolLog',{});
+function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=(s==='crm'?'🎨 Vintage':'🎨 CRM look');}
+function toggleSkin(){var s=(ld('skin','vintage')==='crm')?'vintage':'crm';sv('skin',s);applySkin();}
+if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
+function protoDay(d){var v=protocolLog[d]||{};return {intent:v.intent||'',mind:+v.mind||0,heart:+v.heart||0,attraction:+v.attraction||0,leak:v.leak||''};}
+function protoBattery(field,n){var k=viewKey();var day=protoDay(k);day[field]=(day[field]===n?0:n);protocolLog[k]=day;sv('protocolLog',protocolLog);renderProtocol();}
+function protoText(field,el){var k=viewKey();var day=protoDay(k);day[field]=el.value;protocolLog[k]=day;sv('protocolLog',protocolLog);}
+function protoBattRow(label,field,day){
+  var dots='';
+  for(var i=1;i<=5;i++){dots+='<button class="chk" style="border-radius:50%;width:20px;height:20px;'+(day[field]>=i?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="protoBattery(\''+field+'\','+i+')" aria-label="'+label+' '+i+'"></button>';}
+  return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;"><span style="min-width:104px;font-weight:700;font-size:12px;">'+label+'</span><span style="display:flex;gap:5px;">'+dots+'</span><span style="margin-left:auto;font-size:13px;color:var(--gold);font-weight:800;">'+(day[field]||'–')+'/5</span></div>';
+}
+function renderProtocol(){
+  var el=document.getElementById('protoBody');if(!el)return;
+  var k=viewKey();var day=protoDay(k);
+  var keys=Object.keys(protocolLog).sort().slice(-14);
+  function avg(f){var v=keys.map(function(d){return +((protocolLog[d]||{})[f])||0;}).filter(function(x){return x>0;});return v.length?(v.reduce(function(a,b){return a+b;},0)/v.length).toFixed(1):'–';}
+  var esc=function(s){return String(s).replace(/"/g,'&quot;');};
+  el.innerHTML=
+     '<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:4px;font-weight:700;">Morning &middot; Intention</div>'
+    +'<input class="inp" placeholder="Today I\'m looking for ___" value="'+esc(day.intent)+'" onchange="protoText(\'intent\',this)" style="margin-bottom:14px;">'
+    +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:2px;font-weight:700;">Night &middot; How I Showed Up</div>'
+    +protoBattRow('&#129504; Mind','mind',day)+protoBattRow('&#10084;&#65039; Heart','heart',day)+protoBattRow('&#129522; Attraction','attraction',day)
+    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg &mdash; Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>'
+    +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin:12px 0 2px;font-weight:700;">Night &middot; What Pulled Me Off</div>'
+    +'<input class="inp" placeholder="What pulled you off center today?" value="'+esc(day.leak)+'" onchange="protoText(\'leak\',this)">';
 }
 const SMOKE_KINDS=[{key:'alcohol',label:'Alcohol &#127866;'},{key:'tobacco',label:'Tobacco &#128684;'},{key:'weed',label:'Weed &#127807;'}];
 
@@ -5749,7 +5839,6 @@ window.renderScoreboard=renderScoreboard;
 // backups (export compatibility + fallback for pre-tracker days) — the graph
 // never depends on when a journal was saved.
 function renderOverall(){
-  publishLifeDaily();
   const vk=viewKey();
   const c=computeDayPct(vk);
   const pPct=c.pPct,bPct=c.bPct,pct=c.pct,done=c.done,total=c.total;
@@ -8131,6 +8220,55 @@ function doExport() {
   });
   if(!pDoneList.length)push('  (none)');
 
+  // ============================== KNOCK IT OFF ==============================
+  hdr('KNOCK IT OFF (the stop list -- did you or didn\'t you)');
+  var sh=ld('stopHits',{});
+  var lineStats={};
+  stopList.forEach(function(l){lineStats[l]={held:0,broke:0};});
+  var stopDays=daysInRange.filter(function(k){return sh[k]&&Object.keys(sh[k]).length;});
+  stopDays.forEach(function(k){
+    Object.keys(sh[k]).forEach(function(line){
+      if(!lineStats[line])lineStats[line]={held:0,broke:0};
+      if(sh[k][line]==='n')lineStats[line].held++;      // 'n' = didn't do it = held the line
+      else if(sh[k][line]==='y')lineStats[line].broke++; // 'y' = did the thing he's trying to stop
+    });
+  });
+  push('Days answered: ' + stopDays.length);
+  push('');
+  push('Per line (held = you did NOT do it):');
+  Object.keys(lineStats).sort(function(a,b){
+    var ra=lineStats[a].held+lineStats[a].broke, rb=lineStats[b].held+lineStats[b].broke;
+    var pa=ra?lineStats[a].held/ra:0, pb=rb?lineStats[b].held/rb:0;
+    return pa-pb; // worst first — that's the useful end
+  }).forEach(function(l){
+    var st=lineStats[l];
+    var tot=st.held+st.broke;
+    var pct=tot?Math.round(st.held/tot*100):0;
+    push('  [' + (tot?pct+'% held':'no data') + '] ' + l + '  (held ' + st.held + ', broke ' + st.broke + ', answered ' + tot + ')');
+  });
+  push('');
+  push('Per day:');
+  stopDays.forEach(function(k){
+    var d=sh[k];
+    var held=Object.keys(d).filter(function(l){return d[l]==='n';}).length;
+    var ans=Object.keys(d).length;
+    var broke=Object.keys(d).filter(function(l){return d[l]==='y';});
+    push('  ' + k + '  held ' + held + '/' + ans + ' answered (of ' + stopList.length + ' lines)' + (broke.length?'  -- broke: '+broke.join(' ; '):''));
+  });
+  if(!stopDays.length)push('  (no answers in range)');
+
+  // ============================== DAILY PROTOCOL ==============================
+  hdr('DAILY PROTOCOL (intention / state / what pulled me off)');
+  (function(){
+    var pl=ld('protocolLog',{});var keys=Object.keys(pl).sort();
+    if(!keys.length){push('  (nothing logged)');return;}
+    function av(f){var v=keys.map(function(d){return +((pl[d]||{})[f])||0;}).filter(function(x){return x>0;});return v.length?(v.reduce(function(a,b){return a+b;},0)/v.length).toFixed(1):'-';}
+    push('  State averages (all logged) — Mind '+av('mind')+' | Heart '+av('heart')+' | Attraction '+av('attraction'));
+    push('');push('  Log (most recent first):');
+    keys.slice().reverse().slice(0,45).forEach(function(d){var v=pl[d]||{};
+      push('  '+d+'  Mind '+(v.mind||'-')+' / Heart '+(v.heart||'-')+' / Attraction '+(v.attraction||'-')+(v.intent?'  | looking for: '+v.intent:'')+(v.leak?'  | pulled off: '+v.leak:''));});
+  })();
+
   // ============================== INTIMACY ==============================
   hdr('INTIMACY (vs day completion & revenue)');
   (function(){
@@ -9624,6 +9762,8 @@ function renderAll(){
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
   safeCall(renderIntimacy,'renderIntimacy');
+  safeCall(renderSubstance,'renderSubstance');
+  safeCall(renderProtocol,'renderProtocol');
   safeCall(renderAllWeeklyTasks,'renderAllWeeklyTasks');
   safeCall(renderDeepWork,'renderDeepWork');
   safeCall(renderBonus,'renderBonus');
@@ -9658,6 +9798,8 @@ function reloadFromStorage(){
   fixLog=ld('fixLog',[]);
   smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
   intimacyLog=ld('intimacyLog',{});
+  substanceLog=ld('substanceLog',{});
+  protocolLog=ld('protocolLog',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
@@ -9773,483 +9915,5 @@ function waitForChartThenInit(){
 }
 waitForChartThenInit();
 </script>
-
-<!-- ═══════════ THE MAGNETISM MANUAL · LAWS LAYER (sections, cards, tasks) ═══════════ -->
-<style>
-.gl-line{font-size:12.5px;color:var(--t2,#7c6a3f);font-style:italic;margin:-2px 0 9px;line-height:1.4;font-family:var(--pixbody,inherit)}
-.gl-sec{font-size:13px;color:var(--t2,#7c6a3f);font-style:italic;margin:6px 0 0;font-family:var(--pixbody,inherit);text-transform:none;letter-spacing:0;font-weight:500}
-.glaw{display:inline-block;font-family:var(--mono,monospace);font-size:10px;font-weight:700;line-height:1.5;padding:0 5px;margin-left:4px;border:1.5px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);color:var(--ink,#3a2d17);cursor:pointer;vertical-align:middle;font-style:normal;border-radius:0;text-decoration:none!important}
-.glaw:hover{background:var(--gold-pale,#f6e2a2)}
-.task-name .glaw{opacity:.7;font-size:9.5px}
-.task-name.done .glaw{opacity:.4}
-#glPop{display:none;position:fixed;inset:0;z-index:99999;background:rgba(58,45,23,.35);align-items:center;justify-content:center;padding:18px}
-#glPop .gp{background:var(--bg2,#fbf3d6);border:2px solid var(--ink,#3a2d17);box-shadow:5px 5px 0 var(--ink,#3a2d17);max-width:430px;width:100%;padding:16px 18px;font-family:var(--pixbody,inherit);color:var(--ink,#3a2d17)}
-#glPop .gp-n{font-family:var(--mono,monospace);font-size:12px;font-weight:700;color:var(--gold,#cf960f)}
-#glPop .gp-t{font-family:var(--pixhead,monospace);font-size:20px;font-weight:800;margin:2px 0 10px;text-transform:uppercase;line-height:1.2}
-#glPop .gp-s,#glPop .gp-h{font-size:14.5px;line-height:1.45;margin-bottom:9px}
-#glPop .gp-h{background:#cfe6c9;border:1.5px solid var(--ink,#3a2d17);padding:8px 10px}
-#glPop .gp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-#glPop .gp-of{color:var(--t2,#7c6a3f);font-weight:500}
-#glPop .gp-part{font-size:11px;font-weight:700;color:var(--t2,#7c6a3f);text-transform:uppercase;letter-spacing:.05em}
-#glPop .gp-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-#glPop .gp-b{font-family:var(--pixbody,inherit);font-weight:700;border:2px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);padding:5px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#3a2d17);color:var(--ink,#3a2d17)}
-#glPop .gp-b:active,#glPop .gp-x:active{box-shadow:none;transform:translate(2px,2px)}
-#glPop .gp-set{margin-top:12px;font-size:12px;color:var(--t2,#7c6a3f);display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-#glPop .gp-iv{font-family:var(--pixbody,inherit);font-size:11.5px;font-weight:700;border:1.5px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);padding:2px 7px;cursor:pointer;color:var(--ink,#3a2d17)}
-#glPop .gp-iv.on{background:var(--gold,#cf960f)}
-#glToast{position:fixed;right:16px;bottom:16px;z-index:99998;max-width:330px;background:var(--bg2,#fbf3d6);border:2px solid var(--ink,#3a2d17);box-shadow:4px 4px 0 var(--ink,#3a2d17);padding:10px 12px;cursor:pointer;font-family:var(--pixbody,inherit);color:var(--ink,#3a2d17);transform:translateY(140%);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}
-#glToast.on{transform:none;opacity:1;pointer-events:auto}
-#glToast .gt-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono,monospace);font-size:11px;font-weight:700;color:var(--gold,#cf960f)}
-#glToast .gt-x{border:none;background:none;font-weight:900;cursor:pointer;color:var(--t2,#7c6a3f);font-size:13px}
-#glToast .gt-t{font-family:var(--pixhead,monospace);font-weight:800;font-size:15px;text-transform:uppercase;margin:3px 0 4px;line-height:1.2}
-#glToast .gt-h{font-size:13px;line-height:1.4}
-#glToast .gt-more{font-size:11px;color:var(--t2,#7c6a3f);margin-top:5px}
-.gl-lawsbtn{font-size:11px;font-weight:700;padding:4px 12px;border:2px solid var(--ink,#3a2d17)!important;background:var(--gold-pale,#f6e2a2)!important;color:var(--ink,#3a2d17)!important;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#3a2d17);font-family:var(--pixbody,inherit);text-transform:uppercase}
-@media(max-width:600px){#glToast{left:10px;right:10px;max-width:none;bottom:10px}}
-#glPop .gp-x{font-family:var(--pixbody,inherit);font-weight:700;border:2px solid var(--ink,#3a2d17);background:var(--gold,#cf960f);padding:5px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#3a2d17)}
-</style>
-<div id="glPop"></div>
-<script>
-(function(){
-// All 60 laws: s = what it says, h = how it helps you (life, work, money)
-var L={
-1:['Every miracle has a mechanism','When someone looks effortlessly magnetic or something blows up, there\'s a mechanism, and mechanisms can be learned.','Study what works for people ahead of you and copy the moves.'],
-2:['Turn up your signal','Presence is a skill. Energy, posture, attention and conviction are trainable.','How you show up decides how clients and people respond to you.'],
-3:['The four channels','Influence leaves you through closeness, hands, eyes and words.','Use all four in important conversations, not just words.'],
-4:['Hands aim your will','Purposeful gestures read as conviction; fidgeting leaks it.','Look certain on camera and in pitches.'],
-5:['The eyes','A steady, intentional look is the strongest channel.','Land the point by finishing on the other person\'s eyes.'],
-6:['Same power, two directions','Persuasion and manipulation use the same skills; the aim decides.','Every pitch should be good for them too. That\'s what makes it last.'],
-7:['Built beats born','Talent is a head start; reps beat it.','Log reps on what you\'re weak at. It compounds.'],
-8:['Energy is contagious','Moods, standards and habits spread through groups.','Protect your circle and your inputs. You become what\'s around you.'],
-9:['See it before you build it','Visualization is a craft skill. Run the finished thing in your head first.','Clear picture first means faster, better execution.'],
-10:['You see what you look for','Whatever you prime yourself to notice, you find everywhere.','Set what you\'re looking for each morning and you\'ll spot it.'],
-11:['Humble and huge','Coachable plus ambitious unlocks growth.','Ask for blunt feedback and set goals that scare you a little.'],
-12:['The Temple Reset','A calm ritual before big moments: clean body, light stomach, quiet room, no phone.','Walk into shoots, pitches and hard days calm and sharp.'],
-13:['Attraction follows usefulness','People are drawn to whoever makes their life better.','Be the most useful person in the room and clients come to you.'],
-14:['What you feed it early','What you absorb while something forms bakes into the result.','Mood boards and references before the camera comes out.'],
-15:['Focus amplifies','Concentrated effort compounds; scattered effort cancels itself out.','One target at a time gets more done than ten half-done.'],
-16:['The thought atmosphere','Ideas are in the air; your feed and circle are the atmosphere.','Better inputs mean better ideas and better intuition.'],
-17:['Bad ideas spread fast','Panic and outrage go viral; calm spreads slowly.','24-hour rule before reacting saves money and relationships.'],
-18:['Daily quiet','Flow and calm states come through daily practice, not reading about it.','A calm baseline makes every decision better.'],
-19:['The 7 levels of going deep','Ritual, meaning, a brutal ego-stripping plateau, surrender, flow, peaks.','If it feels like a grind, you may be on the plateau right before the breakthrough.'],
-20:['The mind heals what it broke','Stress makes you physically sick; calm, touch and expectation help.','Breathe and reset before reaching for anything else.'],
-21:['Step into the role','Role-play and alter egos open your range.','Give your on-camera self a name and traits. Become it, then drop it.'],
-22:['Read the room','Spaces, objects and clothes say a lot about people.','Walk into a client\'s space and read it before they talk.'],
-23:['Guard your controls','Don\'t hand your mind to anyone who dodges proof.','No proof, no money. Protects you from bad courses and gurus.'],
-24:['Build the right room','Clear goal, aligned people, comfortable space, strong facilitator.','Sit in the room with people further ahead. Fastest way to grow.'],
-25:['Think, feel, act','Every action runs on thought, then feeling, then action.','Write content and pitches in three beats: thought, feeling, ask.'],
-26:['Resonance','People pick up your frequency more than your words.','Feel the result you want before the call and they\'ll match it.'],
-27:['Pitch into calm','Influence lands when the other person is relaxed, fed and unhurried.','Time your asks right and your close rate goes up.'],
-28:['Belief is self-fuel','Expectation changes outcomes; focus retrieves what you know.','Expect it to work. Blank? Breathe and focus on the context.'],
-29:['Four levels of influence','Get people to act, adopt an identity, see your frame, repeat your language.','Build a brand people join, not just buy from.'],
-30:['Firmness plus focus','Decisiveness and focus are muscles. Speed and certainty beat size.','Decide fast on small things and save your energy for big ones.'],
-31:['Command the room','Groups follow whoever looks most sure.','Direct sets and teams in short, certain sentences.'],
-32:['The look','A calm held look plus silence is one of the strongest moves.','State your price, hold eye contact, say nothing.'],
-33:['Program yourself','Self-suggestion works for sleep, waking and focus.','Set wake time and one problem before bed; wake up with answers.'],
-34:['Break the pattern','Audiences see what you frame; repetition stops working.','A pattern interrupt in the first three seconds of every video.'],
-35:['Influence the influencer','Power often sits one step behind the decision-maker.','Win whoever the decision-maker actually listens to.'],
-36:['Causes before blame','Kindness beats punishment. Fix the system before blaming people.','Ask "what made this easy to get wrong?" and fix that.'],
-37:['Feelings switch logic off','No one reasons while flooded.','No big decisions, replies or purchases while emotional.'],
-38:['One channel at a time','Multitasking is a myth; health is the base of stamina.','50-minute single-focus blocks beat a scattered day.'],
-39:['Want it and it\'s lighter','Motive changes how heavy effort feels.','Tie boring tasks to the payoff you actually want.'],
-40:['Breath is fuel','Cardio, breathing and recovery drive energy.','Train the body and everything else gets easier.'],
-41:['Test before you deny','Skepticism is often ignorance.','Give new tools and platforms a fair one-week test.'],
-42:['Small sparks, big chains','Tiny inputs compound into huge outputs.','Ten minutes of daily outreach or posting for 90 days changes everything.'],
-43:['Influence runs both ways','Everyone you pull on pulls on you; the same message lands differently on different days.','Ask what kind of day they\'re having before you pitch.'],
-44:['Everything leaves a record','Every post, invoice and interaction is stored somewhere.','Your track record and reputation are permanent. Make them good.'],
-45:['Your engine is smarter','Your body builds reserves when you stop sabotaging it.','Rest when sick. Build reserves for the big weeks.'],
-46:['Five fuel sources','Food, air, light, sun and good people. Digestion first.','Eat well, get sun, move. Energy is the base of output.'],
-47:['Fix the leaks first','Most people lose energy, they don\'t lack it.','Find what drains you (scrolling, stress, bad sleep) and cut it.'],
-48:['The three batteries','Mind, heart and attraction each charge and trade differently.','Know which tank is low and feed that one first.'],
-49:['Capture ideas fast','Ideas are in the air; whoever ships first wins.','Every idea into your phone within 60 seconds.'],
-50:['Moods can be moved','Posture, ground, breath and a calm hand shift a state.','Stand up, go outside, breathe. Change the state physically.'],
-51:['Storms fill a vacuum','Fights start where a need went unnamed.','Name what each side needs and the conflict loses fuel.'],
-52:['Big heart, big pull','Warmth is magnetic.','Celebrate people\'s wins and show up for their losses.'],
-53:['The ladder of loyalties','Build on solid lower rungs; truth outranks everything.','Check that your calendar matches what you say matters.'],
-54:['Give, or petrify','Hoarding shrinks you; giving expands you. Everyone needs something to care for.','Give a fixed percent; care for something. It raises everything.'],
-55:['You are your inputs','Food, space, feed and people shape your mind.','Upgrade one input per category and output follows.'],
-56:['Sharpen intuition','A clean, rested brain reads people better. Gut first, then verify.','Write your gut call before deciding; track how often it\'s right.'],
-57:['Ideas are born','Creative work has a gestation period; one strong piece spawns a series.','Keep three ideas gestating; ship the one that\'s ready.'],
-58:['You\'re in what you make','Your work, workspace and style broadcast who you are.','Keep the edit bay clean and protected. Make from the inside.'],
-59:['You already contain it','You\'re unfolding more than acquiring. Learn from everywhere.','Learn one thing a month from outside your industry.'],
-60:['Kill "I can\'t"','Inner drive beats credentials.','Take the first ugly step on the thing you\'ve been avoiding.']
-};
-window.GEMMA_LAWS=L;
-var SEC={
- 'win the morning':{p:'Charge before you spend. Your own thoughts boot before anyone else\'s.',l:[10,33,46,12,18]},
- 'build the machine':{p:'Single-focus reps that compound into a business.',l:[15,38,42,25,29]},
- 'mind the money':{p:'Plug the leaks, give a share, tie work to the payoff.',l:[47,54,39]},
- 'the shoot':{p:'Calm going in, certain on set, everything secured after.',l:[12,9,31,21,26]},
- 'close the loop':{p:'Close open loops, protect sleep, program tomorrow.',l:[47,37,33,46]},
- "why & where i'm headed":{p:'Climb your ladder. Aim huge, stay coachable, kill "I can\'t".',l:[53,11,9,60]},
- 'the scoreboard':{p:'Everything leaves a record. Small sparks show up here as big chains.',l:[44,42,7]}
-};
-var CARD={
- cardMorning:{p:'Guard the first hour, fuel up, reset the space.',l:[10,46,12,33]},
- cardUts:{p:'Visibility compounds. Break the pattern early in every post.',l:[42,34,25]},
- cardClient:{p:'Read their day before you push. Influence runs both ways.',l:[27,43,26]},
- cardSales:{p:'Pitch into calm, hold the look, win who the buyer listens to.',l:[27,32,35,29]},
- cardMoney:{p:'Plug leaks before chasing more supply.',l:[47,54]},
- cardDeepWork:{p:'One target, phone in another room. This is the rep.',l:[15,38,48]},
- cardSaid:{p:'Every promise leaves a record. Keeping your word builds pull.',l:[44,48]},
- cardBottle:{p:'Fix the system before blaming yourself or anyone else.',l:[36,47]},
- cardAdmin:{p:'Open loops eat charge in the background. Close them.',l:[47,58]},
- cardContent:{p:'Ideas gestate, then ship. One strong piece spawns a series.',l:[57,34,9,49]},
- cardProduct:{p:'Test before you deny; small improvements compound.',l:[41,42,1]},
- cardScoreboard30:{p:'Reps beat talent. Log them.',l:[7,42]},
- cardIntimacy:{p:'The strongest battery. Spent with care it charges; spent recklessly it leaks.',l:[48,47]},
- cardShootLog:{p:'Calm in, certain on set, read the room.',l:[12,31,22]},
- cardCloseout:{p:'Secure everything. The record is permanent.',l:[44,47]},
- cardEvening:{p:'No decisions while flooded. Program the wake time and one problem.',l:[37,33,46,47]},
- cardMeals:{p:'Digestion is the first battlefield. Eat clean, eat slow.',l:[46,55]},
- cardListen:{p:'Better inputs, better ideas. Learn from everywhere.',l:[16,59,49]},
- cardBonus:{p:'Going deep is a practice. The plateau comes before the breakthrough.',l:[19,18]},
- cardCallFamily:{p:'Big heart, big pull. Climb the ladder of loyalties.',l:[52,53,54]}
-};
-// task keyword → law (first match wins)
-var KW=[
- [/\bwake/i,33],[/sleep|shutdown|lights|bedtime|in bed/i,46],[/dopamine|spiral|alcohol|weed|smok|drink less/i,47],
- [/water|vitamin|protein|breakfast|shake|meal|\beat\b|lunch|dinner|fuel/i,46],[/\bbed\b|clean|tidy|laundry|dishes/i,58],
- [/walk|outside|\bsun\b|stella|\bdog\b/i,50],[/shower|get ready|groom|teeth|skin|hair/i,12],[/journal|gratitude|intention/i,10],
- [/meditat|breath|quiet|pray|stillness/i,18],[/workout|\bgym\b|\btrain|\brun\b|cardio|stretch|\blift/i,40],
- [/\bread|listen|book|podcast|learn|study|course|inspo/i,16],
- [/\bpost|content|reel|stor(y|ies)|caption|tiktok|youtube|instagram|\big\b|testimonial|\bbts\b/i,34],
- [/pitch|offer|sale|\bclose\b|price|quote|proposal|high.ticket/i,27],
- [/outreach|email|\bdm\b|follow.?up|lead|prospect|network|engage|message/i,42],
- [/client|communicat/i,43],
- [/invoice|money|revenue|pay|budget|expense|spend|cash|bank|tax|subscription|deposit|receivable|receipt|contract/i,47],
- [/secure|backed up|backup/i,44],[/admin|inbox|\bfile|organi|drive|project board/i,47],
- [/plan|tomorrow|schedule|calendar|next steps/i,33],[/phone|screen|scroll/i,55],
- [/family|gma|\bmom\b|\bdad\b|friend/i,52],[/\bedit|deliver|export/i,38],[/shoot|camera|gear|batter/i,12],
- [/idea|reference/i,49],[/fix|bottleneck|system|automat|template|workflow/i,36],[/goal|vision/i,9],[/\bgive|donat|\bhelp/i,54]
-];
-function chip(n){return '<span class="glaw" data-gl="'+n+'" title="Law '+n+': '+(L[n]?L[n][0]:'')+'">'+n+'</span>';}
-function chips(a){return a.map(chip).join('');}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var CUR=1;
-function lsg(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
-function lss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function show(n){n=((+n-1+60)%60)+1;var x=L[n];if(!x)return;CUR=n;var p=document.getElementById('glPop');
-  var iv=+lsg('lawCycleMin','20');
-  p.innerHTML='<div class="gp"><div class="gp-top"><span class="gp-n">LAW '+n+' <span class="gp-of">of 60</span></span><span class="gp-part">'+partOf(n)+'</span></div>'
-   +'<div class="gp-t">'+esc(x[0])+'</div><div class="gp-s"><b>What it says:</b> '+esc(x[1])+'</div><div class="gp-h"><b>How it helps you:</b> '+esc(x[2])+'</div>'
-   +'<div class="gp-nav"><button class="gp-b" data-go="'+(n-1)+'">◀</button><button class="gp-b" data-go="rand">🔀 Random</button><button class="gp-b" data-go="'+(n+1)+'">▶</button><button class="gp-x">Got it</button></div>'
-   +'<div class="gp-set">Auto pop-up: '+[0,10,20,60].map(function(m){return '<button class="gp-iv'+(iv===m?' on':'')+'" data-iv="'+m+'">'+(m?m+' min':'Off')+'</button>';}).join('')+'</div></div>';
-  p.style.display='flex';}
-function partOf(n){return n<=12?'Part 1 · The Signal':n<=24?'Part 2 · The Inner Game':n<=37?'Part 3 · Influence':n<=48?'Part 4 · The Battery':'Part 5 · The Big Laws';}
-function lawOfDay(){var d=new Date();var k=d.getFullYear()*372+d.getMonth()*31+d.getDate();return (k%60)+1;}
-window.showGemmaLaw=show;
-// one capture-phase listener: law chips never toggle the task underneath
-document.addEventListener('click',function(e){
-  var t=e.target.closest&&e.target.closest('.glaw');
-  if(t){e.preventDefault();e.stopPropagation();show(+t.getAttribute('data-gl'));return;}
-  var p=document.getElementById('glPop');
-  if(p&&p.style.display==='flex'){
-    var go=e.target.getAttribute&&e.target.getAttribute('data-go');
-    if(go){e.stopPropagation();show(go==='rand'?Math.floor(Math.random()*60)+1:+go);return;}
-    var iv=e.target.getAttribute&&e.target.getAttribute('data-iv');
-    if(iv!==null&&iv!==undefined&&e.target.classList.contains('gp-iv')){e.stopPropagation();lss('lawCycleMin',iv);armCycle();show(CUR);return;}
-    if(e.target===p||e.target.classList.contains('gp-x')){p.style.display='none';return;}
-  }
-  var tt=e.target.closest&&e.target.closest('#glToast');
-  if(tt){e.stopPropagation();if(e.target.classList.contains('gt-x')){hideToast();return;}hideToast();show(+tt.getAttribute('data-n'));return;}
-  var lb=e.target.closest&&e.target.closest('#glLawsBtn');
-  if(lb){e.preventDefault();e.stopPropagation();show(lawOfDay());return;}
-},true);
-document.addEventListener('keydown',function(e){var p=document.getElementById('glPop');if(!p||p.style.display!=='flex')return;
-  if(e.key==='ArrowRight'){show(CUR+1);}else if(e.key==='ArrowLeft'){show(CUR-1);}else if(e.key==='Escape'){p.style.display='none';}});
-// ── rotating law card: cycles through all 60 in order, every N minutes (setting in the pop-up)
-var cycT=null,hideT=null;
-function nextCycle(){var i=+lsg('lawCycleIdx','0');i=(i%60)+1;lss('lawCycleIdx',String(i));return i;}
-function showToast(n){var t=document.getElementById('glToast');if(!t)return;var x=L[n];
-  t.setAttribute('data-n',n);t.innerHTML='<div class="gt-top"><span>📜 LAW '+n+' / 60</span><button class="gt-x" title="dismiss">✕</button></div><div class="gt-t">'+esc(x[0])+'</div><div class="gt-h">'+esc(x[2])+'</div><div class="gt-more">Tap to open · ◀ ▶ to flip through all 60</div>';
-  t.classList.add('on');clearTimeout(hideT);hideT=setTimeout(hideToast,30000);}
-function hideToast(){var t=document.getElementById('glToast');if(t)t.classList.remove('on');}
-function armCycle(){clearInterval(cycT);var m=+lsg('lawCycleMin','20');if(m>0)cycT=setInterval(function(){if(document.hidden)return;var p=document.getElementById('glPop');if(p&&p.style.display==='flex')return;showToast(nextCycle());},m*60000);}
-function apply(){
-  document.querySelectorAll('.sec-headline').forEach(function(h){
-    var host=h.parentElement;if(!host||host.querySelector('.gl-sec'))return;
-    var k=h.textContent.trim().toLowerCase().replace(/&amp;/g,'&');var s=SEC[k];if(!s)return;
-    var d=document.createElement('div');d.className='gl-sec';d.innerHTML=esc(s.p)+' '+chips(s.l);h.insertAdjacentElement('afterend',d);
-  });
-  Object.keys(CARD).forEach(function(id){
-    var c=document.getElementById(id);if(!c)return;var t=c.querySelector('.card-title');if(!t||c.querySelector('.gl-line'))return;
-    var a=t;while(a.parentElement&&a.parentElement!==c)a=a.parentElement;var d=document.createElement('div');d.className='gl-line';d.innerHTML=esc(CARD[id].p)+' '+chips(CARD[id].l);a.insertAdjacentElement('afterend',d);
-  });
-  document.querySelectorAll('.task-name').forEach(function(n){
-    if(n.querySelector('.glaw'))return;var txt=n.textContent||'';
-    for(var i=0;i<KW.length;i++){if(KW[i][0].test(txt)){n.insertAdjacentHTML('beforeend',chip(KW[i][1]));break;}}
-  });
-}
-var tm=null;function sched(){if(tm)return;tm=setTimeout(function(){tm=null;try{apply();}catch(e){}},120);}
-function start(){
-  if(!document.getElementById('glToast')){var t=document.createElement('div');t.id='glToast';document.body.appendChild(t);}
-  var exp=document.querySelector('button[onclick="openExportModal()"]');
-  if(exp&&!document.getElementById('glLawsBtn')){var b=document.createElement('button');b.id='glLawsBtn';b.className='gl-lawsbtn';b.textContent='📜 Laws';b.title='Flip through all 60 laws';exp.insertAdjacentElement('beforebegin',b);}
-  armCycle();if(+lsg('lawCycleMin','20')>0)setTimeout(function(){showToast(nextCycle());},5000);
-  apply();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-})();
-</script>
-
-
-<!-- ═══════════ BY THE BOOK · charge → aim → exchange → protect (Magnetism Manual Daily Protocol) ═══════════ -->
-<style>
-.bk-card .card-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bk-sub{font-size:12.5px;color:var(--t2);font-style:italic;margin:-2px 0 10px;line-height:1.4}
-.bk-one{border:2px solid var(--ink,#3a2d17);background:var(--gold-pale,#f6e2a2);padding:10px 12px;margin-bottom:10px}
-.bk-one .lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
-.bk-one input{width:100%;font-size:16px;font-weight:700}
-.bk-one.done{background:#cfe6c9}
-.bk-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(58,45,23,.25);cursor:pointer;user-select:none}
-.bk-row:last-child{border-bottom:none}
-.bk-row .bx{width:18px;height:18px;border:2px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
-.bk-row.on .bx{background:var(--gold,#cf960f)}
-.bk-row.on .bt{text-decoration:line-through;color:var(--t2)}
-.bk-row .bt{flex:1;font-size:14px}
-.bk-row .bw{display:block;font-size:12px;color:var(--t2);text-decoration:none}
-.bk-in{width:100%;margin:2px 0 8px}
-.bk-bat{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;max-width:360px}
-.bk-bat span{font-weight:700;font-size:13.5px}
-.bk-t5{display:grid;grid-template-columns:repeat(5,32px);gap:3px}
-.bk-t5 button{border:2px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);font-family:var(--mono,monospace);font-weight:700;font-size:12px;padding:3px 0;cursor:pointer;color:var(--ink,#3a2d17)}
-.bk-t5 button.on{background:#3f8f5a;color:#fff} .bk-t5 button.fill{background:#cfe6c9}
-.bk-feed{font-size:12.5px;background:#cfe6c9;border:1.5px solid var(--ink,#3a2d17);padding:6px 9px;margin:4px 0 10px}
-.bk-h{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
-.bk-score{font-family:var(--mono,monospace);font-weight:800;font-size:15px}
-.bk-ins{display:grid;grid-template-columns:1fr;gap:7px}
-@media(min-width:900px){.bk-ins{grid-template-columns:1fr 1fr}}
-.bk-i{border:1.5px solid var(--ink,#3a2d17);padding:8px 10px;background:var(--bg3,#f3e8c2)}
-.bk-i .q{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--t2)}
-.bk-i .a{font-size:14px;margin-top:3px}
-.bk-i.up{border-left:6px solid #3f8f5a} .bk-i.down{border-left:6px solid #c8452f} .bk-i.dim{opacity:.55}
-.bk-tag{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;margin-right:5px;border:1.5px solid var(--ink,#3a2d17)}
-.bk-tag.up{background:#cfe6c9}.bk-tag.down{background:#f4cfc4}
-.rb-now{font-size:12.5px;line-height:1.35;color:var(--t2,#7c6a3f);margin:-1px 0 7px;max-width:520px}
-.rb-now b{font-family:var(--mono,monospace);color:var(--ink,#3a2d17)}
-.rb-guide{border:1.5px solid var(--ink,#3a2d17);background:var(--bg2,#fbf3d6);padding:6px 10px;margin:4px 0 10px}
-.rb-guide summary{font-size:12.5px;font-weight:800;cursor:pointer}
-.rb-rules{font-size:12.5px;margin:7px 0;line-height:1.5;background:var(--gold-pale,#f6e2a2);padding:6px 9px;border:1px solid var(--ink,#3a2d17)}
-.rb-b{margin:9px 0}
-.rb-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
-.rb-h span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--t2,#7c6a3f)}
-.rb-l{display:flex;gap:8px;font-size:12.5px;line-height:1.35;margin:3px 0}
-.rb-n{font-family:var(--mono,monospace);font-weight:800;min-width:18px;height:18px;border:1.5px solid var(--ink,#3a2d17);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
-
-.topbar-book{font-family:var(--mono,monospace);font-size:11px;font-weight:800;padding:4px 10px;border:2px solid var(--ink,#3a2d17);background:#cfe6c9;color:var(--ink,#3a2d17);cursor:pointer;box-shadow:2px 2px 0 var(--ink,#3a2d17)}
-body:not(.mode-shoot) #cardTemple{display:none}
-</style>
-<script>
-(function(){
-function $(id){return document.getElementById(id);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function lc(nums){return String(nums).split(/[^0-9]+/).filter(Boolean).map(function(n){return '<span class="glaw" data-gl="'+n+'">'+n+'</span>';}).join('');}
-function avgA(a){a=a.filter(function(x){return typeof x==='number'&&!isNaN(x);});return a.length?a.reduce(function(s,x){return s+x;},0)/a.length:null;}
-function addD(k,n){var p=k.split('-').map(Number);var d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function fmtD(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
-function money(n){return '$'+Math.round(n||0).toLocaleString('en-US');}
-
-// ── data: 'book' (daily), 'bookWeek' (weekly), batteries + leak live in rel_days (shared with the Us page)
-function B(){return ld('book',{});}
-function bday(k){return B()[k]||{};}
-function setB(k,f,v,quiet){var b=B();b[k]=b[k]||{};if(v===null||v===''||v===undefined)delete b[k][f];else b[k][f]=v;sv('book',b);if(quiet)scoreOnly();else bookRender();}
-function togB(k,f){setB(k,f,bday(k)[f]?null:true);}
-function rel(){return ld('rel_days',{});}
-function rday(k){return rel()[k]||{};}
-function setR(k,f,v,quiet){var r=rel();r[k]=r[k]||{};if(v===null||v===''||v===undefined||(!quiet&&r[k][f]===v))delete r[k][f];else r[k][f]=v;sv('rel_days',r);if(quiet)scoreOnly();else bookRender();}
-function wk(k){return (typeof weekKeyFor==='function')?weekKeyFor(k):k;}
-function W(){return ld('bookWeek',{});}
-function togW(id){var w=W();var key=wk(viewKey());w[key]=w[key]||{};if(w[key][id])delete w[key][id];else w[key][id]=true;sv('bookWeek',w);bookRender();}
-function isShoot(k){try{var dt=(typeof dayType!=='undefined')?dayType:ld('dayType',{});return (dt||{})[k]==='shoot';}catch(e){return false;}}
-
-var MORN=[
- {id:'look',type:'in'},
- {id:'quiet',t:'Ten minutes of quiet',w:'Eyes closed, slow breathing, one phrase. Your calm baseline for the day.',law:'18'},
- {id:'sun',t:'Morning sun & fresh air, 15 min',w:'Before the screen. Fuel source #4.',law:'46 · 40'},
- {id:'nophone',t:'Own thoughts before anyone else\'s',w:'No feed, no texts, no other voices in the first 30 minutes.',law:'10 · 55'}
-];
-var NIGHT=[
- {id:'talk',t:'One real two-way conversation today',w:'Ideas traded, not a transaction or a performance.',law:'48'},
- {id:'gave',t:'Gave something with no return expected',w:'Time, help, a kind act. Charges the heart battery.',law:'54'},
- {id:'noflood',t:'No big decisions or replies while flooded',w:'Slept on it instead.',law:'37'},
- {id:'program',t:'Set tomorrow\'s wake time + one problem to solve overnight',w:'Tell yourself three times before sleep.',law:'33'}
-];
-var TEMPLE=[
- {id:'t1',t:'Shower, clean clothes, light meal',w:'Clean body, light stomach.',law:'12'},
- {id:'t2',t:'Lights low, one song, phone away, 10 min silence',w:'The Temple Reset before the big moment.',law:'12'},
- {id:'t3',t:'Saw the finished shoot start to finish',w:'See it before you build it.',law:'9'},
- {id:'t4',t:'Decided the one feeling the client leaves with, felt it first',w:'People pick up your frequency.',law:'26'},
- {id:'t5',t:'Stepped into my on-set self',w:'Name, three traits, become it. Drop it after.',law:'21'},
- {id:'t6',t:'Walked in certain: eyes, intent, short sentences',w:'Command the room.',law:'5 · 31'}
-];
-var WEEK=[
- {id:'audit',t:'Audited inputs: food, space, feed, people',w:'Cut one thing that leaves you agitated or comparing.',law:'8 · 55'},
- {id:'single',t:'One single-target day',w:'One goal, everything else waits.',law:'15'},
- {id:'feedback',t:'Asked someone better for blunt feedback',w:'Coachable and ambitious.',law:'11'},
- {id:'give',t:'Gave a set % of a paid job, or helped unasked',w:'Hoarding petrifies, giving expands.',law:'54'},
- {id:'admire',t:'Reverse-engineered one thing someone I admire does',w:'Every miracle has a mechanism.',law:'1'},
- {id:'ship',t:'Reviewed my gestating ideas and shipped one',w:'Ideas are born when they\'re ready.',law:'57'}
-];
-// ═══ BATTERY SCORING GUIDE (Law 48) ═══
-var BAT_RUBRIC={
- mind:{what:'Focus, clarity, ideas. Can you think?',lv:[
-  'Fried. Foggy, can\'t focus 10 minutes, scrolling on autopilot, everything feels like too much.',
-  'Scattered. Jumping between tabs, open loops replaying, reactive, hard to make decisions.',
-  'Functional. You can work, but it takes effort. Some fog, ideas come slow.',
-  'Clear. Long focus blocks, decisions come easy, ideas flowing.',
-  'Sharp. Deep focus, lots of ideas, you could pitch or teach anything right now.']},
- heart:{what:'Mood, warmth, wanting to give. Do you feel good and connected?',lv:[
-  'Empty. Numb or resentful, everything looks gloomy, avoiding people.',
-  'Low. Irritable, short with people, giving feels like a chore, something unsaid is sitting in you.',
-  'Okay. Neutral mood, fine around people, not much extra to give.',
-  'Warm. Good mood, you want to do things for people, you feel known.',
-  'Full. Carrying sunshine. Generous, grateful, light.']},
- attr:{what:'Pull, self-respect, containment. Are you centered or chasing?',lv:[
-  'Leaking. Chasing, needing reassurance, over-texting, broke promises to yourself, feel unattractive.',
-  'Needy. Checking for replies, over-explaining, low self-trust.',
-  'Neutral. Steady, not chasing, not magnetic either.',
-  'Magnetic. Centered, kept your word, confident, comfortable in silence.',
-  'Charged. Fully contained, strong presence, people are drawn in and you need nothing from them.']}
-};
-var BAT_RULES=['Score the whole day, not your best or worst moment.','Torn between two numbers? Pick the lower one.','Score at night, before the phone and before bed.','Don\'t compare to her or anyone. Compare to your own normal.','First two weeks you\'re calibrating. Being consistent matters more than being exact.'];
-function rubricLine(k,v){var R=BAT_RUBRIC[k];if(!R||!v)return '';return '<div class="rb-now"><b>'+v+'</b> · '+R.lv[v-1]+'</div>';}
-function rubricGuide(labels){
-  return '<details class="rb-guide"><summary>How do I score these?</summary>'
-   +'<div class="rb-rules">'+BAT_RULES.map(function(r){return '• '+r;}).join('<br>')+'</div>'
-   +['mind','heart','attr'].map(function(k){var R=BAT_RUBRIC[k];return '<div class="rb-b"><div class="rb-h">'+labels[k]+' <span>'+R.what+'</span></div>'+R.lv.map(function(t,i){return '<div class="rb-l"><span class="rb-n">'+(i+1)+'</span>'+t+'</div>';}).join('')+'</div>';}).join('')
-   +'</details>';
-}
-
-var BATS=[{k:'mind',l:'Mind',feed:'Tomorrow: a focus block on something hard, plus 10 min quiet.'},{k:'heart',l:'Heart',feed:'Tomorrow: one real conversation and give something away.'},{k:'attr',l:'Attraction',feed:'Tomorrow: keep one promise to yourself and train your body.'}];
-
-function batAvg(k){var r=rday(k);var v=avgA(BATS.map(function(b){return r[b.k];}));return v;}
-function bookScore(k){
-  var d=bday(k),r=rday(k);var done=0,tot=0;
-  function c(x){tot++;if(x)done++;}
-  c(d.one);c(d.oneDone);c(d.look);MORN.slice(1).forEach(function(m){c(d[m.id]);});
-  c(BATS.every(function(b){return r[b.k];}));c(r.leak);NIGHT.forEach(function(m){c(d[m.id]);});
-  if(isShoot(k))TEMPLE.forEach(function(m){c((d.temple||{})[m.id]);});
-  var any=Object.keys(d).length||BATS.some(function(b){return r[b.k];});
-  return any?Math.round(done/tot*100):null;
-}
-function row(on,t,w,law,click){return '<div class="bk-row'+(on?' on':'')+'" onclick="'+click+'"><div class="bx">'+(on?'✓':'')+'</div><span class="bt">'+t+' '+lc(law)+'<span class="bw">'+w+'</span></span></div>';}
-function t5(cur,fn,bk){var h='<div class="bk-t5">';for(var i=1;i<=5;i++)h+='<button title="'+(bk&&BAT_RUBRIC[bk]?esc(BAT_RUBRIC[bk].lv[i-1]):'')+'" class="'+(cur===i?'on':(cur&&i<cur?'fill':''))+'" onclick="'+fn(i)+'">'+i+'</button>';return h+'</div>';}
-function keepVal(id,v){var e=$(id);if(e&&document.activeElement!==e)e.value=v||'';}
-
-// ── build the cards once, in the right places
-function mkCard(id,title,dot){var c=document.createElement('div');c.className='card bk-card';c.id=id;c.style.marginBottom='10px';
-  c.innerHTML='<div class="card-title"><span><span class="dot" style="background:'+dot+'"></span>'+title+'</span><span class="bk-score" id="'+id+'Score"></span></div><div id="'+id+'Body"></div>';return c;}
-function place(){
-  if($('cardCharge'))return;
-  var m=$('cardMorning');if(m)m.parentNode.insertBefore(mkCard('cardCharge','☀ Charge · By the Book','#3f8f5a'),m);
-  var e=$('cardEvening');if(e)e.parentNode.insertBefore(mkCard('cardProtect','🔋 Protect · Night Check','#3f8f5a'),e);
-  var s=$('cardShootLog');if(s)s.parentNode.insertBefore(mkCard('cardTemple','🛕 Temple Reset · Before the Shoot','#cf960f'),s);
-  var bt=$('cardBottle');if(bt)bt.parentNode.insertBefore(mkCard('cardChargeWeek','⚡ Weekly Charge Block','#3f8f5a'),bt);
-  var sb=$('cardScoreboard30')||$('cardBonus');var hh=mkCard('cardHelpHurt','📈 What\'s Helping · What\'s Hurting','#d9467a');
-  var anchor=document.querySelector('#scoreboardZone')||null;
-  if(anchor)anchor.insertBefore(hh,anchor.children[1]||null);else if(sb)sb.parentNode.insertBefore(hh,sb);
-  var ov=$('topOverallWrap');if(ov&&!$('topBook')){var b=document.createElement('div');b.id='topBook';b.className='topbar-book';b.title='By-the-book score today';b.onclick=function(){var c=$('cardCharge');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});};ov.insertAdjacentElement('beforebegin',b);}
-}
-
-window.bk={togB:togB,setB:setB,setR:setR,togW:togW,togT:function(id){var k=viewKey();var d=bday(k);var t=d.temple||{};if(t[id])delete t[id];else t[id]=true;setB(k,'temple',t);}};
-
-function renderCharge(k){
-  var d=bday(k);var body=$('cardChargeBody');if(!body)return;
-  body.innerHTML='<div class="bk-sub">Charge before you spend. One target, your own thoughts first. '+lc('10 · 15 · 18 · 46')+'</div>'
-   +'<div class="bk-one'+(d.oneDone?' done':'')+'"><div class="lbl"><span>🎯 The One Thing today '+lc('15')+'</span><button class="btn btn-ghost btn-sm" onclick="bk.togB(viewKey(),\'oneDone\')">'+(d.oneDone?'✓ Done':'Mark done')+'</button></div>'
-   +'<input class="inp" id="bkOne" placeholder="If only one thing gets done today, it\'s…" oninput="bk.setB(viewKey(),\'one\',this.value,1)"></div>'
-   +'<input class="inp bk-in" id="bkLook" placeholder="Today I\'m looking for… (Law 10)" oninput="bk.setB(viewKey(),\'look\',this.value,1)">'
-   +MORN.slice(1).map(function(m){return row(d[m.id],m.t,m.w,m.law,'bk.togB(viewKey(),\''+m.id+'\')');}).join('');
-  keepVal('bkOne',d.one);keepVal('bkLook',d.look);
-}
-function renderProtect(k){
-  var d=bday(k),r=rday(k);var body=$('cardProtectBody');if(!body)return;
-  var scored=BATS.filter(function(b){return r[b.k];});var low=scored.length?scored.slice().sort(function(a,b){return r[a.k]-r[b.k];})[0]:null;
-  body.innerHTML='<div class="bk-sub">Score the three batteries. Whichever is lowest gets fed first tomorrow. Synced with the Us page. '+lc('48 · 47 · 37 · 33')+'</div>'
-   +BATS.map(function(b){return '<div class="bk-bat"><span>'+b.l+'</span>'+t5(r[b.k],function(i){return 'bk.setR(viewKey(),\''+b.k+'\','+i+')';},b.k)+'</div>'+rubricLine(b.k,r[b.k]);}).join('')
-   +rubricGuide({mind:'Mind',heart:'Heart',attr:'Attraction'}).replace('<details class="rb-guide">','<details class="rb-guide"'+(window._rbOpen?' open':'')+' ontoggle="window._rbOpen=this.open">')
-   +(low&&scored.length===3?'<div class="bk-feed"><b>'+low.l+' is lowest.</b> '+low.feed+'</div>':'')
-   +'<input class="inp bk-in" id="bkLeak" placeholder="Biggest leak today: what drained the charge? (Law 47)" oninput="bk.setR(viewKey(),\'leak\',this.value,1)">'
-   +'<div class="bk-h">Exchange & protect</div>'
-   +NIGHT.map(function(m){return row(d[m.id],m.t,m.w,m.law,'bk.togB(viewKey(),\''+m.id+'\')');}).join('');
-  keepVal('bkLeak',r.leak);
-}
-function renderTemple(k){
-  var t=bday(k).temple||{};var body=$('cardTempleBody');if(!body)return;
-  body.innerHTML='<div class="bk-sub">Run this before you leave for set. Calm and certain in, everything secured after. '+lc('12 · 9 · 26 · 21 · 31')+'</div>'
-   +TEMPLE.map(function(m){return row(t[m.id],m.t,m.w,m.law,'bk.togT(\''+m.id+'\')');}).join('');
-  var n=TEMPLE.filter(function(m){return t[m.id];}).length;$('cardTempleScore').textContent=n+'/'+TEMPLE.length;
-}
-function renderWeek(k){
-  var w=W()[wk(k)]||{};var body=$('cardChargeWeekBody');if(!body)return;
-  body.innerHTML='<div class="bk-sub">The output blocks build the machine. This one keeps the operator charged. '+lc('55 · 15 · 11 · 54 · 1 · 57')+'</div>'
-   +WEEK.map(function(m){return row(w[m.id],m.t,m.w,m.law,'bk.togW(\''+m.id+'\')');}).join('');
-  var n=WEEK.filter(function(m){return w[m.id];}).length;$('cardChargeWeekScore').textContent=n+'/'+WEEK.length+' this week';
-}
-
-// ── what's helping / hurting (last 60 days)
-function dayPct(k){try{if(localStorage.getItem('ds_'+k)===null&&k!==todayKey())return null;return computeDayPct(k).pct;}catch(e){return null;}}
-function revDay(k,map){return map[k]||0;}
-function cmpBox(q,goodLbl,good,badLbl,bad,unit,higherIsGood){
-  if(good.n<2||bad.n<2)return {q:q,a:'<span style="color:var(--t2)">Need 2+ days of each ('+good.n+' / '+bad.n+')</span>',cls:'dim',empty:true};
-  var d=good.v-bad.v;var helping=higherIsGood===false?d<0:d>0;var f=function(v){return unit==='$'?money(v):Math.round(v)+'%';};
-  return {q:q,a:'<span class="bk-tag '+(helping?'up':'down')+'">'+(helping?'HELPING':'HURTING')+'</span>'+goodLbl+' <b>'+f(good.v)+'</b> vs '+badLbl+' <b>'+f(bad.v)+'</b> <span style="font-size:11px;color:var(--t2)">('+(d>=0?'+':'−')+(unit==='$'?money(Math.abs(d)):Math.round(Math.abs(d))+'%')+', n='+good.n+'/'+bad.n+')</span>',cls:helping?'up':'down'};
-}
-function G(keys,fn){var v=keys.map(fn).filter(function(x){return typeof x==='number';});return {v:avgA(v)||0,n:v.length};}
-function renderHelpHurt(){
-  var body=$('cardHelpHurtBody');if(!body)return;
-  var t=todayKey();var keys=[];for(var i=0;i<60;i++)keys.push(addD(t,-i));
-  var revMap={};(ld('revLog',[])||[]).forEach(function(r){revMap[r.date]=(revMap[r.date]||0)+(parseFloat(r.amount)||0);});
-  var rv=function(k){return revMap[k]||0;};
-  var withBat=keys.filter(function(k){return batAvg(k)!=null;});
-  var hi=withBat.filter(function(k){return batAvg(k)>=4;}),lo=withBat.filter(function(k){return batAvg(k)<=2.5;});
-  var out=[];
-  out.push(cmpBox('Gemma day % on charged days (batteries 4+) vs drained (≤2.5)','Charged',G(hi,dayPct),'Drained',G(lo,dayPct),'%'));
-  out.push(cmpBox('Revenue on charged vs drained days','Charged',G(hi,rv),'Drained',G(lo,rv),'$'));
-  out.push(cmpBox('Day % after a charged night vs a drained one','After charged',G(hi.map(function(k){return addD(k,1);}).filter(function(k){return k<=t;}),dayPct),'After drained',G(lo.map(function(k){return addD(k,1);}).filter(function(k){return k<=t;}),dayPct),'%'));
-  var setOne=keys.filter(function(k){return bday(k).one;});
-  out.push(cmpBox('Day % when the One Thing got done','Done',G(setOne.filter(function(k){return bday(k).oneDone;}),dayPct),'Not done',G(setOne.filter(function(k){return !bday(k).oneDone;}),dayPct),'%'));
-  out.push(cmpBox('Revenue when the One Thing got done','Done',G(setOne.filter(function(k){return bday(k).oneDone;}),rv),'Not done',G(setOne.filter(function(k){return !bday(k).oneDone;}),rv),'$'));
-  var logged=keys.filter(function(k){return Object.keys(bday(k)).length;});
-  out.push(cmpBox('Day % with 10 min quiet vs without','Quiet',G(logged.filter(function(k){return bday(k).quiet;}),dayPct),'No quiet',G(logged.filter(function(k){return !bday(k).quiet;}),dayPct),'%'));
-  out.push(cmpBox('Day % when I owned my first 30 min','Owned it',G(logged.filter(function(k){return bday(k).nophone;}),dayPct),'Phone first',G(logged.filter(function(k){return !bday(k).nophone;}),dayPct),'%'));
-  var bs=keys.filter(function(k){return bookScore(k)!=null;});
-  out.push(cmpBox('Next-day batteries after a by-the-book day (70%+)','After 70%+',G(bs.filter(function(k){return bookScore(k)>=70;}).map(function(k){return addD(k,1);}),function(k){var a=batAvg(k);return a==null?null:a*20;}),'After under 70%',G(bs.filter(function(k){return bookScore(k)<70;}).map(function(k){return addD(k,1);}),function(k){var a=batAvg(k);return a==null?null:a*20;}),'%'));
-  var lk={};keys.forEach(function(k){var l=(rday(k).leak||'').trim().toLowerCase();if(l)lk[l]=(lk[l]||0)+1;});
-  var topL=Object.keys(lk).sort(function(a,b){return lk[b]-lk[a];}).slice(0,4);
-  out.push({q:'Biggest leaks (60 days)',a:topL.length?topL.map(function(l){return esc(l)+' <b>×'+lk[l]+'</b>';}).join(' · '):'<span style="color:var(--t2)">Fill in "biggest leak" at night</span>',cls:topL.length?'down':'dim',empty:!topL.length});
-  var lowC={};withBat.forEach(function(k){var r=rday(k);var s=BATS.filter(function(b){return r[b.k];});if(s.length===3){var l=s.slice().sort(function(a,b){return r[a.k]-r[b.k];})[0];lowC[l.l]=(lowC[l.l]||0)+1;}});
-  var lowTop=Object.keys(lowC).sort(function(a,b){return lowC[b]-lowC[a];})[0];
-  out.push({q:'Battery that runs lowest most often',a:lowTop?'<b>'+lowTop+'</b> was lowest on '+lowC[lowTop]+' days. Feed it first.':'<span style="color:var(--t2)">Score all three batteries at night</span>',cls:lowTop?'down':'dim',empty:!lowTop});
-  var b7=avgA(keys.slice(0,7).map(bookScore)),b14=avgA(keys.slice(7,14).map(bookScore));
-  var a7=avgA(keys.slice(0,7).map(batAvg)),a14=avgA(keys.slice(7,14).map(batAvg));
-  out.push({q:'Trend: this week vs last week',a:(b7!=null?'Book score <b>'+Math.round(b7)+'%</b>'+(b14!=null?' vs '+Math.round(b14)+'%':''):'Book score –')+' · '+(a7!=null?'Batteries <b>'+Math.round(a7*20)+'%</b>'+(a14!=null?' vs '+Math.round(a14*20)+'%':''):'Batteries –'),cls:(b7!=null&&b14!=null)?(b7>=b14?'up':'down'):'dim'});
-  var ord=out.filter(function(o){return !o.empty;}).concat(out.filter(function(o){return o.empty;}));
-  body.innerHTML='<div class="bk-sub">Charge vs output vs money, from your own data. Green is helping, red is hurting. '+lc('44 · 47 · 48')+'</div><div class="bk-ins">'+ord.map(function(o){return '<div class="bk-i '+o.cls+'"><div class="q">'+o.q+'</div><div class="a">'+o.a+'</div></div>';}).join('')+'</div>';
-}
-
-function bookRender(){
-  try{
-    place();var k=viewKey();
-    renderCharge(k);renderProtect(k);renderTemple(k);renderWeek(k);renderHelpHurt();
-    scoreOnly();
-  }catch(e){console.warn('bookRender',e);}
-}
-function scoreOnly(){
-  try{var k=viewKey();
-    var sc=bookScore(k);var d=bday(k);
-    var cs=$('cardChargeScore');if(cs)cs.textContent=(d.oneDone?'🎯 ':'')+[d.look,d.quiet,d.sun,d.nophone].filter(Boolean).length+'/4';
-    var ps=$('cardProtectScore');if(ps){var r=rday(k);ps.textContent=(BATS.every(function(b){return r[b.k];})?'🔋 '+Math.round(batAvg(k)*20)+'%':'')+' '+NIGHT.filter(function(m){return d[m.id];}).length+'/'+NIGHT.length;}
-    var tb=$('topBook');if(tb)tb.textContent='BOOK '+(sc==null?0:sc)+'%';
-  }catch(e){console.warn('bookRender',e);}
-}
-window.bookRender=bookRender;
-// re-render with Gemma (day changes, sync reloads, edits)
-var _ra=window.renderAll;
-if(typeof _ra==='function'){renderAll=function(){var r=_ra.apply(this,arguments);bookRender();return r;};window.renderAll=renderAll;}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bookRender);else setTimeout(bookRender,0);
-})();
-</script>
-
 </body>
 </html>

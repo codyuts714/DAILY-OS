@@ -1,7 +1,7 @@
 /* YOUR LIFE - YOUR TIMELINE : service worker
    Bump CACHE_VERSION any time you redeploy index.html so phones pick up
    the new build instead of serving a stale one. */
-const CACHE_VERSION = 'ylyt-v24';
+const CACHE_VERSION = 'ylyt-v23';
 const SHELL = CACHE_VERSION + '-shell';
 
 // Everything here is relative, so it works whether the site lives at the
@@ -9,7 +9,6 @@ const SHELL = CACHE_VERSION + '-shell';
 const PRECACHE = [
   './',
   './index.html',
-  './relationship.html',
   './manifest.json',
   './icons/logo-white.png',
   './icons/icon-192.png',
@@ -56,13 +55,11 @@ self.addEventListener('fetch', (e) => {
       try {
         const fresh = await fetch(req);
         const c = await caches.open(SHELL);
-        // cache each page under its own URL (was always './index.html', which
-        // let relationship.html overwrite the Gemma shell in the cache)
-        if (fresh && fresh.ok) c.put(req, fresh.clone());
+        c.put('./index.html', fresh.clone());
         return fresh;
       } catch (err) {
         const c = await caches.open(SHELL);
-        return (await c.match(req, { ignoreSearch: true })) || (await c.match('./index.html')) || (await c.match('./')) ||
+        return (await c.match('./index.html')) || (await c.match('./')) ||
                new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
