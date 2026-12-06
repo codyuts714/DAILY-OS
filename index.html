@@ -896,6 +896,9 @@ body.skin-crm .chk.done{background:#e0a400!important;border-color:#e0a400!import
 body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm select,body.skin-crm input,body.skin-crm textarea{background:#fff!important;border:1px solid #e9d79a!important;border-radius:12px!important;color:#3a2f17!important}
 body.skin-crm .sec-track,body.skin-crm .prog-track{background:#f3e8c6!important;border:none!important;border-radius:999px!important}
 body.skin-crm .sec-fill,body.skin-crm .prog-fill{background:#e0a400!important;border-radius:999px!important}
+
+/* Business moved to UTS CRM — these buckets now live there, tracked back into Gemma via the CRM link */
+#cardUts,#cardClient,#cardSales,#cardMoney,#cardBottle,#cardAdmin,#cardContent,#cardProduct,#secBuildMachine{display:none!important}
 </style>
 <style id="uts-skin">
 /* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
@@ -1498,6 +1501,10 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-headline">Win the Morning</div>
   <div class="sec-underline"></div>
 </div>
+<div class="card" id="cardProtocol" style="margin-bottom:10px;">
+  <div class="card-hd"><div class="card-title"><span class="dot" style="background:var(--gold)"></span>Daily Protocol</div></div>
+  <div id="protoBody"></div>
+</div>
 <div style="margin-bottom:10px;">
 <div class="card" id="cardMorning">
   <div class="card-hd">
@@ -1563,7 +1570,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 </div>
 
 </div>
-<div class="section-divider">
+<div class="section-divider" id="secBuildMachine">
   <div class="sec-eyebrow">💼 Execute</div>
   <div class="sec-headline">Build the Machine</div>
   <div class="sec-underline"></div>
@@ -2799,6 +2806,13 @@ function computeDayPct(k){
   var bPct=bTotal?Math.round(bDone/bTotal*100):0;
   var done=pDone+bDone,total=pTotal+bTotal;
   var pct=total?Math.round(done/total*100):0;
+  // Business moved to UTS CRM on 2026-12-05 — from then, business% comes from the CRM bridge
+  // and the day's overall score is personal + CRM-business blended. Past days keep their history.
+  if(k>='2026-12-05'){
+    var _cb=(ld('crmBridge',{})||{}).bizPct||{};
+    bPct=(_cb[k]!=null)?Math.round(_cb[k]):0;
+    pct=Math.round((pPct+bPct)/2);
+  }
   return {pct:pct,pPct:pPct,bPct:bPct,done:done,total:total,hasData:localStorage.getItem('ds_'+k)!==null};
 }
 
@@ -3800,6 +3814,23 @@ let intimacyLog=ld('intimacyLog',{});
 function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=(s==='crm'?'🎨 Vintage':'🎨 CRM look');}
 function toggleSkin(){var s=(ld('skin','vintage')==='crm')?'vintage':'crm';sv('skin',s);applySkin();}
 if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
+// ── DAILY PROTOCOL: morning intention + nightly state (Mind/Heart/Attraction) + what pulled me off ──
+let protocolLog=ld('protocolLog',{});
+function protoDay(d){var v=protocolLog[d]||{};return {intent:v.intent||'',mind:+v.mind||0,heart:+v.heart||0,attraction:+v.attraction||0,leak:v.leak||''};}
+function protoBattery(field,n){var k=viewKey();var day=protoDay(k);day[field]=(day[field]===n?0:n);protocolLog[k]=day;sv('protocolLog',protocolLog);renderProtocol();}
+function protoText(field,el){var k=viewKey();var day=protoDay(k);day[field]=el.value;protocolLog[k]=day;sv('protocolLog',protocolLog);}
+function protoBattRow(label,field,day){var dots='';for(var i=1;i<=5;i++){dots+='<button class="chk" style="border-radius:50%;width:20px;height:20px;'+(day[field]>=i?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="protoBattery(\''+field+'\','+i+')" aria-label="'+label+' '+i+'"></button>';}return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;"><span style="min-width:104px;font-weight:700;font-size:12px;">'+label+'</span><span style="display:flex;gap:5px;">'+dots+'</span><span style="margin-left:auto;font-size:13px;color:var(--gold);font-weight:800;">'+(day[field]||'–')+'/5</span></div>';}
+function renderProtocol(){var el=document.getElementById('protoBody');if(!el)return;var k=viewKey();var day=protoDay(k);
+  var esc=(typeof window!=='undefined'&&window.esc)?window.esc:function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  function avg(f){var ks=Object.keys(protocolLog).sort().slice(-14),s=0,n=0;ks.forEach(function(d){var vv=+protocolLog[d][f]||0;if(vv){s+=vv;n++;}});return n?(s/n).toFixed(1):'–';}
+  el.innerHTML='<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:4px;font-weight:700;">Morning &middot; Intention</div>'
+    +'<input class="inp" placeholder="Today I\'m looking for ___" value="'+esc(day.intent)+'" onchange="protoText(\'intent\',this)" style="margin-bottom:14px;">'
+    +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:2px;font-weight:700;">Night &middot; How I Showed Up</div>'
+    +protoBattRow('&#129504; Mind','mind',day)+protoBattRow('&#10084;&#65039; Heart','heart',day)+protoBattRow('&#129522; Attraction','attraction',day)
+    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg &mdash; Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>'
+    +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin:12px 0 2px;font-weight:700;">Night &middot; What Pulled Me Off</div>'
+    +'<input class="inp" placeholder="What pulled you off center today?" value="'+esc(day.leak)+'" onchange="protoText(\'leak\',this)">';
+}
 // ── SUBSTANCE TRACKER: tobacco / weed / alcohol + estimated times ──
 let substanceLog=ld('substanceLog',{});
 function subNorm(v){v=v||{};return {tobacco:(v.tobacco||[]).slice(),weed:(v.weed||[]).slice(),alcohol:(v.alcohol||[]).slice()};}
@@ -3809,7 +3840,7 @@ function subNone(){var k=viewKey();substanceLog[k]={tobacco:[],weed:[],alcohol:[
 function subRow(type,label,emoji,day){var arr=day[type]||[];var chips=arr.map(function(t,i){return '<span class="time-chip" style="cursor:pointer;" onclick="subDel(\''+type+'\','+i+')" title="tap to remove">'+t+' &#215;</span>';}).join(' ');return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--b);"><span style="min-width:88px;font-weight:700;font-size:13px;">'+emoji+' '+label+'</span><span class="rtp-count-badge">'+arr.length+'&#215;</span>'+(chips?'<span style="display:flex;gap:5px;flex-wrap:wrap;">'+chips+'</span>':'')+'<button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="subAdd(\''+type+'\')">+ Add time</button></div>';}
 function renderSubstance(){var bt=document.getElementById('substanceBtns');if(!bt)return;var k=viewKey();var day=subNorm(substanceLog[k]);
   bt.innerHTML=subRow('tobacco','Tobacco','&#128684;',day)+subRow('weed','Weed','&#127807;',day)+subRow('alcohol','Alcohol','&#127866;',day)+'<div style="padding-top:9px;"><button class="btn btn-ghost btn-sm" onclick="subNone()">Mark clean today</button></div>';
-  var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+  var revByDay={};revAll().forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
   var g={used:{n:0,pct:0,rev:0},clean:{n:0,pct:0,rev:0}};
   Object.keys(substanceLog).forEach(function(d){var dd=subNorm(substanceLog[d]);var any=(dd.tobacco.length+dd.weed.length+dd.alcohol.length)>0;var c=any?g.used:g.clean;c.n++;try{c.pct+=computeDayPct(d).pct;}catch(e){}c.rev+=(revByDay[d]||0);});
   var corr=document.getElementById('substanceCorr');if(!corr)return;var tot=Object.keys(substanceLog).length;
@@ -3855,7 +3886,7 @@ function renderIntimacy(){
   var k=viewKey();var day=intimacyNorm(intimacyLog[k]);
   bt.innerHTML=intimRow('sex','Sex','&#10084;&#65039;',day)+intimRow('solo','Solo','&#9995;',day)
     +'<div style="padding-top:9px;"><button class="btn btn-ghost btn-sm" onclick="intimacyNone()">Mark nothing today</button></div>';
-  var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+  var revByDay={};revAll().forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
   var cats={sex:{n:0,pct:0,rev:0,c:0},solo:{n:0,pct:0,rev:0,c:0},none:{n:0,pct:0,rev:0,c:0}};
   Object.keys(intimacyLog).forEach(function(d){
     var dd=intimacyNorm(intimacyLog[d]);var sx=dd.sex.length,so=dd.solo.length;
@@ -5930,7 +5961,7 @@ function renderTrendChart(hist){
   // -- money line: sum of that day's logged revenue, same date range as the
   // rest of the chart, so you can eyeball how money moves against mood/life --
   const revByDay={};
-  revLog.forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+r.amount;});
+  revAll().forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+r.amount;});
   // "System Test Month": everything before biz/life split tracking began gets
   // its own purple line; Business (yellow) + Life (green) pick up where the
   // split data starts.
@@ -6645,7 +6676,7 @@ function renderCorrelation(){
   if(!box)return;
   try{
     var byDay={};
-    revLog.forEach(function(r){byDay[r.date]=(byDay[r.date]||0)+r.amount;});
+    revAll().forEach(function(r){byDay[r.date]=(byDay[r.date]||0)+r.amount;});
     var xs=[],ys=[];var hi=[],lo=[];
     for(var i=29;i>=0;i--){
       var d=new Date();d.setDate(d.getDate()-i);
@@ -6732,17 +6763,21 @@ function renderContractors(){
 function setFilter(f,el){
   revFilter=f;document.querySelectorAll('.fpill').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderRevenue();
 }
+// CRM income (logged once in UTS CRM) surfaced here as read-only revenue so money isn't logged twice
+function crmRev(){var inc=((ld('crmBridge',{})||{}).income)||{};return Object.keys(inc).map(function(d){return {id:'crm_'+d,job:'UTS CRM income',date:d,amount:+inc[d]||0,crm:true};}).filter(function(r){return r.amount;});}
+function revAll(){return revLog.concat(crmRev());}
 function getFiltered(){
+  const src=revAll();
   const now=new Date();
-  if(revFilter==='week'){const s=new Date(now);s.setDate(now.getDate()-now.getDay());return revLog.filter(r=>r.date>=s.toISOString().slice(0,10));}
-  if(revFilter==='month'){const m=p2(now.getMonth()+1);return revLog.filter(r=>r.date.startsWith(`${now.getFullYear()}-${m}`));}
-  return revLog;
+  if(revFilter==='week'){const s=new Date(now);s.setDate(now.getDate()-now.getDay());return src.filter(r=>r.date>=s.toISOString().slice(0,10));}
+  if(revFilter==='month'){const m=p2(now.getMonth()+1);return src.filter(r=>r.date.startsWith(`${now.getFullYear()}-${m}`));}
+  return src;
 }
 function renderRevenue(){
   const filtered=getFiltered();
   const total=filtered.reduce((s,r)=>s+r.amount,0);
-  const allTime=revLog.reduce((s,r)=>s+r.amount,0);
-  const byDay={};revLog.forEach(r=>{byDay[r.date]=(byDay[r.date]||0)+r.amount;});
+  const allTime=revAll().reduce((s,r)=>s+r.amount,0);
+  const byDay={};revAll().forEach(r=>{byDay[r.date]=(byDay[r.date]||0)+r.amount;});
   const best=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
   document.getElementById('revStats').innerHTML=`
     <div class="rev-stat"><div class="n">$${Math.round(total).toLocaleString()}</div><div class="l">${revFilter==='week'?'This week':revFilter==='month'?'This month':'All time'}</div></div>
@@ -6763,12 +6798,12 @@ function renderRevenue(){
       });
     }
   }
-  document.getElementById('revLogList').innerHTML=revLog.slice(0,20).map(r=>`
+  document.getElementById('revLogList').innerHTML=revAll().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,20).map(r=>`
     <div class="rev-row">
-      <div><div class="rev-job">${r.job}</div><div class="rev-date-lbl">${fmtDate(r.date)}</div></div>
+      <div><div class="rev-job">${r.job}${r.crm?' <span style="font-size:9px;color:var(--gold);font-weight:700;">CRM</span>':''}</div><div class="rev-date-lbl">${fmtDate(r.date)}</div></div>
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="rev-amt">$${Number(r.amount).toLocaleString()}</span>
-        <button onclick="delRev('${r.id}')" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:13px;">×</button>
+        ${r.crm?'':`<button onclick="delRev('${r.id}')" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:13px;">×</button>`}
       </div>
     </div>`).join('');
   // revenue changed → refresh the completion×revenue analyzer immediately
@@ -8188,7 +8223,7 @@ function doExport() {
   (function(){
     var il=ld('intimacyLog',{});var keys=Object.keys(il).sort();
     if(!keys.length){push('  (nothing logged)');return;}
-    var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+    var revByDay={};revAll().forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
     function nm(v){if(v&&typeof v==='object'&&!Array.isArray(v))return {sex:v.sex||[],solo:v.solo||[]};if(v==='sex')return {sex:['-'],solo:[]};if(v==='solo')return {sex:[],solo:['-']};return {sex:[],solo:[]};}
     var cats={sex:{n:0,pct:0,rev:0,c:0},solo:{n:0,pct:0,rev:0,c:0},none:{n:0,pct:0,rev:0,c:0}};
     var totSex=0,totSolo=0;
@@ -9675,6 +9710,7 @@ function renderAll(){
   safeCall(renderShootLog,'renderShootLog');
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
+  safeCall(renderProtocol,'renderProtocol');
   safeCall(renderIntimacy,'renderIntimacy');
   safeCall(renderSubstance,'renderSubstance');
   safeCall(renderAllWeeklyTasks,'renderAllWeeklyTasks');
@@ -9712,6 +9748,7 @@ function reloadFromStorage(){
   smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
   intimacyLog=ld('intimacyLog',{});
   substanceLog=ld('substanceLog',{});
+  protocolLog=ld('protocolLog',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
