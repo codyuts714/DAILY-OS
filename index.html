@@ -875,6 +875,27 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .rtp-proj-meta{font-size:9px;color:var(--t3);font-weight:700;white-space:nowrap;}
 .rtp-proj-body{padding:2px 9px 8px;}
 .rtp-proj-empty{font-size:10px;color:var(--t3);padding:8px 2px;}
+
+/* ═══ CRM SKIN — clean light/gold, rounded (toggle via 🎨) ═══ */
+body.skin-crm{
+  --y:#e0a400; --gold:#e0a400; --bg:#fffdf5; --bg2:#ffffff; --bg3:#fff9e9;
+  --b:#efe2b4; --b2:#e9d79a; --b3:#cbb784; --t:#3a2f17; --t2:#8a784a; --t3:#b6a371; --ink:#3a2f17;
+  background:#fffdf5!important; color:#3a2f17!important;
+}
+body.skin-crm::after{display:none!important}
+body.skin-crm .card,body.skin-crm .mission-banner,body.skin-crm .goals-banner,body.skin-crm .plan-card,body.skin-crm .day-nav,body.skin-crm .modal,body.skin-crm .section-divider{
+  background:#fff!important;border:1px solid #f0e2b0!important;border-radius:18px!important;box-shadow:0 6px 22px -12px rgba(184,134,11,.30)!important;}
+body.skin-crm .section-divider{box-shadow:none!important;border:none!important;border-bottom:2px solid #f0e2b0!important;border-radius:0!important}
+body.skin-crm .topbar{background:rgba(255,253,245,.92)!important;border:none!important;border-bottom:1px solid #f0e2b0!important;box-shadow:0 2px 12px -8px rgba(184,134,11,.3)!important}
+body.skin-crm .topbar-title,body.skin-crm .topbar-title span{text-transform:none!important;letter-spacing:-.01em!important}
+body.skin-crm .sec-headline{text-transform:none!important;letter-spacing:-.01em!important}
+body.skin-crm .btn,body.skin-crm .mood-chip,body.skin-crm .time-chip{border:1px solid #e9d79a!important;box-shadow:none!important;border-radius:999px!important;background:#fff!important;color:#3a2f17!important}
+body.skin-crm .btn-y,body.skin-crm .mood-chip.active{background:#e0a400!important;color:#2a1e00!important;border-color:#e0a400!important}
+body.skin-crm .chk{border:2px solid #e9d79a!important;background:#fff!important;border-radius:50%!important}
+body.skin-crm .chk.done{background:#e0a400!important;border-color:#e0a400!important}
+body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm select,body.skin-crm input,body.skin-crm textarea{background:#fff!important;border:1px solid #e9d79a!important;border-radius:12px!important;color:#3a2f17!important}
+body.skin-crm .sec-track,body.skin-crm .prog-track{background:#f3e8c6!important;border:none!important;border-radius:999px!important}
+body.skin-crm .sec-fill,body.skin-crm .prog-fill{background:#e0a400!important;border-radius:999px!important}
 </style>
 <style id="uts-skin">
 /* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
@@ -1445,6 +1466,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <span id="syncBadge" style="font-size:11px;color:var(--green);display:none;"></span>
     <a href="relationship.html" class="us-link" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);text-decoration:none;">💞 Us</a>
+    <button id="skinToggleBtn" onclick="toggleSkin()" title="Switch look" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;">🎨 CRM look</button>
     <button onclick="openExportModal()" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;">📊 Export</button>
     <button id="loginBtn" onclick="googleSignIn()" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;border:none;background:var(--y);color:#000;cursor:pointer;">Sign in with Google</button>
     <div class="topbar-overall" id="topOverallWrap" title="Today's overall completion"><span class="topbar-overall-lbl">TODAY</span><span class="topbar-overall-pct" id="topOverallPct">0%</span></div>
@@ -1868,6 +1890,15 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log the day — see how it tracks with your completion and money.</div>
   <div id="intimacyBtns" style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;"></div>
   <div id="intimacyCorr"></div>
+</div>
+
+<div class="card" id="cardSubstance" style="margin-bottom:10px;">
+  <div class="card-hd">
+    <div class="card-title"><span class="dot" style="background:#9b7bd4"></span>🚬 Substances</div>
+  </div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log if you smoked, had weed, or drank — and the estimated time. See how it tracks with your days.</div>
+  <div id="substanceBtns"></div>
+  <div id="substanceCorr"></div>
 </div>
 
 <div id="moneyZone">
@@ -3765,6 +3796,27 @@ function openAddTodo(){
 // -- SMOKE-FREE STREAKS ----------------------------------------------------------
 let smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
 let intimacyLog=ld('intimacyLog',{});
+// ── SKIN TOGGLE: vintage (default) <-> CRM look ──
+function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=(s==='crm'?'🎨 Vintage':'🎨 CRM look');}
+function toggleSkin(){var s=(ld('skin','vintage')==='crm')?'vintage':'crm';sv('skin',s);applySkin();}
+if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
+// ── SUBSTANCE TRACKER: tobacco / weed / alcohol + estimated times ──
+let substanceLog=ld('substanceLog',{});
+function subNorm(v){v=v||{};return {tobacco:(v.tobacco||[]).slice(),weed:(v.weed||[]).slice(),alcohol:(v.alcohol||[]).slice()};}
+function subAdd(type){var k=viewKey();var day=subNorm(substanceLog[k]);var def=(typeof nowStr==='function')?nowStr():'';var t=window.prompt('About what time? (estimate is fine)',def);if(t===null)return;day[type].push((t||'').trim()||def);substanceLog[k]=day;sv('substanceLog',substanceLog);renderSubstance();}
+function subDel(type,idx){var k=viewKey();var day=subNorm(substanceLog[k]);day[type].splice(idx,1);substanceLog[k]=day;sv('substanceLog',substanceLog);renderSubstance();}
+function subNone(){var k=viewKey();substanceLog[k]={tobacco:[],weed:[],alcohol:[]};sv('substanceLog',substanceLog);renderSubstance();}
+function subRow(type,label,emoji,day){var arr=day[type]||[];var chips=arr.map(function(t,i){return '<span class="time-chip" style="cursor:pointer;" onclick="subDel(\''+type+'\','+i+')" title="tap to remove">'+t+' &#215;</span>';}).join(' ');return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--b);"><span style="min-width:88px;font-weight:700;font-size:13px;">'+emoji+' '+label+'</span><span class="rtp-count-badge">'+arr.length+'&#215;</span>'+(chips?'<span style="display:flex;gap:5px;flex-wrap:wrap;">'+chips+'</span>':'')+'<button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="subAdd(\''+type+'\')">+ Add time</button></div>';}
+function renderSubstance(){var bt=document.getElementById('substanceBtns');if(!bt)return;var k=viewKey();var day=subNorm(substanceLog[k]);
+  bt.innerHTML=subRow('tobacco','Tobacco','&#128684;',day)+subRow('weed','Weed','&#127807;',day)+subRow('alcohol','Alcohol','&#127866;',day)+'<div style="padding-top:9px;"><button class="btn btn-ghost btn-sm" onclick="subNone()">Mark clean today</button></div>';
+  var revByDay={};(ld('revLog',[])||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(parseFloat(r.amount)||0);});
+  var g={used:{n:0,pct:0,rev:0},clean:{n:0,pct:0,rev:0}};
+  Object.keys(substanceLog).forEach(function(d){var dd=subNorm(substanceLog[d]);var any=(dd.tobacco.length+dd.weed.length+dd.alcohol.length)>0;var c=any?g.used:g.clean;c.n++;try{c.pct+=computeDayPct(d).pct;}catch(e){}c.rev+=(revByDay[d]||0);});
+  var corr=document.getElementById('substanceCorr');if(!corr)return;var tot=Object.keys(substanceLog).length;
+  if(tot<3){corr.innerHTML='<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and your used-vs-clean completion &amp; money shows up here.</div>';return;}
+  function row(l,c){if(!c.n)return '';return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b);flex-wrap:wrap;"><span style="min-width:120px;font-weight:700;font-size:12px;">'+l+'</span><span style="font-size:11px;color:var(--t2);">'+c.n+' day'+(c.n===1?'':'s')+'</span><span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(c.pct/c.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span><span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(c.rev/c.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span></div>';}
+  corr.innerHTML='<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">Used vs clean &mdash; avg day completion &amp; revenue</div>'+row('&#128683; Clean days',g.clean)+row('&#9888;&#65039; Used days',g.used);
+}
 // Per-day model: {sex:[time,...], solo:[time,...]}. Count = array length.
 // Legacy values ('none'/'solo'/'sex' strings) are normalized on read.
 function intimacyNorm(v){
@@ -9624,6 +9676,7 @@ function renderAll(){
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
   safeCall(renderIntimacy,'renderIntimacy');
+  safeCall(renderSubstance,'renderSubstance');
   safeCall(renderAllWeeklyTasks,'renderAllWeeklyTasks');
   safeCall(renderDeepWork,'renderDeepWork');
   safeCall(renderBonus,'renderBonus');
@@ -9658,6 +9711,7 @@ function reloadFromStorage(){
   fixLog=ld('fixLog',[]);
   smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
   intimacyLog=ld('intimacyLog',{});
+  substanceLog=ld('substanceLog',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
