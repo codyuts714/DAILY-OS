@@ -897,8 +897,29 @@ body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm selec
 body.skin-crm .sec-track,body.skin-crm .prog-track{background:#f3e8c6!important;border:none!important;border-radius:999px!important}
 body.skin-crm .sec-fill,body.skin-crm .prog-fill{background:#e0a400!important;border-radius:999px!important}
 
-/* Business moved to UTS CRM — these buckets now live there, tracked back into Gemma via the CRM link */
-#cardUts,#cardClient,#cardSales,#cardMoney,#cardBottle,#cardAdmin,#cardContent,#cardProduct,#cardDeepWork,#secBuildMachine{display:none!important}
+/* ═══ CRM DARK SKIN — same clean/rounded look, dark gold ═══ */
+body.skin-crm-dark{
+  --y:#f5c542; --gold:#f5c542; --bg:#15130d; --bg2:#211d14; --bg3:#1b1810;
+  --b:#3a3320; --b2:#4a4030; --b3:#6a5c3a; --t:#f0e8d6; --t2:#c9ba93; --t3:#8f815c; --ink:#f0e8d6;
+  background:#15130d!important; color:#f0e8d6!important;
+}
+body.skin-crm-dark::after{display:none!important}
+body.skin-crm-dark .card,body.skin-crm-dark .mission-banner,body.skin-crm-dark .goals-banner,body.skin-crm-dark .plan-card,body.skin-crm-dark .day-nav,body.skin-crm-dark .modal{
+  background:#211d14!important;border:1px solid #3a3320!important;border-radius:18px!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.6)!important;color:#f0e8d6!important;}
+body.skin-crm-dark .section-divider{background:none!important;border:none!important;border-bottom:2px solid #3a3320!important;box-shadow:none!important;border-radius:0!important}
+body.skin-crm-dark .topbar{background:rgba(21,19,13,.92)!important;border:none!important;border-bottom:1px solid #3a3320!important;box-shadow:0 2px 12px -8px rgba(0,0,0,.6)!important}
+body.skin-crm-dark .topbar-title,body.skin-crm-dark .topbar-title span{text-transform:none!important;letter-spacing:-.01em!important}
+body.skin-crm-dark .sec-headline{text-transform:none!important;letter-spacing:-.01em!important;color:#f0e8d6!important}
+body.skin-crm-dark .btn,body.skin-crm-dark .mood-chip,body.skin-crm-dark .time-chip{border:1px solid #4a4030!important;box-shadow:none!important;border-radius:999px!important;background:#2a2518!important;color:#f0e8d6!important}
+body.skin-crm-dark .btn-y,body.skin-crm-dark .mood-chip.active{background:#f5c542!important;color:#15130d!important;border-color:#f5c542!important}
+body.skin-crm-dark .chk{border:2px solid #4a4030!important;background:#2a2518!important;border-radius:50%!important}
+body.skin-crm-dark .chk.done{background:#f5c542!important;border-color:#f5c542!important}
+body.skin-crm-dark .inp,body.skin-crm-dark .jta,body.skin-crm-dark .plan-ta,body.skin-crm-dark select,body.skin-crm-dark input,body.skin-crm-dark textarea{background:#1b1810!important;border:1px solid #4a4030!important;border-radius:12px!important;color:#f0e8d6!important}
+body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!important;border:none!important;border-radius:999px!important}
+body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
+
+/* Deep Work blocks moved to UTS CRM (to be re-edited there) — business buckets stay in Gemma for now */
+#cardDeepWork{display:none!important}
 </style>
 <style id="uts-skin">
 /* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
@@ -2806,13 +2827,6 @@ function computeDayPct(k){
   var bPct=bTotal?Math.round(bDone/bTotal*100):0;
   var done=pDone+bDone,total=pTotal+bTotal;
   var pct=total?Math.round(done/total*100):0;
-  // Business moved to UTS CRM on 2026-12-05 — from then, business% comes from the CRM bridge
-  // and the day's overall score is personal + CRM-business blended. Past days keep their history.
-  if(k>='2026-12-05'){
-    var _cb=(ld('crmBridge',{})||{}).bizPct||{};
-    bPct=(_cb[k]!=null)?Math.round(_cb[k]):0;
-    pct=Math.round((pPct+bPct)/2);
-  }
   return {pct:pct,pPct:pPct,bPct:bPct,done:done,total:total,hasData:localStorage.getItem('ds_'+k)!==null};
 }
 
@@ -3811,8 +3825,8 @@ function openAddTodo(){
 let smokeFree=ld('smokeFree',{weed:{},tobacco:{}});
 let intimacyLog=ld('intimacyLog',{});
 // ── SKIN TOGGLE: vintage (default) <-> CRM look ──
-function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=(s==='crm'?'🎨 Vintage':'🎨 CRM look');}
-function toggleSkin(){var s=(ld('skin','vintage')==='crm')?'vintage':'crm';sv('skin',s);applySkin();}
+function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');document.body.classList.toggle('skin-crm-dark',s==='crmdark');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=({vintage:'🎨 CRM look',crm:'🌙 CRM dark',crmdark:'🕹️ Vintage'}[s]||'🎨 Skin');}
+function toggleSkin(){var c=ld('skin','vintage');var n=(c==='vintage')?'crm':(c==='crm'?'crmdark':'vintage');sv('skin',n);applySkin();}
 if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
 // ── DAILY PROTOCOL: morning intention + nightly state (Mind/Heart/Attraction) + what pulled me off ──
 let protocolLog=ld('protocolLog',{});
