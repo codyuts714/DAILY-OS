@@ -919,7 +919,7 @@ body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
 /* Removed from Gemma: weekly Deep Work blocks (Product/Bottlenecks/Admin/Content → CRM), focus-period card, Calendar, Bonus Rounds, 30-Day Scoreboard. Daily buckets (Sales/Visibility/Client/Money) stay. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent{display:none!important}
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary{display:none!important}
 </style>
 <style id="uts-skin">
 /* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
@@ -1743,7 +1743,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div id="saidEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing owed &mdash; you're square with everyone. &#10003;</div>
 </div>
 
-<div class="section-divider">
+<div class="section-divider" id="secWeeklyDW">
   <div class="section-divider-line"></div>
   <div class="section-divider-label business">&#128737; Weekly Deep-Work Blocks &mdash; not scored daily</div>
   <div class="section-divider-line"></div>
