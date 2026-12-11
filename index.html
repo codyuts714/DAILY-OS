@@ -919,7 +919,15 @@ body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
 /* Removed from Gemma: weekly Deep Work blocks (Product/Bottlenecks/Admin/Content → CRM), focus-period card, Calendar, Bonus Rounds, 30-Day Scoreboard. Daily buckets (Sales/Visibility/Client/Money) stay. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary{display:none!important}
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#revLogForm{display:none!important}
+/* Contractor + manual payment logging moved to CRM — Revenue goes full width */
+.money-2col{display:block!important;grid-template-columns:1fr!important}
+/* Weekly Charge block fills the row */
+#cardChargeWeek{grid-column:1/-1!important;width:auto!important}
+/* Tighter stack — less scrolling */
+.card{margin-bottom:8px!important}
+.section-divider{margin:10px 0 6px!important}
+.sec-underline{margin-top:4px!important}
 </style>
 <style id="uts-skin">
 /* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
@@ -1950,7 +1958,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <div class="chart-wrap" style="height:120px;"><canvas id="revChart"></canvas></div>
       <div class="corr-box" id="corrBox">Not enough overlapping data yet — log revenue on tracked days and the correlation shows up here.</div>
       <div class="rev-stats" id="revStats"></div>
-      <div class="add-row" style="flex-wrap:wrap;gap:4px;margin-top:8px;">
+      <div class="add-row" id="revLogForm" style="flex-wrap:wrap;gap:4px;margin-top:8px;">
         <input class="inp" id="revJob" placeholder="Job name" style="margin:0;min-width:80px;flex:2;">
         <input class="inp" id="revAmt" type="number" placeholder="$" style="margin:0;width:60px;flex:1;">
         <input class="inp" id="revDate" type="date" style="margin:0;flex:2;">
@@ -1958,7 +1966,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
       <div id="revLogList" style="margin-top:7px;max-height:155px;overflow-y:auto;"></div>
     </div>
-    <div class="money-col-r">
+    <div class="money-col-r" id="contractorBlock">
         <div class="card-hd" style="margin-bottom:6px;">
           <div class="card-title" style="font-size:12px;"><span class="dot" style="background:var(--coral)"></span>Contractor Payments</div>
           <span id="conOwedTotal" style="font-size:13px;font-weight:800;color:var(--coral);">Owed $0</span>
