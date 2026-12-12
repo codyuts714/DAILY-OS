@@ -2111,6 +2111,20 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
 </div>
 
+<!-- PATTERNS — in-app analyzer (offline, rule-based) + export to AI for deeper dig -->
+<div class="section-divider" id="secPatterns">
+  <div class="sec-eyebrow">&#128269; Reflect</div>
+  <div class="sec-headline">Patterns</div>
+  <div class="sec-underline"></div>
+</div>
+<div class="card" id="cardPatterns" style="margin-bottom:10px;">
+  <div id="patternsBody"></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--b);padding-top:10px;">
+    <button class="btn btn-sm" onclick="exportPatterns()" style="border:1px solid var(--b2);">&#128228; Export to AI for deeper patterns</button>
+    <span id="patExpMsg" style="font-size:11px;color:var(--green);display:none;">&#10003; Copied &mdash; paste into ChatGPT or Claude</span>
+  </div>
+</div>
+
 <!-- TRAIN THE MIND — how the day usually ends, so it sits last, below the Evening
      Journal. Collapsed by default. Inner ids (listenPct/listenBar/listenList)
      unchanged so renderListen() keeps driving it. -->
@@ -3873,6 +3887,43 @@ function renderMyBlocks(){var host=document.getElementById('myBlocksBody');if(!h
       +'<div style="display:flex;gap:6px;margin-top:6px;"><input class="inp" id="mbi-'+b.id+'" placeholder="add item…" style="flex:1;margin:0;font-size:13px;" onkeydown="if(event.key===\'Enter\')mbAddItem(\''+b.id+'\')"><button class="btn btn-sm" onclick="mbAddItem(\''+b.id+'\')" style="border:1px solid var(--b2);">+</button></div>'
       +'</div>';
   }).join('');
+}
+// ── PATTERNS: in-app rule-based analyzer + export to AI ──
+const _STOP=new Set('the and that have this with just like what when your youre from they them their there then than really been being were your about would could should cant dont didnt wont more most some much very today tomorrow yesterday also only still even into back onto over under after before because thing things want wanted need needed feel felt feeling know knew time good bad went going gonna made make makes take took getting gotta'.split(' '));
+function _journalsArr(){var J=(typeof journals!=='undefined'&&journals)?journals:ld('journals',{});var arr=[];
+  if(Array.isArray(J))J.forEach(function(x){arr.push({date:x&&x.date,mood:(x&&x.mood)||'',text:(typeof x==='string'?x:((x&&(x.text||x.entry||x.body))||''))});});
+  else if(J&&typeof J==='object')Object.keys(J).forEach(function(d){var v=J[d];arr.push({date:d,mood:(v&&typeof v==='object'?(v.mood||''):''),text:(typeof v==='string'?v:((v&&(v.text||v.entry||v.body))||''))});});
+  return arr.filter(function(e){return e.text&&String(e.text).trim();});}
+function _themes(entries,n){var f={};entries.forEach(function(e){(String(e.text).toLowerCase().match(/[a-z']{4,}/g)||[]).forEach(function(w){w=w.replace(/'/g,'');if(w.length<4||_STOP.has(w))return;f[w]=(f[w]||0)+1;});});
+  return Object.keys(f).map(function(w){return [w,f[w]];}).filter(function(t){return t[1]>1;}).sort(function(a,b){return b[1]-a[1];}).slice(0,n||14);}
+function _subSplit(field){var rev={};(typeof revAll==='function'?revAll():(ld('revLog',[])||[])).forEach(function(r){rev[r.date]=(rev[r.date]||0)+(+r.amount||0);});
+  var used={n:0,p:0,r:0},clean={n:0,p:0,r:0};var S=ld('substanceLog',{});
+  Object.keys(S).forEach(function(d){var v=S[d]||{};var any=((v[field]||[]).length)>0;var g=any?used:clean;g.n++;try{g.p+=computeDayPct(d).pct;}catch(e){}g.r+=(rev[d]||0);});
+  return {used:used,clean:clean};}
+function _scTally(){var sc=ld('selfCheck',{});var t={future:0,old:0,mixed:0};Object.keys(sc).forEach(function(d){if(t[sc[d]]!=null)t[sc[d]]++;});return t;}
+function renderPatterns(){var host=document.getElementById('patternsBody');if(!host)return;
+  var esc=(window.esc)||function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var ph=function(t){return '<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin:10px 0 2px;">'+t+'</div>';};
+  var J=_journalsArr();var H='';
+  if(J.length){var th=_themes(J,14);if(th.length){H+=ph('Themes you keep returning to')+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;">'
+     +th.map(function(t){var sz=12+Math.min(7,t[1]);return '<span style="font-size:'+sz+'px;color:var(--ink);background:var(--bg3);border:1px solid var(--b2);border-radius:999px;padding:3px 10px;">'+esc(t[0])+' <span style="color:var(--t3);font-size:10px;">'+t[1]+'</span></span>';}).join('')+'</div>';}}
+  var lines=[];['weed','alcohol','tobacco'].forEach(function(f){var s=_subSplit(f);if(s.used.n>=2&&s.clean.n>=2){var up=Math.round(s.used.p/s.used.n),cp=Math.round(s.clean.p/s.clean.n);var diff=cp-up;lines.push(f.charAt(0).toUpperCase()+f.slice(1)+' days ran <b>'+up+'%</b> vs <b>'+cp+'%</b> clean ('+(diff>=0?'&minus;'+diff:'+'+(-diff))+' pts)');}});
+  if(lines.length){H+=ph('What moves your days')+'<ul style="margin:4px 0 8px;padding-left:18px;font-size:13px;color:var(--t);">'+lines.map(function(l){return '<li style="margin:3px 0;">'+l+'</li>';}).join('')+'</ul>';}
+  var t=_scTally();var scTot=t.future+t.old+t.mixed;
+  if(scTot){H+=ph('Becoming — future self vs old self')+'<div style="font-size:13px;color:var(--t);margin:4px 0 4px;">'+t.future+' future &middot; '+t.mixed+' mixed &middot; '+t.old+' old &nbsp;<span style="color:var(--t3);">('+Math.round(t.future/scTot*100)+'% future over '+scTot+' days)</span></div>';}
+  if(J.length){var dd=J.map(function(e){return e.date;}).filter(Boolean).sort();H+='<div style="font-size:11px;color:var(--t3);margin-top:8px;">'+J.length+' entries &middot; '+(dd[0]||'')+' → '+(dd[dd.length-1]||'')+'</div>';}
+  host.innerHTML=H||'<div style="font-size:12px;color:var(--t3);">Log a few journal entries and days, and your patterns surface here.</div>';
+}
+function _patCopy(txt,cb){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);cb&&cb();}catch(e){}}
+function exportPatterns(){var J=_journalsArr();var o=[];
+  o.push('DEEPER PATTERN ANALYSIS — my reflective-tracking data from Doula.');
+  o.push('Read my journal entries and tracked signals and tell me, directly and specifically: the recurring patterns and wounds I keep circling, what triggers my off days, what helps, and where I am actually changing.');o.push('');
+  var t=_scTally();o.push('SELF-CHECK (future vs old self): '+t.future+' future, '+t.mixed+' mixed, '+t.old+' old.');
+  ['weed','alcohol','tobacco'].forEach(function(f){var s=_subSplit(f);if(s.used.n)o.push(f+': '+s.used.n+' days used (avg day '+(s.used.n?Math.round(s.used.p/s.used.n):0)+'%), '+s.clean.n+' clean (avg '+(s.clean.n?Math.round(s.clean.p/s.clean.n):0)+'%).');});
+  o.push('');o.push('JOURNAL ENTRIES ('+J.length+'):');
+  J.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}).forEach(function(e){o.push('['+(e.date||'')+(e.mood?' · '+e.mood:'')+'] '+e.text);});
+  var txt=o.join('\n');var done=function(){var m=document.getElementById('patExpMsg');if(m){m.style.display='inline';setTimeout(function(){m.style.display='none';},4000);}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){_patCopy(txt,done);});}else{_patCopy(txt,done);}}catch(e){_patCopy(txt,done);}
 }
 // ── DAILY PROTOCOL: morning intention + nightly state (Mind/Heart/Attraction) + what pulled me off ──
 let protocolLog=ld('protocolLog',{});
@@ -9771,6 +9822,7 @@ function renderAll(){
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
   safeCall(renderMyBlocks,'renderMyBlocks');
+  safeCall(renderPatterns,'renderPatterns');
   safeCall(renderProtocol,'renderProtocol');
   safeCall(renderIntimacy,'renderIntimacy');
   safeCall(renderSubstance,'renderSubstance');
