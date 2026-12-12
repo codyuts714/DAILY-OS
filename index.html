@@ -919,7 +919,7 @@ body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
 /* DOULA V1 — pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine{display:none!important}
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt{display:none!important}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -1550,9 +1550,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div id="morningList"></div>
 </div>
 
-<!-- MORNING JOURNAL — same day's entry as the Journal card down in Evening;
-     write here in the AM, add to it down there at night. Either Save syncs both. -->
-<div class="card" style="margin-top:10px;">
+<!-- MORNING JOURNAL — removed in Doula V1 (Today's Plan serves as the morning input; journaling happens at night) -->
+<div class="card" id="cardMorningJournal" style="margin-top:10px;">
   <div class="card-title" style="margin-bottom:6px;"><span class="dot" style="background:var(--pink)"></span>Morning Journal</div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--b2);border-radius:8px;">
     <span style="font-size:11px;color:var(--t2);">Did I operate as my <b style="color:var(--y);">future self</b> today, or my old self?</span>
