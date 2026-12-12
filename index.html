@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#efe3bf">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Gemma</title>
+<title>Doula</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Gemma">
+<meta name="apple-mobile-web-app-title" content="Doula">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 /* -- PWA: register the service worker (required for the install prompt) ------
@@ -918,8 +918,8 @@ body.skin-crm-dark .inp,body.skin-crm-dark .jta,body.skin-crm-dark .plan-ta,body
 body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!important;border:none!important;border-radius:999px!important}
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
-/* Removed from Gemma: weekly Deep Work blocks (Product/Bottlenecks/Admin/Content → CRM), focus-period card, Calendar, Bonus Rounds, 30-Day Scoreboard. Daily buckets (Sales/Visibility/Client/Money) stay. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#revLogForm{display:none!important}
+/* DOULA V1 — pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine{display:none!important}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -1490,8 +1490,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 <!-- TOP BAR -->
 <div class="topbar">
   <div class="topbar-left">
-    <img src="./icons/logo-white.png" alt="Gemma" style="width:28px;height:28px;flex-shrink:0;object-fit:contain;">
-    <div class="topbar-title"><span style="color:var(--y);">Gemma</span></div>
+    <img src="./icons/logo-white.png" alt="Doula" style="width:28px;height:28px;flex-shrink:0;object-fit:contain;">
+    <div class="topbar-title"><span style="color:var(--y);">Doula</span></div>
     <div class="clock" id="clock">00:00:00</div>
     <div class="topbar-date" id="topDate"></div>
   </div>
@@ -1598,6 +1598,19 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
 </div>
 
+</div>
+<div class="section-divider" id="secMyBlocks">
+  <div class="sec-eyebrow">🧩 Your Space</div>
+  <div class="sec-headline">Your Blocks</div>
+  <div class="sec-underline"></div>
+</div>
+<div class="card" id="cardMyBlocks" style="margin-bottom:10px;">
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Build the app around your life. Add your own checklists — a morning routine, work tasks, anything you want to stay on top of and spot patterns in.</div>
+  <div id="myBlocksBody"></div>
+  <div style="display:flex;gap:6px;margin-top:10px;">
+    <input class="inp" id="mbNewBlock" placeholder="Name a new block (e.g. Studio, Health, Side hustle)" style="flex:1;margin:0;" onkeydown="if(event.key==='Enter')mbAddBlock()">
+    <button class="btn btn-y btn-sm" onclick="mbAddBlock()">+ Block</button>
+  </div>
 </div>
 <div class="section-divider" id="secBuildMachine">
   <div class="sec-eyebrow">💼 Execute</div>
@@ -3836,6 +3849,32 @@ let intimacyLog=ld('intimacyLog',{});
 function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');document.body.classList.toggle('skin-crm-dark',s==='crmdark');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=({vintage:'🎨 CRM look',crm:'🌙 CRM dark',crmdark:'🕹️ Vintage'}[s]||'🎨 Skin');}
 function toggleSkin(){var c=ld('skin','vintage');var n=(c==='vintage')?'crm':(c==='crm'?'crmdark':'vintage');sv('skin',n);applySkin();}
 if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
+// ── BUILD-YOUR-OWN BLOCKS: user-defined checklists, checked per day ──
+let customBlocks=ld('customBlocks',[]); let customDone=ld('customDone',{});
+function mbUid(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function mbAddBlock(){var el=document.getElementById('mbNewBlock');if(!el)return;var v=(el.value||'').trim();if(!v)return;customBlocks.push({id:mbUid(),title:v,items:[]});el.value='';sv('customBlocks',customBlocks);renderMyBlocks();}
+function mbDelBlock(id){if(!confirm('Delete this block?'))return;customBlocks=customBlocks.filter(function(b){return b.id!==id;});sv('customBlocks',customBlocks);renderMyBlocks();}
+function mbAddItem(bid){var el=document.getElementById('mbi-'+bid);if(!el)return;var v=(el.value||'').trim();if(!v)return;var b=customBlocks.find(function(x){return x.id===bid;});if(!b)return;b.items.push({id:mbUid(),name:v});el.value='';sv('customBlocks',customBlocks);renderMyBlocks();var n=document.getElementById('mbi-'+bid);if(n)n.focus();}
+function mbDelItem(bid,iid){var b=customBlocks.find(function(x){return x.id===bid;});if(!b)return;b.items=b.items.filter(function(i){return i.id!==iid;});sv('customBlocks',customBlocks);renderMyBlocks();}
+function mbToggle(iid){var k=viewKey();if(!customDone[k])customDone[k]={};if(customDone[k][iid])delete customDone[k][iid];else customDone[k][iid]=true;sv('customDone',customDone);renderMyBlocks();}
+function renderMyBlocks(){var host=document.getElementById('myBlocksBody');if(!host)return;
+  var esc=(typeof window!=='undefined'&&window.esc)?window.esc:function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var k=viewKey();var done=customDone[k]||{};
+  if(!customBlocks.length){host.innerHTML='<div style="font-size:12px;color:var(--t3);">No blocks yet — add one below to start tracking it.</div>';return;}
+  host.innerHTML=customBlocks.map(function(b){
+    var ok=b.items.filter(function(i){return done[i.id];}).length;
+    var items=b.items.map(function(i){var on=!!done[i.id];
+      return '<div style="display:flex;align-items:center;gap:9px;padding:5px 0;">'
+        +'<button class="chk" style="border-radius:50%;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="mbToggle(\''+i.id+'\')"></button>'
+        +'<span style="flex:1;font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+esc(i.name)+'</span>'
+        +'<button onclick="mbDelItem(\''+b.id+'\',\''+i.id+'\')" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:12px;">&#215;</button></div>';}).join('');
+    return '<div style="border:1px solid var(--b);border-radius:12px;padding:11px;margin-bottom:9px;">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><b style="font-size:14px;">'+esc(b.title)+'</b><span style="font-size:11px;color:var(--t2);">'+ok+'/'+b.items.length+' <button onclick="mbDelBlock(\''+b.id+'\')" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:12px;margin-left:4px;">&#128465;</button></span></div>'
+      +items
+      +'<div style="display:flex;gap:6px;margin-top:6px;"><input class="inp" id="mbi-'+b.id+'" placeholder="add item…" style="flex:1;margin:0;font-size:13px;" onkeydown="if(event.key===\'Enter\')mbAddItem(\''+b.id+'\')"><button class="btn btn-sm" onclick="mbAddItem(\''+b.id+'\')" style="border:1px solid var(--b2);">+</button></div>'
+      +'</div>';
+  }).join('');
+}
 // ── DAILY PROTOCOL: morning intention + nightly state (Mind/Heart/Attraction) + what pulled me off ──
 let protocolLog=ld('protocolLog',{});
 function protoDay(d){var v=protocolLog[d]||{};return {intent:v.intent||'',mind:+v.mind||0,heart:+v.heart||0,attraction:+v.attraction||0,leak:v.leak||''};}
@@ -9732,6 +9771,7 @@ function renderAll(){
   safeCall(renderShootLog,'renderShootLog');
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
+  safeCall(renderMyBlocks,'renderMyBlocks');
   safeCall(renderProtocol,'renderProtocol');
   safeCall(renderIntimacy,'renderIntimacy');
   safeCall(renderSubstance,'renderSubstance');
@@ -9771,6 +9811,8 @@ function reloadFromStorage(){
   intimacyLog=ld('intimacyLog',{});
   substanceLog=ld('substanceLog',{});
   protocolLog=ld('protocolLog',{});
+  customBlocks=ld('customBlocks',[]);
+  customDone=ld('customDone',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
@@ -10317,7 +10359,7 @@ function renderHelpHurt(){
   var withBat=keys.filter(function(k){return batAvg(k)!=null;});
   var hi=withBat.filter(function(k){return batAvg(k)>=4;}),lo=withBat.filter(function(k){return batAvg(k)<=2.5;});
   var out=[];
-  out.push(cmpBox('Gemma day % on charged days (batteries 4+) vs drained (≤2.5)','Charged',G(hi,dayPct),'Drained',G(lo,dayPct),'%'));
+  out.push(cmpBox('Doula day % on charged days (batteries 4+) vs drained (≤2.5)','Charged',G(hi,dayPct),'Drained',G(lo,dayPct),'%'));
   out.push(cmpBox('Revenue on charged vs drained days','Charged',G(hi,rv),'Drained',G(lo,rv),'$'));
   out.push(cmpBox('Day % after a charged night vs a drained one','After charged',G(hi.map(function(k){return addD(k,1);}).filter(function(k){return k<=t;}),dayPct),'After drained',G(lo.map(function(k){return addD(k,1);}).filter(function(k){return k<=t;}),dayPct),'%'));
   var setOne=keys.filter(function(k){return bday(k).one;});
