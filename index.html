@@ -2859,6 +2859,13 @@ function computeDayPct(k){
   [{l:bizClient,dm:ds.c},{l:bizMoney,dm:ds.mo}].forEach(function(g){bTotal+=g.l.length;bDone+=g.l.filter(function(t){return g.dm[t.id];}).length;});
   var pPct=pTotal?Math.round(pDone/pTotal*100):0;
   var bPct=bTotal?Math.round(bDone/bTotal*100):0;
+  // Business moved to the UTS CRM — its rolled-up daily % arrives over the bridge (crmBridge.bizPct).
+  // When the CRM has this day, it drives the Business line AND business's share of the overall score.
+  try{var _cb=((ld('crmBridge',{})||{}).bizPct)||{};
+    if(Object.prototype.hasOwnProperty.call(_cb,k)){
+      bPct=Math.max(0,Math.min(100,Math.round(+_cb[k]||0)));
+      bDone=Math.round(bPct/100*(bTotal>0?bTotal:4)); if(bTotal<=0)bTotal=4;
+    }}catch(e){}
   var done=pDone+bDone,total=pTotal+bTotal;
   var pct=total?Math.round(done/total*100):0;
   return {pct:pct,pPct:pPct,bPct:bPct,done:done,total:total,hasData:localStorage.getItem('ds_'+k)!==null};
