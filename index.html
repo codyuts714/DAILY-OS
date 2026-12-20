@@ -62,10 +62,10 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
-// Ask for read-only Calendar access alongside the normal sign-in — one Google
+// Ask for read-only Calendar access alongside the normal sign-in - one Google
 // login now covers both cloud sync AND "Scheduled Today" auto-fill.
 provider.addScope('https://www.googleapis.com/auth/calendar.readonly');
-// Write access too — events added in the app get created on your real Google
+// Write access too - events added in the app get created on your real Google
 // Calendar (you'll need to reconnect once and approve the new permission).
 provider.addScope('https://www.googleapis.com/auth/calendar.events');
 // Force the full consent screen every time, so the Calendar permission is
@@ -140,7 +140,7 @@ window.googleSignIn = async function() {
 // Separate entry point for the "connect Google Calendar" link in the
 // Scheduled Today card. Always re-prompts for consent (to grab a fresh
 // access token / grant the calendar scope) without ever signing the user out
-// — unlike the header button, which toggles sign-in/sign-out.
+// - unlike the header button, which toggles sign-in/sign-out.
 window.connectGoogleCalendar = async function(){
   try{
     const result = await signInWithPopup(auth, provider);
@@ -152,12 +152,12 @@ window.connectGoogleCalendar = async function(){
 
 // -- CLOUD READ/WRITE ----------------------------------------------------------
 const _lastPushed = {};
-const _pendingWrites = {};   // writes attempted before auth was ready — flushed on sign-in
+const _pendingWrites = {};   // writes attempted before auth was ready - flushed on sign-in
 window.sv_cloud = async function(key, value) {
   const payload = JSON.stringify(value);
   if(!UID) { _pendingWrites[key] = value; return; }  // queue it, don't drop it
   try {
-    if(_lastPushed[key] === payload) return; // nothing changed — don't ping-pong
+    if(_lastPushed[key] === payload) return; // nothing changed - don't ping-pong
     _lastPushed[key] = payload;
     await setDoc(doc(db, 'users', UID, 'data', key), { value: payload, ts: Date.now() });
   } catch(e) {
@@ -185,21 +185,21 @@ window.sync_from_cloud = function() {
   if(!UID) return;
   // Unsubscribe any previous listener
   if(_unsubscribe) { _unsubscribe(); _unsubscribe = null; }
-  // Live listener — fires instantly whenever any data changes anywhere
+  // Live listener - fires instantly whenever any data changes anywhere
   _unsubscribe = onSnapshot(collection(db, 'users', UID, 'data'), (snap) => {
     if(Date.now() < _pausedUntil) return; // circuit breaker engaged
     let changed = false;
     snap.docChanges().forEach(change => {
       if(change.type === 'added' || change.type === 'modified') {
-        // Ignore echoes of our own local writes — they're already in localStorage
+        // Ignore echoes of our own local writes - they're already in localStorage
         if(change.doc.metadata.hasPendingWrites) return;
         try {
           const d = change.doc;
           const data = d.data();
           const incoming = JSON.stringify(JSON.parse(data.value));
           const local = localStorage.getItem(d.id);
-          if(local === incoming) return; // identical — nothing to do
-          // TODAY LIST: never replace wholesale — merge. A stale device pushing its
+          if(local === incoming) return; // identical - nothing to do
+          // TODAY LIST: never replace wholesale - merge. A stale device pushing its
           // whole copy was wiping items other devices added. Union both versions.
           if(d.id === 'todayLists' && local !== null) {
             try {
@@ -211,7 +211,7 @@ window.sync_from_cloud = function() {
                 changed = true;
               }
               if(mergedStr !== incoming) {
-                // our merge has items the cloud is missing — push it back up
+                // our merge has items the cloud is missing - push it back up
                 delete _lastPushed[d.id];
                 window.sv_cloud(d.id, merged);
               }
@@ -221,7 +221,7 @@ window.sync_from_cloud = function() {
           const incomingTs = data.ts || 0;
           const localTs = parseInt(localStorage.getItem('_ts_' + d.id) || '0', 10);
           if(local !== null && localTs > incomingTs) {
-            // LOCAL IS NEWER — never let stale cloud data clobber it.
+            // LOCAL IS NEWER - never let stale cloud data clobber it.
             // Push our version up instead (clear dedupe cache so it actually sends).
             delete _lastPushed[d.id];
             try { window.sv_cloud(d.id, JSON.parse(local)); } catch(e) {}
@@ -247,8 +247,8 @@ window.sync_from_cloud = function() {
           _pausedUntil = now + 60000;
           _reloadTimes = [];
           const badge = document.getElementById('syncBadge');
-          if(badge){ badge.textContent = '⚠ sync paused — close old app tabs'; badge.style.display='inline'; badge.style.color='var(--coral)'; }
-          console.warn('Sync loop detected — another device/tab may be running an old version. Sync paused for 60s.');
+          if(badge){ badge.textContent = '⚠ sync paused - close old app tabs'; badge.style.display='inline'; badge.style.color='var(--coral)'; }
+          console.warn('Sync loop detected - another device/tab may be running an old version. Sync paused for 60s.');
           return;
         }
         window.reloadFromStorage();
@@ -275,7 +275,7 @@ html{font-size:14px;-webkit-text-size-adjust:100%;}
 body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;min-height:100vh;}
 
 .dashboard{max-width:1280px;margin:0 auto;padding:10px;}
-/* WIDE SCREENS — horizontal monitors: stop wasting the sides, fill the window */
+/* WIDE SCREENS - horizontal monitors: stop wasting the sides, fill the window */
 @media(min-width:1500px){
   .dashboard{max-width:min(96vw,1760px);}
   .stop-items,#callList{column-count:3;}
@@ -357,7 +357,7 @@ body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSyste
 .card{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;}
 .card.biz-untouched{border-color:var(--gold);box-shadow:0 0 0 1px rgba(242,201,76,.25),0 0 16px -6px rgba(242,201,76,.35);}
 .card.biz-untouched .card-title{color:var(--gold);}
-/* Weekly deep-work cards — full yellow border + soft glow (not a solid fill)
+/* Weekly deep-work cards - full yellow border + soft glow (not a solid fill)
    until opened for the first time that week. */
 .card.weekly-unopened{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 20px -4px rgba(242,201,76,.5);}
 .card.weekly-unopened .card-title{color:var(--y);}
@@ -515,7 +515,7 @@ body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSyste
 /* WEEK CALENDAR */
 .wc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 .wc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;min-width:100%;}
-/* rolling window: today is always column 1 — give it extra width */
+/* rolling window: today is always column 1 - give it extra width */
 .wc-grid.wc-rolling{grid-template-columns:1.32fr repeat(6,1fr);}
 @media(max-width:760px){.wc-grid{grid-template-columns:repeat(7,minmax(104px,1fr));width:max-content;min-width:100%;}
 .wc-grid.wc-rolling{grid-template-columns:minmax(136px,1.32fr) repeat(6,minmax(104px,1fr));}}
@@ -627,12 +627,12 @@ body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSyste
 /* PROJECT BOARD */
 
 /* SCROLLBAR */
-/* inner card lists — moderate so they don't eat card space */
+/* inner card lists - moderate so they don't eat card space */
 ::-webkit-scrollbar{width:12px;}
 ::-webkit-scrollbar-track{background:var(--bg2);}
 ::-webkit-scrollbar-thumb{background:var(--b2);border-radius:6px;border:2px solid var(--bg2);}
 ::-webkit-scrollbar-thumb:hover{background:#4a4a4a;}
-/* MAIN PAGE scrollbar — extra wide + high-contrast thumb, easy to grab */
+/* MAIN PAGE scrollbar - extra wide + high-contrast thumb, easy to grab */
 html::-webkit-scrollbar{width:26px;}
 html::-webkit-scrollbar-track{background:var(--bg2);border-left:1px solid var(--b);}
 html::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:13px;border:5px solid var(--bg2);min-height:60px;}
@@ -647,7 +647,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .mb-compact .mission-items,.mb-compact .goals-items{font-size:11px;gap:5px;}
 .mb-compact .mission-label,.mb-compact .goals-label{margin-top:0;padding-top:0;}
 .mission-line{font-size:13px;color:var(--t);font-style:italic;background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:6px 12px;line-height:1.4;}
-/* KNOCK IT OFF — stop list */
+/* KNOCK IT OFF - stop list */
 .stop-banner{background:linear-gradient(135deg,var(--bg2),#170a0a);border:1px solid rgba(255,107,107,.35);border-left:3px solid var(--coral);border-radius:var(--r);padding:12px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .stop-label{font-size:11px;font-weight:800;color:var(--coral);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;padding-top:3px;}
 .stop-items{column-count:2;column-gap:14px;}
@@ -671,7 +671,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .timer-btn.running{background:rgba(242,201,76,.16);border-color:var(--y);color:var(--y);animation:laundryPulse 2s infinite;}
 .task-time{font-size:10px;color:var(--t2);white-space:nowrap;}
 .task-time.running{color:var(--y);font-weight:700;}
-/* TIMED CHECKS — late/early stamps */
+/* TIMED CHECKS - late/early stamps */
 .task-late{color:var(--coral);font-weight:700;}
 .task-early{color:var(--green);font-weight:700;}
 .time-chip{display:inline-block;font-size:9px;font-weight:800;color:var(--y);border:1px solid var(--y3);border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:1px;}
@@ -683,7 +683,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .goal-pill.done .g-txt{text-decoration:line-through;}
 .goal-pill.done .g-chk{background:var(--green);border-color:var(--green);}
 
-/* ═══════════ UTS REGIMEN — section titles + new modules ═══════════ */
+/* ═══════════ UTS REGIMEN - section titles + new modules ═══════════ */
 .section-divider{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:18px 0 10px;}
 .sec-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);}
 .sec-headline{font-family:var(--display);font-weight:800;font-size:23px;letter-spacing:-.012em;color:var(--gold);line-height:1;text-shadow:0 0 28px rgba(242,201,76,.16);}
@@ -733,7 +733,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .pitch-status.s1{color:var(--gold);border-color:var(--gold);background:rgba(242,201,76,.1);}
 .pitch-status.s2{color:#2b2103;background:linear-gradient(180deg,var(--gold-pale),var(--gold));border-color:var(--gold);}
 
-/* I Said — promises */
+/* I Said - promises */
 .said-who{color:var(--gold);font-weight:700;}
 .said-due{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--t2);border:1px solid var(--b2);border-radius:99px;padding:2px 9px;}
 .said-due.soon{color:var(--gold);border-color:var(--gold);background:rgba(242,201,76,.1);}
@@ -764,7 +764,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .modal-confirm{display:block;}
 
 .grid-main{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;align-items:start;}
-/* MONEY — revenue left, contractor payments right */
+/* MONEY - revenue left, contractor payments right */
 .money-2col{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start;}
 .money-col-r{border-left:1px solid var(--b2);padding-left:16px;}
 @media(max-width:900px){.money-2col{grid-template-columns:1fr;}.money-col-r{border-left:none;padding-left:0;border-top:1px solid var(--b2);padding-top:10px;}}
@@ -814,7 +814,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 /* PAST DAY READ-ONLY */
 .past-overlay{pointer-events:none;opacity:.7;}
 .chk.readonly,.chk-circle.readonly{cursor:default;}
-/* WEEKLY FULL SCHEDULE — 7 cols aligned under the calendar */
+/* WEEKLY FULL SCHEDULE - 7 cols aligned under the calendar */
 .weekly-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
 @media(max-width:760px){.weekly-grid{grid-template-columns:repeat(7,minmax(104px,1fr));width:max-content;min-width:100%;}}
 .week-col{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:7px 7px 8px;transition:border-color .15s,background .15s;min-height:50px;max-height:170px;overflow-y:auto;}
@@ -876,7 +876,7 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 .rtp-proj-body{padding:2px 9px 8px;}
 .rtp-proj-empty{font-size:10px;color:var(--t3);padding:8px 2px;}
 
-/* ═══ CRM SKIN — clean light/gold, rounded (toggle via 🎨) ═══ */
+/* ═══ CRM SKIN - clean light/gold, rounded (toggle via 🎨) ═══ */
 body.skin-crm{
   --y:#e0a400; --gold:#e0a400; --bg:#fffdf5; --bg2:#ffffff; --bg3:#fff9e9;
   --b:#efe2b4; --b2:#e9d79a; --b3:#cbb784; --t:#3a2f17; --t2:#8a784a; --t3:#b6a371; --ink:#3a2f17;
@@ -897,7 +897,7 @@ body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm selec
 body.skin-crm .sec-track,body.skin-crm .prog-track{background:#f3e8c6!important;border:none!important;border-radius:999px!important}
 body.skin-crm .sec-fill,body.skin-crm .prog-fill{background:#e0a400!important;border-radius:999px!important}
 
-/* ═══ CRM DARK SKIN — same clean/rounded look, dark gold ═══ */
+/* ═══ CRM DARK SKIN - same clean/rounded look, dark gold ═══ */
 body.skin-crm-dark{
   --y:#f5c542; --gold:#f5c542; --bg:#15130d; --bg2:#211d14; --bg3:#1b1810;
   --b:#3a3320; --b2:#4a4030; --b3:#6a5c3a; --t:#f0e8d6; --t2:#c9ba93; --t3:#8f815c; --ink:#f0e8d6;
@@ -918,7 +918,7 @@ body.skin-crm-dark .inp,body.skin-crm-dark .jta,body.skin-crm-dark .plan-ta,body
 body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!important;border:none!important;border-radius:999px!important}
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
-/* DOULA V1 — pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
+/* DOULA V1 - pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
 #cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks,#cardCharge{display:none!important}
 /* Center the app as a clean column on any screen */
 .dashboard{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
@@ -936,17 +936,17 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 /* goals styled like the "Why I Do This" lines */
 .goal-m{font-size:13px;color:var(--t);background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:6px 12px;line-height:1.4;cursor:pointer;}
 .goal-m.done{color:var(--t3);text-decoration:line-through;}
-/* Contractor + manual payment logging moved to CRM — Revenue goes full width */
+/* Contractor + manual payment logging moved to CRM - Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
 #cardChargeWeek{grid-column:1/-1!important;width:auto!important}
-/* Tighter stack — less scrolling */
+/* Tighter stack - less scrolling */
 .card{margin-bottom:8px!important}
 .section-divider{margin:10px 0 6px!important}
 .sec-underline{margin-top:4px!important}
 </style>
 <style id="uts-skin">
-/* ═══════════════ UTS PORTAL SKIN — visual layer only ═══════════════ */
+/* ═══════════════ UTS PORTAL SKIN - visual layer only ═══════════════ */
 :root{
   --y:#ffd12c; --y2:rgba(255,209,44,.10); --y3:rgba(255,209,44,.34);
   --gold:#ffd12c; --gold-soft:#e9bd38; --gold-pale:#ffe488;
@@ -1110,19 +1110,19 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
 .goal-pill .g-chk{border-color:var(--b3)}
 .goal-pill.done .g-chk{background:var(--green);border-color:var(--green)}
 
-/* ═══ ELEPHANT REF REFINEMENTS — flat charcoal, huge numbers, airy labels ═══ */
-/* hero numbers: big, bold, bright — the reference's "580,000 / 300kg" feel */
+/* ═══ ELEPHANT REF REFINEMENTS - flat charcoal, huge numbers, airy labels ═══ */
+/* hero numbers: big, bold, bright - the reference's "580,000 / 300kg" feel */
 .big-stat{font-weight:800;letter-spacing:-.01em;line-height:.95;text-shadow:0 0 30px rgba(255,209,44,.3)}
 .clock{font-weight:700;font-size:23px}
 .sec-pct{font-weight:800;letter-spacing:.01em}
 .corr-r,.hours-val,.ms-val{font-weight:800}
-/* labels: thin, wide, uppercase — the airy caption style from the ref */
+/* labels: thin, wide, uppercase - the airy caption style from the ref */
 .card-title,.stat-lbl,.rev-stat .l,.sun-day,.choose-label,.ms-lbl{
   text-transform:uppercase;letter-spacing:.14em;
 }
 .card-title{color:var(--t2);font-weight:600;font-size:11px}
 .card-title .dot{box-shadow:0 0 8px var(--gold-glow)}
-/* cards: clean surfaces lifting a hair off true black — hairline border, soft depth */
+/* cards: clean surfaces lifting a hair off true black - hairline border, soft depth */
 .card{padding:16px 18px}
 .card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav{
   background:var(--bg2);
@@ -1130,7 +1130,7 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
   box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 40px -30px rgba(0,0,0,.9);
 }
 .card:hover{border-color:rgba(255,209,44,.3)}
-/* gold progress fills — single bright accent, like the ref's ring/line art */
+/* gold progress fills - single bright accent, like the ref's ring/line art */
 .sec-fill,.prog-fill,.hours-bar{background:linear-gradient(90deg,var(--gold-soft),var(--gold))!important}
 .sec-track,.prog-track,.hours-bar-wrap{background:rgba(0,0,0,.28)}
 /* inputs/wells recede into the lighter card instead of standing out dark */
@@ -1156,7 +1156,7 @@ html::-webkit-scrollbar-thumb:active{background:rgba(242,201,76,.4)}
 /* checkboxes: crisp gold tick on charcoal */
 .chk{border-radius:5px}
 
-/* ═══════════════════ LIGHT MODE OVERHAUL — airy, streamlined ═══════════════════ */
+/* ═══════════════════ LIGHT MODE OVERHAUL - airy, streamlined ═══════════════════ */
 :root{
   --y:#f5c518; --y2:rgba(245,197,24,.15); --y3:rgba(245,197,24,.55);
   --gold:#e0a400; --gold-soft:#f5c518; --gold-pale:#fff3c4; --gold-glow:rgba(245,197,24,.45);
@@ -1214,7 +1214,7 @@ a[href="kundalini.html"]{color:var(--gold)!important;background:var(--y2)!import
 ::-webkit-scrollbar-thumb{background:#d6d6cd;border:2px solid var(--bg)}
 html::-webkit-scrollbar-thumb:active{background:var(--gold)}
 
-/* ═══════════════════ SHAPE REWORK — softer, borderless, pill forms ═══════════════════ */
+/* ═══════════════════ SHAPE REWORK - softer, borderless, pill forms ═══════════════════ */
 :root{--r:22px;}
 /* cards → borderless floating tiles, bigger radius, airier */
 .card,.week-col,.target-type,.rev-stat,.mission-banner,.goals-banner,.plan-card,.day-nav,.modal{
@@ -1252,7 +1252,7 @@ html::-webkit-scrollbar-thumb:active{background:var(--gold)}
 /* task rows: lighter divider */
 .task-row{border-bottom:1px solid var(--b);}
 
-/* ═══════════════ CONTEMPLATION LOOK — editorial, serif heads, teal accent ═══════════════ */
+/* ═══════════════ CONTEMPLATION LOOK - editorial, serif heads, teal accent ═══════════════ */
 :root{
   /* calm teal replaces gold across all accents */
   --y:#1f9e8f; --y2:rgba(31,158,143,.10); --y3:rgba(31,158,143,.42);
@@ -1312,7 +1312,7 @@ body::before{display:none!important}
 ::-webkit-scrollbar-thumb{background:#d7d5cb!important}
 html::-webkit-scrollbar-thumb:active{background:var(--gold)!important}
 
-/* ═══════════════ PASTEL YELLOW — soft, rounded, puffy cards ═══════════════ */
+/* ═══════════════ PASTEL YELLOW - soft, rounded, puffy cards ═══════════════ */
 :root{
   /* warm honey accent (visible) + pastel yellow tints */
   --y:#f5c21f; --y2:rgba(245,194,31,.16); --y3:rgba(240,175,0,.38);
@@ -1377,7 +1377,7 @@ body::before{display:none!important}
 .task-row{border-bottom:1px solid var(--b)!important}
 ::-webkit-scrollbar-thumb{background:#e6d7a6!important}
 
-/* ═══════════════ CONTROLS RESHAPE — soft bubble buttons, chips, toggles ═══════════════ */
+/* ═══════════════ CONTROLS RESHAPE - soft bubble buttons, chips, toggles ═══════════════ */
 /* every button: rounded bubble, gentle press */
 .btn{border-radius:999px!important;font-weight:700!important;border:none!important;
   transition:transform .08s ease,box-shadow .15s ease,background .15s ease,color .15s ease!important;}
@@ -1429,7 +1429,7 @@ body::before{display:none!important}
 /* add-row inputs blend in */
 .add-row .inp{background:var(--bg3)!important}
 
-/* ═══════════════════════ 8-BIT VINTAGE — pixel fonts, hard edges, CRT ═══════════════════════ */
+/* ═══════════════════════ 8-BIT VINTAGE - pixel fonts, hard edges, CRT ═══════════════════════ */
 :root{
   --y:#e3a81a; --y2:rgba(227,168,26,.22); --y3:#b9850f;
   --gold:#cf960f; --gold-soft:#f0c13a; --gold-pale:#f6e2a2; --gold-glow:rgba(227,168,26,.4);
@@ -1529,7 +1529,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <button class="day-nav-btn" id="dayNext" onclick="changeDay(1)" disabled>Next →</button>
   <button class="day-nav-today" onclick="goToday()">Today</button>
 </div>
-<div class="viewing-past" id="viewingPast">📅 Viewing past day — read only</div>
+<div class="viewing-past" id="viewingPast">📅 Viewing past day - read only</div>
 
 <!-- DAY SCHEDULE / TIME BLOCKS -->
 <div class="card" id="dayScheduleCard" style="margin-bottom:10px;">
@@ -1563,9 +1563,9 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-track"><div class="sec-fill" id="morningBar" style="width:0%;background:var(--orange)"></div></div>
   <div id="burstStrip_m" style="margin:7px 0 2px;padding:7px 9px;background:var(--bg3);border:1px solid var(--b);border-radius:8px;"></div>
   <div class="choose-label" style="color:var(--t2);">Complete in order, top to bottom</div>
-  <!-- CHARGE — by the book: start the day charged -->
+  <!-- CHARGE - by the book: start the day charged -->
   <div id="chargeGroup" style="border:1px solid var(--b);border-radius:10px;padding:10px;margin:2px 0 10px;background:var(--bg3);">
-    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:6px;">&#9728; Charge — by the book</div>
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:6px;">&#9728; Charge - by the book</div>
     <div id="chargeList"></div>
   </div>
   <div id="morningList"></div>
@@ -1576,7 +1576,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
 </div>
 
-<!-- MORNING JOURNAL — removed in Doula V1 (Today's Plan serves as the morning input; journaling happens at night) -->
+<!-- MORNING JOURNAL - removed in Doula V1 (Today's Plan serves as the morning input; journaling happens at night) -->
 <div class="card" id="cardMorningJournal" style="margin-top:10px;">
   <div class="card-title" style="margin-bottom:6px;"><span class="dot" style="background:var(--pink)"></span>Morning Journal</div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--b2);border-radius:8px;">
@@ -1586,11 +1586,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div style="font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Mood of the day</div>
   <div class="mood-row" id="moodRow2"></div>
   <input class="inp" id="journalTitle2" placeholder="Title this day (e.g. 'Slow start, strong finish')" style="margin-bottom:6px;">
-  <textarea class="jta" id="journalInput2" placeholder="Set the tone — intentions, how you're feeling, what today needs..."></textarea>
+  <textarea class="jta" id="journalInput2" placeholder="Set the tone - intentions, how you're feeling, what today needs..."></textarea>
   <div style="display:flex;gap:6px;margin-top:5px;align-items:center;">
     <button class="btn btn-y btn-sm" onclick="saveJournal('2')">Save</button>
     <span id="journalSaved2" style="font-size:11px;color:var(--green);display:none;">&#10003; Saved</span>
-    <span style="font-size:10px;color:var(--t3);">Same entry as your Evening Journal &mdash; add to it either time</span>
+    <span style="font-size:10px;color:var(--t3);">Same entry as your Evening Journal - add to it either time</span>
   </div>
 </div>
 
@@ -1605,7 +1605,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
 </div>
 
-<!-- ═══ ROW 0: NEXT 7 DAYS — rolling calendar starting today (Google + manual) ═══ -->
+<!-- ═══ ROW 0: NEXT 7 DAYS - rolling calendar starting today (Google + manual) ═══ -->
 <div class="card" id="calCard" style="margin-bottom:10px;">
   <div class="card-hd">
     <div class="card-title" style="display:flex;align-items:center;gap:8px;"><span class="dot" style="background:var(--y)"></span>Calendar <span id="weekCalLabel" style="font-size:11px;font-weight:600;color:var(--t2);"></span></div>
@@ -1630,7 +1630,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-underline"></div>
 </div>
 <div class="card" id="cardMyBlocks" style="margin-bottom:10px;">
-  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Build the app around your life. Add your own checklists — a morning routine, work tasks, anything you want to stay on top of and spot patterns in.</div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Build the app around your life. Add your own checklists - a morning routine, work tasks, anything you want to stay on top of and spot patterns in.</div>
   <div id="myBlocksBody"></div>
   <div style="display:flex;gap:6px;margin-top:10px;">
     <input class="inp" id="mbNewBlock" placeholder="Name a new block (e.g. Studio, Health, Side hustle)" style="flex:1;margin:0;" onkeydown="if(event.key==='Enter')mbAddBlock()">
@@ -1642,7 +1642,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-headline">Build the Machine</div>
   <div class="sec-underline"></div>
 </div>
-<!-- BIZ: To-Do | Today List — the work queue lives with the work -->
+<!-- BIZ: To-Do | Today List - the work queue lives with the work -->
 <div class="grid-2">
   <!-- TO-DO -->
   <div class="card">
@@ -1660,7 +1660,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     <div id="todoArchive"></div>
     <div id="todoArchiveEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing completed yet.</div>
     <div id="pTodoWrap" style="display:none;">
-      <div class="choose-label" style="color:var(--t2);">Long-term life admin &mdash; oldest first. If it's sat a week, do it or kill it.</div>
+      <div class="choose-label" style="color:var(--t2);">Long-term life admin - oldest first. If it's sat a week, do it or kill it.</div>
       <div id="pTodoList"></div>
       <div id="pTodoEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing here. Life admin goes in this one.</div>
     </div>
@@ -1677,13 +1677,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
     </div>
     <div class="sec-track"><div class="sec-fill" id="todayBar" style="width:0%;background:var(--orange)"></div></div>
-    <div style="font-size:10px;color:var(--t3);margin-bottom:6px;">Plan the day &mdash; tap &#9728; on a to-do to pull it in</div>
+    <div style="font-size:10px;color:var(--t3);margin-bottom:6px;">Plan the day - tap &#9728; on a to-do to pull it in</div>
     <div id="todayList"></div>
     <div id="todayEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing planned yet. Pull from To-Do or add fresh.</div>
   </div>
 </div>
 
-<!-- BUSINESS GRID — 3 wide, smaller cards -->
+<!-- BUSINESS GRID - 3 wide, smaller cards -->
 <div class="grid-3">
   <!-- UTS VISIBILITY -->
   <div class="card" id="cardUts">
@@ -1728,10 +1728,10 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
     </div>
     <div class="sec-track"><div class="sec-fill" id="salesBar" style="width:0%;background:var(--y)"></div></div>
-    <div class="choose-label">Choose one &mdash; 3&times; a week</div>
+    <div class="choose-label">Choose one - 3&times; a week</div>
     <div class="choose-note" id="salesWeekNote">0 of 3 days done this week</div>
     <div id="salesList"></div>
-    <div class="choose-label" style="margin-top:10px;">Send 5 sales messages &mdash; daily</div>
+    <div class="choose-label" style="margin-top:10px;">Send 5 sales messages - daily</div>
     <div class="choose-note" id="salesTouchNote">0 of 5 sent today</div>
     <div id="salesTouchList"></div>
     <div class="jh-toggle" onclick="togglePitch()" style="margin-top:10px;">
@@ -1763,39 +1763,39 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
 </div>
 
-<!-- DEEP WORK — office-day focus period, sits above the weekly deep-work blocks. Clock
+<!-- DEEP WORK - office-day focus period, sits above the weekly deep-work blocks. Clock
      start/stop (+ times) and note what you worked on. Hidden on shoot days. -->
 <div class="card office-only" id="cardDeepWork" style="margin-bottom:10px;border-left:4px solid var(--gold);">
   <div class="card-hd">
     <div class="card-title"><span class="dot" style="background:var(--gold)"></span>🧠 Deep Work</div>
     <span class="sec-pct" id="deepWorkMeta" style="color:var(--t3);"></span>
   </div>
-  <div class="choose-label" style="color:var(--t2);">Your office-day focus period — clock it and note what you worked on.</div>
+  <div class="choose-label" style="color:var(--t2);">Your office-day focus period - clock it and note what you worked on.</div>
   <div id="deepWorkRow" style="margin-top:8px;padding:8px 10px;border:1px solid var(--b2);border-radius:8px;background:var(--bg3);"></div>
   <div id="deepWorkList" style="margin-top:8px;"></div>
 </div>
 
-<!-- I SAID — only one instance now, lives right under the daily Deep Work tracker. -->
+<!-- I SAID - only one instance now, lives right under the daily Deep Work tracker. -->
 <div class="card" id="cardSaid" style="margin-bottom:10px;">
   <div class="card-hd">
-    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>I Said &mdash; Promises to Keep</div>
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>I Said - Promises to Keep</div>
     <div style="display:flex;gap:6px;align-items:center;">
       <span class="sec-pct" id="saidStat" style="color:var(--gold)"></span>
       <button class="btn btn-ghost btn-sm" onclick="addSaid()">+</button>
     </div>
   </div>
-  <div class="choose-label" style="color:var(--t2);">Everything you told someone you'd do. Goes red when it's late &mdash; clear it and stay the guy who follows through.</div>
+  <div class="choose-label" style="color:var(--t2);">Everything you told someone you'd do. Goes red when it's late - clear it and stay the guy who follows through.</div>
   <div id="saidList"></div>
-  <div id="saidEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing owed &mdash; you're square with everyone. &#10003;</div>
+  <div id="saidEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing owed - you're square with everyone. &#10003;</div>
   <a href="https://codyuts714.github.io/uts-crm/#business" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:11px;border-radius:12px;background:linear-gradient(180deg,var(--gold-pale,#f6e2a2),var(--gold,#f2c94c));color:#2b2103;font-weight:800;font-size:13px;text-decoration:none;letter-spacing:.02em;">&#128188; Open CRM &middot; run business checklist</a>
 </div>
 
 <div class="section-divider" id="secWeeklyDW">
   <div class="section-divider-line"></div>
-  <div class="section-divider-label business">&#128737; Weekly Deep-Work Blocks &mdash; not scored daily</div>
+  <div class="section-divider-label business">&#128737; Weekly Deep-Work Blocks - not scored daily</div>
   <div class="section-divider-line"></div>
 </div>
-<!-- Always-visible status strip — shows what's done/logged even while every card
+<!-- Always-visible status strip - shows what's done/logged even while every card
      below is collapsed, plus how many days are left to fit the rest in. -->
 <div class="card" id="weeklyDeepWorkSummary" style="margin-bottom:10px;"></div>
 <div class="grid-2">
@@ -1821,7 +1821,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <div id="sysLogList" style="max-height:140px;overflow-y:auto;"></div>
       <div id="sysLogEmpty" style="font-size:10px;color:var(--t3);padding:3px 0;">No changes logged yet.</div>
 
-      <!-- SYSTEM FIX LOG — moved here from the bottom of the page; this is the card
+      <!-- SYSTEM FIX LOG - moved here from the bottom of the page; this is the card
            that opens up when it's time to work the bottlenecks/systems block. -->
       <div class="choose-label" style="color:var(--t2);margin-top:14px;border-top:1px solid var(--b);padding-top:10px;">Bugs &amp; Fixes</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
@@ -1829,7 +1829,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
         <button class="btn btn-ghost btn-sm" onclick="copyFixLog('all')" title="Copy every open item, grouped by system">&#128203; Copy open</button>
         <button class="btn btn-ghost btn-sm" onclick="copyFixLog('flag')" title="Copy only the flagged items">&#128681; Copy flagged</button>
       </div>
-      <div style="font-size:10px;color:var(--t3);margin-bottom:8px;">Drop in anything that needs changed as you spot it. Copy the list into Claude with the index file, then check it off when it's fixed &mdash; the fix gets time-stamped.</div>
+      <div style="font-size:10px;color:var(--t3);margin-bottom:8px;">Drop in anything that needs changed as you spot it. Copy the list into Claude with the index file, then check it off when it's fixed - the fix gets time-stamped.</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
         <div style="display:flex;gap:5px;" id="fixSysPicker">
           <button class="fpill active" data-sys="Daily OS" onclick="setFixSys(this)">Daily OS</button>
@@ -1850,7 +1850,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
       <div id="fixList"></div>
       <div id="fixEmpty" style="font-size:11px;color:var(--t3);padding:6px 0;display:none;">Nothing logged. Add the first thing you want changed.</div>
-      <div id="fixCopyNote" style="font-size:10px;color:var(--green);margin-top:6px;display:none;">&#10003; Copied &mdash; paste it into Claude with your index file.</div>
+      <div id="fixCopyNote" style="font-size:10px;color:var(--green);margin-top:6px;display:none;">&#10003; Copied - paste it into Claude with your index file.</div>
     </div>
   </div>
 
@@ -1897,7 +1897,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
           <span class="card-title" style="font-size:13px;margin:0;"><span class="dot" style="background:var(--y)"></span>Ready to Post<span id="rtpQueueCount" class="rtp-count-badge">0 queued</span></span>
           <button class="btn btn-ghost btn-sm" onclick="openAddRTP()">+ Add file</button>
         </div>
-        <div style="font-size:9px;color:var(--t3);margin:-4px 0 8px;">Ticking a platform here auto-checks your daily &ldquo;Post on UTS &mdash; multiple platforms&rdquo; box &mdash; no need to log it twice.</div>
+        <div style="font-size:9px;color:var(--t3);margin:-4px 0 8px;">Ticking a platform here auto-checks your daily &ldquo;Post on UTS - multiple platforms&rdquo; box - no need to log it twice.</div>
         <div id="rtpStats" class="rtp-stats"></div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <div class="fpill active" id="rtpTabQueue" onclick="setRtpView('queue')">Queue</div>
@@ -1905,13 +1905,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
         </div>
         <div id="rtpQueueView">
           <div id="rtpList"></div>
-          <div id="rtpEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing queued. Drop an edited file here after marketing edits so it's ready to fire out — tick each platform as you post it.</div>
+          <div id="rtpEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing queued. Drop an edited file here after marketing edits so it's ready to fire out - tick each platform as you post it.</div>
           <div class="jh-toggle" onclick="toggleRtpArchive()" style="margin-top:8px;">
             <span>&#128230; Post Archive <span id="rtpArchCount" style="color:var(--t3);font-weight:400;">0 done</span></span>
             <span id="rtpArchArrow">&#9656;</span>
           </div>
           <div id="rtpArchWrap" style="display:none;">
-            <div class="choose-label" style="color:var(--t2);margin:4px 0;">Posted on all 5 platforms &mdash; pull a file back anytime. Untick a platform to send it back to the queue.</div>
+            <div class="choose-label" style="color:var(--t2);margin:4px 0;">Posted on all 5 platforms - pull a file back anytime. Untick a platform to send it back to the queue.</div>
             <div id="rtpArchList" style="max-height:320px;overflow-y:auto;"></div>
             <div id="rtpArchEmpty" style="font-size:11px;color:var(--t3);padding:5px 0;display:none;">Nothing fully posted yet.</div>
           </div>
@@ -1924,7 +1924,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
       <div id="ideaWrap" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:8px;">
-          <span class="choose-label" style="color:var(--t2);margin:0;">Idea bank &mdash; check off when filmed / posted.</span>
+          <span class="choose-label" style="color:var(--t2);margin:0;">Idea bank - check off when filmed / posted.</span>
           <button class="btn btn-ghost btn-sm" onclick="openAddIdea()">+ Add idea</button>
         </div>
         <div id="ideaList" style="max-height:260px;overflow-y:auto;"></div>
@@ -1956,13 +1956,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
 </div>
 
-<!-- 30-DAY SCOREBOARD — collapsible; relocated to the bottom at runtime (safeInit). -->
-<!-- ═══ INTIMACY TRACKER — daily log + correlation vs completion & revenue ═══ -->
+<!-- 30-DAY SCOREBOARD - collapsible; relocated to the bottom at runtime (safeInit). -->
+<!-- ═══ INTIMACY TRACKER - daily log + correlation vs completion & revenue ═══ -->
 <div class="card" id="cardIntimacy" style="margin-bottom:10px;">
   <div class="card-hd">
     <div class="card-title"><span class="dot" style="background:var(--coral)"></span>🔥 Intimacy</div>
   </div>
-  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log the day — see how it tracks with your completion and money.</div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log the day - see how it tracks with your completion and money.</div>
   <div id="intimacyBtns" style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;"></div>
   <div id="intimacyCorr"></div>
 </div>
@@ -1971,7 +1971,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="card-hd">
     <div class="card-title"><span class="dot" style="background:#9b7bd4"></span>🚬 Substances</div>
   </div>
-  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log if you smoked, had weed, or drank — and the estimated time. See how it tracks with your days.</div>
+  <div style="font-size:11px;color:var(--t2);margin-bottom:9px;">Log if you smoked, had weed, or drank - and the estimated time. See how it tracks with your days.</div>
   <div id="substanceBtns"></div>
   <div id="substanceCorr"></div>
 </div>
@@ -1982,7 +1982,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-headline">Mind the Money</div>
   <div class="sec-underline"></div>
 </div>
-<!-- ═══ ROW 2: Money — Revenue | Contractor Payments side by side ═══ -->
+<!-- ═══ ROW 2: Money - Revenue | Contractor Payments side by side ═══ -->
     <div class="card" style="margin-bottom:10px;">
     <div class="money-2col">
     <div>
@@ -1995,7 +1995,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
         </div>
       </div>
       <div class="chart-wrap" style="height:120px;"><canvas id="revChart"></canvas></div>
-      <div class="corr-box" id="corrBox">Not enough overlapping data yet — log revenue on tracked days and the correlation shows up here.</div>
+      <div class="corr-box" id="corrBox">Not enough overlapping data yet - log revenue on tracked days and the correlation shows up here.</div>
       <div class="rev-stats" id="revStats"></div>
       <div class="add-row" id="revLogForm" style="flex-wrap:wrap;gap:4px;margin-top:8px;">
         <input class="inp" id="revJob" placeholder="Job name" style="margin:0;min-width:80px;flex:2;">
@@ -2022,7 +2022,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     </div>
 </div>
 
-<!-- SHOOT DAY blocks — only visible when today's day type is Shoot (body.mode-shoot).
+<!-- SHOOT DAY blocks - only visible when today's day type is Shoot (body.mode-shoot).
      Pass 2 will relocate these into the Shoot flow position; for now they surface
      inline on shoot days and stay hidden on office/edit/admin days. -->
 <div class="section-divider shoot-only">
@@ -2035,7 +2035,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     <div class="card-title"><span class="dot" style="background:var(--pink)"></span>🎬 Shoot Log</div>
     <span class="sec-pct" id="shootLogMeta" style="color:var(--t3);"></span>
   </div>
-  <div class="choose-label" style="color:var(--t2);">Log the shoot itself — this is the day's primary work block.</div>
+  <div class="choose-label" style="color:var(--t2);">Log the shoot itself - this is the day's primary work block.</div>
   <div id="shootLogGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
     <label class="sl-field"><span>Hours</span><input class="inp" id="slHours" type="text" inputmode="decimal" placeholder="e.g. 5" oninput="saveShootLog('hours',this.value)"></label>
     <label class="sl-field"><span>Client / project</span><input class="inp" id="slClient" type="text" placeholder="Who / what" oninput="saveShootLog('client',this.value)"></label>
@@ -2052,7 +2052,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     <div class="card-title"><span class="dot" style="background:var(--teal)"></span>✅ Secure &amp; Handoff</div>
     <span class="sec-pct" id="closeoutPct" style="color:var(--teal)">0/0</span>
   </div>
-  <div class="choose-label" style="color:var(--t2);">The non-negotiable closeout — the shoot isn't finished until this is.</div>
+  <div class="choose-label" style="color:var(--t2);">The non-negotiable closeout - the shoot isn't finished until this is.</div>
   <div class="sec-track" style="margin-top:8px;"><div class="sec-fill" id="closeoutBar" style="width:0%;background:var(--teal)"></div></div>
   <div id="closeoutList" style="margin-top:8px;"></div>
 </div>
@@ -2065,7 +2065,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 <div style="margin-bottom:10px;">
 <div class="card" id="cardEvening">
   <div class="card-hd">
-    <div class="card-title"><span class="dot" style="background:var(--purple)"></span>&#127769; Evening &mdash; Wind-Down</div>
+    <div class="card-title"><span class="dot" style="background:var(--purple)"></span>&#127769; Evening - Wind-Down</div>
     <div style="display:flex;gap:5px;align-items:center;">
       <span class="sec-pct" id="eveningTimeBadge" style="color:var(--t2);font-weight:600;"></span>
       <span class="sec-pct" style="color:var(--purple)" id="eveningPct">0%</span>
@@ -2075,13 +2075,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-track"><div class="sec-fill" id="eveningBar" style="width:0%;background:var(--purple)"></div></div>
   <div id="burstStrip_e" style="margin:7px 0 2px;padding:7px 9px;background:var(--bg3);border:1px solid var(--b);border-radius:8px;"></div>
   <div id="eveningList"></div>
-  <!-- NIGHT CHECKS — Close the Loop / Exchange / Protect, collapsed into one task -->
+  <!-- NIGHT CHECKS - Close the Loop / Exchange / Protect, collapsed into one task -->
   <div id="nightCheckTask" style="margin-top:4px;"></div>
 </div>
 
 </div>
 
-<!-- MEALS / FUEL — end-of-day log (he logs most meals at night). Tracks protein
+<!-- MEALS / FUEL - end-of-day log (he logs most meals at night). Tracks protein
      + calories per meal against a daily protein goal and calorie budget. -->
 <div class="card" id="cardMeals" style="margin-bottom:10px;">
   <div class="card-hd">
@@ -2144,7 +2144,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
 </div>
 
-<!-- PATTERNS — in-app analyzer (offline, rule-based) + export to AI for deeper dig -->
+<!-- PATTERNS - in-app analyzer (offline, rule-based) + export to AI for deeper dig -->
 <div class="section-divider" id="secPatterns">
   <div class="sec-eyebrow">&#128269; Reflect</div>
   <div class="sec-headline">Patterns</div>
@@ -2154,16 +2154,16 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div id="patternsBody"></div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--b);padding-top:10px;">
     <button class="btn btn-sm" onclick="exportPatterns()" style="border:1px solid var(--b2);">&#128228; Export to AI for deeper patterns</button>
-    <span id="patExpMsg" style="font-size:11px;color:var(--green);display:none;">&#10003; Copied &mdash; paste into ChatGPT or Claude</span>
+    <span id="patExpMsg" style="font-size:11px;color:var(--green);display:none;">&#10003; Copied - paste into ChatGPT or Claude</span>
   </div>
 </div>
 
-<!-- TRAIN THE MIND — how the day usually ends, so it sits last, below the Evening
+<!-- TRAIN THE MIND - how the day usually ends, so it sits last, below the Evening
      Journal. Collapsed by default. Inner ids (listenPct/listenBar/listenList)
      unchanged so renderListen() keeps driving it. -->
 <div class="card" id="cardListen" style="margin-bottom:10px;">
   <div class="card-hd" style="cursor:pointer;" onclick="toggleListenCard()">
-    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>&#9680; Train the Mind &mdash; Reading &amp; Listening</div>
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>&#9680; Train the Mind - Reading &amp; Listening</div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span class="sec-pct" id="listenPct" style="color:var(--gold)">0/0</span>
       <span id="listenArrow" style="font-size:11px;color:var(--t3);transition:transform .15s;display:inline-block;">&#9656;</span>
@@ -2171,7 +2171,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
   <div id="listenWrap" style="display:none;">
     <div class="sec-track" style="margin-top:9px;"><div class="sec-fill" id="listenBar" style="width:0%;background:linear-gradient(90deg,var(--gold-pale),var(--gold))"></div></div>
-    <div class="choose-label" style="color:var(--t2);">Run the phases in parallel &mdash; check each off as you finish it. Add a YouTube link to play it right here.</div>
+    <div class="choose-label" style="color:var(--t2);">Run the phases in parallel - check each off as you finish it. Add a YouTube link to play it right here.</div>
     <div id="listenPlayer"></div>
     <div id="listenList"></div>
     <button class="btn btn-ghost btn-sm" onclick="toggleListenAdd()" style="margin-top:8px;">+ Add book / audiobook</button>
@@ -2195,7 +2195,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
   <div id="sb30Wrap" style="display:none;">
   <div style="font-size:10px;color:var(--t3);margin-bottom:10px;line-height:1.5;">
-    Proof of work for the OS month &mdash; no unnecessary rebuilding of the OS. This is proof that: you can generate revenue without waiting for panic &middot; finish projects without controlling every step &middot; maintain your body and environment during a busy week &middot; hold emotional uncertainty without compulsively analyzing or acting on it.
+    Proof of work for the OS month - no unnecessary rebuilding of the OS. This is proof that: you can generate revenue without waiting for panic &middot; finish projects without controlling every step &middot; maintain your body and environment during a busy week &middot; hold emotional uncertainty without compulsively analyzing or acting on it.
   </div>
 
   <div id="sbChallengeBox" style="margin-bottom:14px;"></div>
@@ -2213,7 +2213,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     </div>
     <div class="sec-track"><div class="sec-fill" id="sbRecurBar" style="width:0%;background:var(--green)"></div></div>
     <div class="add-row" style="margin-top:6px;">
-      <button class="btn btn-ghost btn-sm" onclick="openAddRecurringRev()" style="width:100%;">+ Add recurring (e.g. Cindy &mdash; 2000/mo)</button>
+      <button class="btn btn-ghost btn-sm" onclick="openAddRecurringRev()" style="width:100%;">+ Add recurring (e.g. Cindy - 2000/mo)</button>
     </div>
     <div id="sbRecurList" style="margin-top:6px;"></div>
   </div>
@@ -2247,7 +2247,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   </div>
 
   <div style="padding:8px 0;">
-    <div class="task-name" style="margin-bottom:6px;">Major reduction in alcohol and weed &mdash; daily check</div>
+    <div class="task-name" style="margin-bottom:6px;">Major reduction in alcohol and weed - daily check</div>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0;">
       <span style="min-width:70px;font-weight:700;font-size:12px;">Alcohol</span>
       <span style="font-size:11px;color:var(--t2);" id="sbalcoholText">0 of 30 days clean</span>
@@ -2267,15 +2267,15 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     <div class="plan-hd" style="color:var(--purple);">&#127769; Plan a Day</div>
     <select class="inp" id="planDaySelect" onchange="onPlanDayChange()" style="width:auto;padding:5px 9px;font-size:12px;"></select>
   </div>
-  <div style="font-size:10px;color:var(--t3);margin:2px 0 7px;">Defaults to tomorrow &mdash; write it tonight, it shows up top tomorrow. Forgot last night? Switch to Today and catch up.</div>
-  <textarea class="plan-ta" id="planPickTa" placeholder="What does this day need &mdash; shoots, edits, calls, the one priority..."></textarea>
+  <div style="font-size:10px;color:var(--t3);margin:2px 0 7px;">Defaults to tomorrow - write it tonight, it shows up top tomorrow. Forgot last night? Switch to Today and catch up.</div>
+  <textarea class="plan-ta" id="planPickTa" placeholder="What does this day need - shoots, edits, calls, the one priority..."></textarea>
   <div style="display:flex;gap:6px;margin-top:5px;align-items:center;">
     <button class="btn btn-y btn-sm" onclick="savePlanForDay()">Save</button>
     <span id="planPickSaved" style="font-size:11px;color:var(--green);display:none;">&#10003; Saved</span>
   </div>
 </div>
 
-<!-- CALL FAMILY — weekly call targets so work never swallows them again -->
+<!-- CALL FAMILY - weekly call targets so work never swallows them again -->
 <div class="card" id="cardCallFamily" style="margin-bottom:10px;">
   <div class="card-hd">
     <div class="card-title"><span class="dot" style="background:var(--pink)"></span>&#128222; Call Family</div>
@@ -2284,11 +2284,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <button class="btn btn-ghost btn-sm" onclick="openAddCallPerson()">+ Person</button>
     </div>
   </div>
-  <div class="choose-label" style="color:var(--t2);">Tap a slot when you call &mdash; it stamps when. They matter more than the work.</div>
+  <div class="choose-label" style="color:var(--t2);">Tap a slot when you call - it stamps when. They matter more than the work.</div>
   <div id="callList"></div>
 </div>
 
-<!-- LIFE MAINTENANCE — Laundry, Grocery, Car Cleaning: recurring upkeep, grouped
+<!-- LIFE MAINTENANCE - Laundry, Grocery, Car Cleaning: recurring upkeep, grouped
      together and kept separate from the daily/weekly business trackers. -->
 <div style="margin-bottom:10px;">
 <div class="card" id="cardMaint">
@@ -2303,7 +2303,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <button class="btn btn-ghost btn-sm" onclick="laundryAddLoad()" title="Doing an extra load this week">+ Load</button>
     </div>
   </div>
-  <div class="choose-label" style="color:var(--t2);">3&times; a week &mdash; hit Wash and I'll ping you in 1.5h to move it to the dryer</div>
+  <div class="choose-label" style="color:var(--t2);">3&times; a week - hit Wash and I'll ping you in 1.5h to move it to the dryer</div>
   <div id="laundryList"></div>
 
   <!-- GROCERY RESTOCK -->
@@ -2321,7 +2321,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
   <!-- CAR CLEANING -->
   <div class="card-title" style="font-size:12px;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--b2);"><span class="dot" style="background:var(--purple)"></span>&#128663; Car Cleaning</div>
-  <div style="font-size:10px;color:var(--t3);margin-bottom:6px;">1&times; weekly minimum &mdash; log every time you clean it so trends show up over time.</div>
+  <div style="font-size:10px;color:var(--t3);margin-bottom:6px;">1&times; weekly minimum - log every time you clean it so trends show up over time.</div>
   <div id="carCleanRow" style="margin:8px 0;padding:8px 10px;border:1px solid var(--b2);border-radius:8px;background:var(--bg3);"></div>
   <div class="choose-label" style="color:var(--t2);margin-top:10px;">History</div>
   <div id="carCleanList" style="max-height:160px;overflow-y:auto;"></div>
@@ -2329,7 +2329,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 
 </div>
 
-<!-- WHY / GOALS — condensed reflection zone; relocated under the 30-Day at runtime. -->
+<!-- WHY / GOALS - condensed reflection zone; relocated under the 30-Day at runtime. -->
 <div id="reflectZone">
 <div class="section-divider">
   <div class="sec-eyebrow">🌙 Reflect</div>
@@ -2354,7 +2354,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-headline">The Scoreboard</div>
   <div class="sec-underline"></div>
 </div>
-<!-- ═══ ROW 1: TRACKING HQ — full width so the graphs breathe ═══ -->
+<!-- ═══ ROW 1: TRACKING HQ - full width so the graphs breathe ═══ -->
 <div class="card" style="margin-bottom:10px;">
     <div class="card-hd">
       <div class="card-title"><span class="dot" style="background:var(--y)"></span>Today Overall</div>
@@ -2375,7 +2375,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
     </div>
     <div id="testChartBlock">
-      <div class="stat-lbl" style="margin-bottom:4px;color:rgba(168,85,247,.9);">Start &mdash; test month</div>
+      <div class="stat-lbl" style="margin-bottom:4px;color:rgba(168,85,247,.9);">Start - test month</div>
       <div class="chart-wrap" style="height:110px;"><canvas id="trendTestChart"></canvas></div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 3px;">
@@ -2429,20 +2429,20 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       </div>
     </div>
     <div style="background:var(--bg3);border:1px solid var(--b);border-radius:6px;padding:10px;margin-bottom:12px;">
-      <div style="font-size:11px;color:var(--t2);margin-bottom:6px;">Everything you track — nothing left out:</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:6px;">Everything you track - nothing left out:</div>
       <div style="font-size:11.5px;color:var(--t);line-height:1.75;">
-        ✓ Daily % — overall, business, life, self-check, mood<br>
+        ✓ Daily % - overall, business, life, self-check, mood<br>
         ✓ Task-by-task breakdown (done vs skipped)<br>
-        ✓ Timed checks — wake up &amp; hard shutdown, late/early<br>
-        ✓ Daily bursts — minutes clocked vs target<br>
+        ✓ Timed checks - wake up &amp; hard shutdown, late/early<br>
+        ✓ Daily bursts - minutes clocked vs target<br>
         ✓ Hours by bucket, per day + totals<br>
-        ✓ Today List history — time spent, client tags, carry-overs<br>
+        ✓ Today List history - time spent, client tags, carry-overs<br>
         ✓ To-Do queue + Personal To-Do with days sitting<br>
         ✓ Call Family · Laundry · Grocery<br>
         ✓ Revenue, contractor payouts, net<br>
-        ✓ <b style="color:var(--y);">Every note</b> — system updates, prospect notes, fix log<br>
+        ✓ <b style="color:var(--y);">Every note</b> - system updates, prospect notes, fix log<br>
         ✓ Pipeline w/ days cold · Client targets · Content ideas<br>
-        ✓ System Fix Log — open items, days sitting, fix timestamps<br>
+        ✓ System Fix Log - open items, days sitting, fix timestamps<br>
         ✓ Night-before plans vs how the day actually went<br>
         ✓ All journal entries, streaks, goals &amp; mission
       </div>
@@ -2454,17 +2454,17 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     </div>
     <div id="promptCopyMsg" style="font-size:10px;color:var(--green);margin-bottom:12px;min-height:12px;"></div>
     <div style="font-size:10px;color:var(--t3);line-height:1.5;margin-bottom:12px;">
-      <b style="color:var(--t2);">Raw JSON</b> dumps every stored value exactly as saved — ignores the range above. Use it as a backup, or when you want the AI to see the literal data with zero summarizing.
+      <b style="color:var(--t2);">Raw JSON</b> dumps every stored value exactly as saved - ignores the range above. Use it as a backup, or when you want the AI to see the literal data with zero summarizing.
     </div>
     <div class="modal-row">
       <button class="modal-btn modal-cancel" onclick="closeExportModal()">Cancel</button>
-      <button class="modal-btn modal-cancel" onclick="doExportRaw()" title="Complete raw backup — all time, every key">&#123; &#125; Raw JSON</button>
+      <button class="modal-btn modal-cancel" onclick="doExportRaw()" title="Complete raw backup - all time, every key">&#123; &#125; Raw JSON</button>
       <button class="modal-btn modal-confirm" onclick="doExport()">⬇ Report</button>
     </div>
   </div>
 </div>
 
-<!-- MEAL POPUP — pops when a meal-related checkbox is ticked, to log what he ate -->
+<!-- MEAL POPUP - pops when a meal-related checkbox is ticked, to log what he ate -->
 <div class="modal-ov" id="mealPopupOv">
   <div class="modal">
     <div class="modal-title">🍽 Log this meal</div>
@@ -2514,8 +2514,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <button class="tl-type-opt photo" data-type="photo" onclick="tlPickType(this)">Photo Edit</button>
       <button class="tl-type-opt video" data-type="video" onclick="tlPickType(this)">Video Edit</button>
     </div>
-    <div style="font-size:10px;color:var(--t2);margin:12px 0 5px;">$ Amount <span style="color:var(--t3);">— paid work jumps to the top</span></div>
-    <input class="inp" id="tlAddAmt" inputmode="decimal" placeholder="e.g. 120 — leave blank if none">
+    <div style="font-size:10px;color:var(--t2);margin:12px 0 5px;">$ Amount <span style="color:var(--t3);">- paid work jumps to the top</span></div>
+    <input class="inp" id="tlAddAmt" inputmode="decimal" placeholder="e.g. 120 - leave blank if none">
     <div class="modal-row">
       <button class="modal-btn modal-cancel" onclick="closeTlAdd()">Cancel</button>
       <button class="modal-btn modal-confirm" onclick="confirmTlAdd()">Add</button>
@@ -2546,7 +2546,7 @@ const DEF_EVENING=[
   {id:'e8',name:'No dopamine spirals',dur:'ongoing'},
 ];
 const DEF_WEEKLY=[{id:'w1',name:'Therapy',dur:'9:00am',days:[3]},{id:'w2',name:'Workout',dur:'',days:[1,3,5]},{id:'w3',name:'Groceries',dur:'',days:[0]}];
-const DEF_GOALS=['Build a life and business I love','Stay healthy — eat well, move daily','Be consistent. Small wins compound.'];
+const DEF_GOALS=['Build a life and business I love','Stay healthy - eat well, move daily','Be consistent. Small wins compound.'];
 
 const DEF_BIZ={
   sales:[
@@ -2558,7 +2558,7 @@ const DEF_BIZ={
   visibility:[
     {id:'v1',name:'Post proof / result / testimonial',dur:''},
     {id:'v2',name:'Post BTS client or offer',dur:''},
-    {id:'v3',name:'Post on UTS daily — multiple platforms',dur:''},
+    {id:'v3',name:'Post on UTS daily - multiple platforms',dur:''},
     {id:'v4',name:'Engage with 10 local businesses or accounts',dur:''},
   ],
   client:[
@@ -2618,7 +2618,7 @@ const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}c
 const sv=(k,v)=>{
   const payload=JSON.stringify(v);
   try{
-    if(localStorage.getItem(k)===payload)return; // unchanged — no write, no cloud push
+    if(localStorage.getItem(k)===payload)return; // unchanged - no write, no cloud push
     localStorage.setItem(k,payload);
     localStorage.setItem('_ts_'+k,String(Date.now())); // mark local freshness
   }catch(e){}
@@ -2645,7 +2645,7 @@ function clearGCalCache(){ gcalWeeks={}; gcalError=null; }
 window.clearGCalCache=clearGCalCache;
 window.calWeekNav=function(d){
   calWeekOffset=(d===0)?0:calWeekOffset+d;
-  if(calWeekOffset<0)calWeekOffset=0; // rolling window starts at today — never look back
+  if(calWeekOffset<0)calWeekOffset=0; // rolling window starts at today - never look back
   renderWeekCal();
 };
 function timeToMinutes(t){ // for sorting manual + Google events together
@@ -2672,7 +2672,7 @@ async function fetchGCalWeek(force){
   gcalFetchingWeeks[wkStart]=true;gcalError=null;renderWeekCal();
   try{
     var hdr={headers:{Authorization:'Bearer '+window.googleAccessToken}};
-    // 1) Pull EVERY calendar you have (work, personal, shared) — not just "primary".
+    // 1) Pull EVERY calendar you have (work, personal, shared) - not just "primary".
     var calIds=['primary'];
     try{
       var lr=await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader',hdr);
@@ -2732,7 +2732,7 @@ async function fetchGCalWeek(force){
   }catch(e){
     console.warn('Google Calendar fetch failed:',e);
     if(e&&e.status===401){
-      // token dead — wipe it so the UI clearly says "reconnect"
+      // token dead - wipe it so the UI clearly says "reconnect"
       window.googleAccessToken=null;window.googleAccessTokenExpiry=0;
       try{localStorage.removeItem('_gcal_token');localStorage.removeItem('_gcal_token_exp');}catch(x){}
     }else if(e&&e.status===403){
@@ -2752,7 +2752,7 @@ async function addEventToGoogle(dateKey,name,time){
   if(mins<0){ // all-day
     var d=new Date(p[0],p[1]-1,p[2]),e=new Date(d);e.setDate(e.getDate()+1);
     body={summary:name,start:{date:dateKey},end:{date:gcalDK(e)}};
-  }else{ // timed — default 1 hour long
+  }else{ // timed - default 1 hour long
     var s=new Date(p[0],p[1]-1,p[2],Math.floor(mins/60),mins%60);
     body={summary:name,start:{dateTime:s.toISOString()},end:{dateTime:new Date(s.getTime()+3600000).toISOString()}};
   }
@@ -2792,11 +2792,11 @@ let weekly=ld('weekly',DEF_WEEKLY);
 let todos=ld('todos',[]);
 let goals=ld('goals',DEF_GOALS);
 goals=normalizeGoals(goals);
-// "Why I Do This" — seeded once from the old goal texts (they read like
+// "Why I Do This" - seeded once from the old goal texts (they read like
 // statements of purpose, not finishable goals)
 let mission=ld('mission',null);
 if(mission===null){mission=goals.map(function(g){return g.text;});sv('mission',mission);}
-// "KNOCK IT OFF" — the stop list. What NOT to do, right under the goals.
+// "KNOCK IT OFF" - the stop list. What NOT to do, right under the goals.
 const DEF_STOP=[
   'Stop analyzing people.',
   "Stop waiting until you're broke to work.",
@@ -2813,7 +2813,7 @@ const DEF_STOP=[
 ];
 let stopList=ld('stopList',DEF_STOP);
 let stopRule=ld('stopRule',"If I've been thinking about it for 10+ minutes, I'm probably avoiding the work that would actually solve it.");
-let stopHits=ld('stopHits',{}); // dayKey -> {lineText:true} — tap a line when you held it that day
+let stopHits=ld('stopHits',{}); // dayKey -> {lineText:true} - tap a line when you held it that day
 let revLog=ld('revLog',[]);
 let revFilter='week';
 let revChart=null,compChart=null,trendChart=null,trendTestChart=null;
@@ -2850,9 +2850,9 @@ let hoursLog=ld('hoursLog',{});
 // viewingDay: 0 = today, -1 = yesterday, etc.
 let viewingDay=0;
 const viewKey=()=>{const d=new Date();d.setDate(d.getDate()+viewingDay);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-// Week flips SUNDAY 11PM, not midnight — Sunday daytime still belongs to the
+// Week flips SUNDAY 11PM, not midnight - Sunday daytime still belongs to the
 // ending week, so weekly checks survive through Sunday evening then reset.
-// (Also normalizes to midnight — the old formula let time-of-day leak into the
+// (Also normalizes to midnight - the old formula let time-of-day leak into the
 // week number, which made the flip drift into Saturday evening.)
 const weekKey=()=>{var d=new Date();if(d.getDay()===0&&d.getHours()<23)d.setDate(d.getDate()-1);d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var jan1=new Date(d.getFullYear(),0,1);var wk=Math.ceil((Math.round((d-jan1)/86400000)+jan1.getDay()+1)/7);return d.getFullYear()+'-W'+(''+wk).padStart(2,'0');}
 const getDS=()=>{var day=ld('ds_'+viewKey(),{m:{},e:{},t:{},s:{},vn:{},v:{},c:{},mo:{},a:{},bt:{},co:{},pr:{}});var wk=ld('ws_'+weekKey(),{w:{},moves:{}});if(!wk.moves)wk.moves={};day.w=wk.w;day.moves=wk.moves;return day;}
@@ -2871,7 +2871,7 @@ function weekKeyFor(k){
 
 // SOURCE OF TRUTH for the graph: compute a day's completion % directly from
 // the tracker data (ds_YYYY-MM-DD + that week's recurring checks). Same math
-// as the Today Overall bar, but works for ANY date — so the trend chart pulls
+// as the Today Overall bar, but works for ANY date - so the trend chart pulls
 // live percentages instead of frozen snapshots. Journal saves have zero
 // effect on these numbers; the journal only supplies the day's title.
 function computeDayPct(k){
@@ -2885,21 +2885,21 @@ function computeDayPct(k){
   var pDone=morning.filter(function(t){return ds.m[t.id];}).length+evening.filter(function(t){return ds.e[t.id];}).length;
   var dayW=weekly.filter(function(x){return x.days.includes(dow);});
   pTotal+=dayW.length;pDone+=dayW.filter(function(x){return w[x.id];}).length;
-  // -- BUSINESS (daily portion; Sales/Bottlenecks/Admin are weekly, Content/Product weekly — all excluded) --
+  // -- BUSINESS (daily portion; Sales/Bottlenecks/Admin are weekly, Content/Product weekly - all excluded) --
   var bTotal=0,bDone=0;
   bTotal+=bizVisNon.length;bDone+=bizVisNon.filter(function(t){return ds.vn[t.id];}).length;
   bDone+=bizVis.some(function(t){return ds.v[t.id];})?1:0;bTotal+=1;
   [{l:bizClient,dm:ds.c},{l:bizMoney,dm:ds.mo}].forEach(function(g){bTotal+=g.l.length;bDone+=g.l.filter(function(t){return g.dm[t.id];}).length;});
   var pPct=pTotal?Math.round(pDone/pTotal*100):0;
   var bPct=bTotal?Math.round(bDone/bTotal*100):0;
-  // Business moved to the UTS CRM — its rolled-up daily % arrives over the bridge (crmBridge.bizPct).
+  // Business moved to the UTS CRM - its rolled-up daily % arrives over the bridge (crmBridge.bizPct).
   // When the CRM has this day, it drives the Business line AND business's share of the overall score.
   try{var _cb=((ld('crmBridge',{})||{}).bizPct)||{};
     if(Object.prototype.hasOwnProperty.call(_cb,k)){
       bPct=Math.max(0,Math.min(100,Math.round(+_cb[k]||0)));
       bDone=Math.round(bPct/100*(bTotal>0?bTotal:4)); if(bTotal<=0)bTotal=4;
     }}catch(e){}
-  // Doula V1: business buckets removed — the day score is personal completion only
+  // Doula V1: business buckets removed - the day score is personal completion only
   var done=pDone,total=pTotal;
   var pct=total?Math.round(done/total*100):0;
   return {pct:pct,pPct:pPct,bPct:bPct,done:done,total:total,hasData:localStorage.getItem('ds_'+k)!==null};
@@ -2979,13 +2979,13 @@ let _burstTick=0;
 let _scheduleTick=0;
 function updateClock(){
   document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'America/Los_Angeles'});
-  // dryer reminder watch — cheap check every ~30s (persisted, survives reloads)
+  // dryer reminder watch - cheap check every ~30s (persisted, survives reloads)
   if(++_laundryTick>=30){_laundryTick=0;try{checkLaundryReminders();}catch(e){}}
-  // today-list task timers — cheap text-only update every second while running
+  // today-list task timers - cheap text-only update every second while running
   try{tickTodayTimers();}catch(e){}
-  // day-schedule live highlight — cheap re-render every ~20s
+  // day-schedule live highlight - cheap re-render every ~20s
   if(++_scheduleTick>=20){_scheduleTick=0;try{renderDaySchedule();}catch(e){}}
-  // burst pacer — re-highlight the lists once a minute while a burst runs
+  // burst pacer - re-highlight the lists once a minute while a burst runs
   if(++_burstTick>=60){
     _burstTick=0;
     try{
@@ -3002,7 +3002,7 @@ function updateClock(){
     _clockDay=tk;
     try{initDates();updateDayNav();rolloverTodayList();renderAll();}catch(e){console.error('Midnight refresh error:',e);}
   }
-  // week watch: Sunday 11pm — weekly checks reset to a fresh week
+  // week watch: Sunday 11pm - weekly checks reset to a fresh week
   var wk=weekKey();
   if(_clockWeek===null){_clockWeek=wk;}
   else if(_clockWeek!==wk){
@@ -3033,7 +3033,7 @@ function renderGoals(){
     ?goals.map(function(g,i){var on=!!g.done;
       return '<span class="goal-m'+(on?' done':'')+'" onclick="toggleGoal('+i+')">'+(on?'&#10003; ':'')+g.text+'</span>';
     }).join('')
-    :'<span style="font-size:11px;color:var(--t3)">No goals set yet — add real, finishable goals and check them off</span>';
+    :'<span style="font-size:11px;color:var(--t3)">No goals set yet - add real, finishable goals and check them off</span>';
 }
 function toggleGoal(i){
   if(!goals[i])return;
@@ -3105,9 +3105,9 @@ function renderMissionEdit(){
 function delMission(i){mission.splice(i,1);sv('mission',mission);renderMissionEdit();renderMission();}
 
 // -- KNOCK IT OFF (STOP LIST) --------------------------------------------------─
-// Did you or didn't you — each line gets a Yes / No answer per day so he
+// Did you or didn't you - each line gets a Yes / No answer per day so he
 // actually thinks about whether he did the thing. No = held the line (good).
-// Legacy data: old taps stored `true` (= held) — migrated to 'n' at load.
+// Legacy data: old taps stored `true` (= held) - migrated to 'n' at load.
 function migrateSalesList(){
   if(Array.isArray(bizSales)&&bizSales.some(function(t){return t.id==='s2';})){
     bizSales=bizSales.filter(function(t){return t.id!=='s2';});
@@ -3151,7 +3151,7 @@ function renderStop(){
     r.title='Tap to edit the rule';
     r.onclick=editStopRule;
   }
-  // numbers + line graph — daily % of lines held (answered No), last 14 days
+  // numbers + line graph - daily % of lines held (answered No), last 14 days
   var pctEl=document.getElementById('stopPct');
   var todayPct=stopList.length?Math.round(heldCount/stopList.length*100):0;
   if(pctEl)pctEl.textContent=todayPct+'%';
@@ -3288,7 +3288,7 @@ function savePlanToday(){
 
 // -- DAILY BURSTS ---------------------------------------------------------------
 // Three separate focused runs instead of one impossible 4h block covering all
-// 33 boxes: Morning (90m) · Business (150m default — tap target for 2–3h) ·
+// 33 boxes: Morning (90m) · Business (150m default - tap target for 2–3h) ·
 // Evening (90m). Each burst walks its own boxes against its own clock: the box
 // you should be on highlights yellow; undone boxes you should be past get a
 // faint yellow edge. Targets are editable (tap the "Xm target" chip).
@@ -3328,7 +3328,7 @@ function buildBurstSeq(which){
     morning.forEach(function(t){seq.push({k:'m:'+t.id,label:t.name,min:taskMin(t,5)});});
   }else if(which==='b'){
     bizVisNon.forEach(function(t){seq.push({k:'vn:'+t.id,label:t.name,min:taskMin(t,10)});});
-    seq.push({k:'v:*',label:'Visibility — choose one',min:groupMin(bizVis,15)});
+    seq.push({k:'v:*',label:'Visibility - choose one',min:groupMin(bizVis,15)});
     bizClient.forEach(function(t){seq.push({k:'c:'+t.id,label:t.name,min:taskMin(t,10)});});
     bizMoney.forEach(function(t){seq.push({k:'mo:'+t.id,label:t.name,min:taskMin(t,5)});});
   }else if(which==='e'){
@@ -3343,7 +3343,7 @@ function toggleBurst(which){
   var b=burstState(which);
   var k='burst_'+which+'_'+todayKey();
   if(b&&b.start&&!b.ended){
-    // STOP — tasks are done, clock the run. This is the number to beat.
+    // STOP - tasks are done, clock the run. This is the number to beat.
     var ended=Date.now();
     sv(k,{start:b.start,ended:ended});
     var mins=Math.max(1,Math.round((ended-b.start)/60000));
@@ -3351,7 +3351,7 @@ function toggleBurst(which){
     if(!bt[todayKey()])bt[todayKey()]={};
     bt[todayKey()][which]=mins;
     sv('burstTimes',bt);
-  } else sv(k,{start:Date.now()}); // start (or restart — new time replaces old on stop)
+  } else sv(k,{start:Date.now()}); // start (or restart - new time replaces old on stop)
   _pace=computePace();
   renderBurst();renderSection('morning');renderSection('evening');renderAllBiz();
 }
@@ -3405,7 +3405,7 @@ function computePace(){
           if(elapsed>=end){map[x.k]='past';if(!isDone(x.k))behind++;}
           else if(elapsed>=start){map[x.k]='now';nowLabel=x.label;}
         });
-        if(elapsed>=cum)nowLabel='done — everything should be checked by now';
+        if(elapsed>=cum)nowLabel='done - everything should be checked by now';
         info.nowLabel=nowLabel;info.behind=behind;
       }
     }
@@ -3413,7 +3413,7 @@ function computePace(){
   });
   return {active:anyBurstActive(),map:map,bursts:bursts};
 }
-// class for a task row given its pace key — '' when burst idle or task done
+// class for a task row given its pace key - '' when burst idle or task done
 function paceCls(k,done){
   if(done||!_pace||!_pace.active)return '';
   var st=_pace.map[k];
@@ -3442,7 +3442,7 @@ function renderBurst(){
       html+='<div style="font-size:11px;color:var(--t);margin-top:4px;">&#9201; <b>'+Math.floor(info.elapsed/60)+'h '+(info.elapsed%60)+'m</b> in &middot; target '+fmtMin(info.target)
         +(d.id==='b'&&info.nowLabel?'<br>You should be at: <b>'+info.nowLabel+'</b>':'')
         +(d.id==='b'?(info.behind?'<br><span style="color:var(--coral);">'+info.behind+' box'+(info.behind===1?'':'es')+' behind pace</span>':'<br><span style="color:var(--green);">on pace &#10003;</span>'):'')
-        +'<br><span style="color:var(--t2);font-size:10px;">Hit Stop when the list is done &mdash; that clocks your time</span>'
+        +'<br><span style="color:var(--t2);font-size:10px;">Hit Stop when the list is done - that clocks your time</span>'
         +'</div>';
     }else{
       var bits=[];
@@ -3566,7 +3566,7 @@ function makeListDraggable(container,onReorder){
       onReorder(newOrder);
     });
 
-    // Touch support (mobile) — simple long-press drag using touch events
+    // Touch support (mobile) - simple long-press drag using touch events
     var touchStartY=null;
     row.addEventListener('touchstart',function(e){
       touchStartY=e.touches[0].clientY;
@@ -3749,7 +3749,7 @@ function toggleWeekly(id){
   wk.w[id]=!wk.w[id];
   if(wk.w[id])wk.w[id+'_ts']=nowStr(); else delete wk.w[id+'_ts'];
   sv('ws_'+weekKey(),wk);
-  // permanent archive — completions stay in the data forever, even after the
+  // permanent archive - completions stay in the data forever, even after the
   // Sunday 11pm weekly reset wipes the checkboxes
   var arch=ld('weeklyArchive',[]);
   if(wk.w[id]){
@@ -3970,7 +3970,7 @@ function mbToggle(iid){var k=viewKey();if(!customDone[k])customDone[k]={};if(cus
 function renderMyBlocks(){var host=document.getElementById('myBlocksBody');if(!host)return;
   var esc=(typeof window!=='undefined'&&window.esc)?window.esc:function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var k=viewKey();var done=customDone[k]||{};
-  if(!customBlocks.length){host.innerHTML='<div style="font-size:12px;color:var(--t3);">No blocks yet — add one below to start tracking it.</div>';return;}
+  if(!customBlocks.length){host.innerHTML='<div style="font-size:12px;color:var(--t3);">No blocks yet - add one below to start tracking it.</div>';return;}
   host.innerHTML=customBlocks.map(function(b){
     var ok=b.items.filter(function(i){return done[i.id];}).length;
     var items=b.items.map(function(i){var on=!!done[i.id];
@@ -4007,13 +4007,13 @@ function renderPatterns(){var host=document.getElementById('patternsBody');if(!h
   var lines=[];['weed','alcohol','tobacco'].forEach(function(f){var s=_subSplit(f);if(s.used.n>=2&&s.clean.n>=2){var up=Math.round(s.used.p/s.used.n),cp=Math.round(s.clean.p/s.clean.n);var diff=cp-up;lines.push(f.charAt(0).toUpperCase()+f.slice(1)+' days ran <b>'+up+'%</b> vs <b>'+cp+'%</b> clean ('+(diff>=0?'&minus;'+diff:'+'+(-diff))+' pts)');}});
   if(lines.length){H+=ph('What moves your days')+'<ul style="margin:4px 0 8px;padding-left:18px;font-size:13px;color:var(--t);">'+lines.map(function(l){return '<li style="margin:3px 0;">'+l+'</li>';}).join('')+'</ul>';}
   var t=_scTally();var scTot=t.future+t.old+t.mixed;
-  if(scTot){H+=ph('Becoming — future self vs old self')+'<div style="font-size:13px;color:var(--t);margin:4px 0 4px;">'+t.future+' future &middot; '+t.mixed+' mixed &middot; '+t.old+' old &nbsp;<span style="color:var(--t3);">('+Math.round(t.future/scTot*100)+'% future over '+scTot+' days)</span></div>';}
+  if(scTot){H+=ph('Becoming - future self vs old self')+'<div style="font-size:13px;color:var(--t);margin:4px 0 4px;">'+t.future+' future &middot; '+t.mixed+' mixed &middot; '+t.old+' old &nbsp;<span style="color:var(--t3);">('+Math.round(t.future/scTot*100)+'% future over '+scTot+' days)</span></div>';}
   if(J.length){var dd=J.map(function(e){return e.date;}).filter(Boolean).sort();H+='<div style="font-size:11px;color:var(--t3);margin-top:8px;">'+J.length+' entries &middot; '+(dd[0]||'')+' → '+(dd[dd.length-1]||'')+'</div>';}
   host.innerHTML=H||'<div style="font-size:12px;color:var(--t3);">Log a few journal entries and days, and your patterns surface here.</div>';
 }
 function _patCopy(txt,cb){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);cb&&cb();}catch(e){}}
 function exportPatterns(){var J=_journalsArr();var o=[];
-  o.push('DEEPER PATTERN ANALYSIS — my reflective-tracking data from Doula.');
+  o.push('DEEPER PATTERN ANALYSIS - my reflective-tracking data from Doula.');
   o.push('Read my journal entries and tracked signals and tell me, directly and specifically: the recurring patterns and wounds I keep circling, what triggers my off days, what helps, and where I am actually changing.');o.push('');
   var t=_scTally();o.push('SELF-CHECK (future vs old self): '+t.future+' future, '+t.mixed+' mixed, '+t.old+' old.');
   ['weed','alcohol','tobacco'].forEach(function(f){var s=_subSplit(f);if(s.used.n)o.push(f+': '+s.used.n+' days used (avg day '+(s.used.n?Math.round(s.used.p/s.used.n):0)+'%), '+s.clean.n+' clean (avg '+(s.clean.n?Math.round(s.clean.p/s.clean.n):0)+'%).');});
@@ -4025,15 +4025,15 @@ function exportPatterns(){var J=_journalsArr();var o=[];
 // ── CHARGE (by the book) + TODAY'S INTENTION (morning) + NIGHT CHECKS (evening) ──
 let chargeDone=ld('chargeDone',{}); let dayIntention=ld('dayIntention',{}); let nightChecks=ld('nightChecks',{}); let chargeOpen={};
 const CHARGE_TASKS=[
-  {id:'quiet',name:'10 min quiet',note:'Eyes closed, slow breathing, one phrase. Flow and calm come through daily practice, not reading about it — a calm baseline makes every decision better. (Law 18 · Daily quiet)'},
-  {id:'sun',name:'Morning sun + air (15 min)',note:'Before the screen. Five fuel sources: food, air, light, sun, good people. Sun, air and movement are free charge — energy is the base of all output. (Law 46 · 40)'},
-  {id:'own',name:"Own thoughts before anyone else's",note:"No feed, no texts, no other voices in the first 30 minutes. You see what you look for — whatever you prime yourself to notice you find everywhere, so set your own frame before the world sets it for you. (Law 10)"}
+  {id:'quiet',name:'10 min quiet',note:'Eyes closed, slow breathing, one phrase. Flow and calm come through daily practice, not reading about it - a calm baseline makes every decision better. (Law 18 · Daily quiet)'},
+  {id:'sun',name:'Morning sun + air (15 min)',note:'Before the screen. Five fuel sources: food, air, light, sun, good people. Sun, air and movement are free charge - energy is the base of all output. (Law 46 · 40)'},
+  {id:'own',name:"Own thoughts before anyone else's",note:"No feed, no texts, no other voices in the first 30 minutes. You see what you look for - whatever you prime yourself to notice you find everywhere, so set your own frame before the world sets it for you. (Law 10)"}
 ];
 const NIGHT_CHECKS=[
   {id:'loops',name:'Close open loops',note:"Write down what's unfinished so it stops running in your head."},
   {id:'tomorrow',name:'Program tomorrow',note:"Set tomorrow's one thing before you sleep."},
-  {id:'exchange',name:'Exchange — connect',note:'A real moment with someone, or gratitude. Give before you rest.'},
-  {id:'protect',name:'Protect your state',note:'Screens down, wind down. Guard sleep — it builds your reserves.'}
+  {id:'exchange',name:'Exchange - connect',note:'A real moment with someone, or gratitude. Give before you rest.'},
+  {id:'protect',name:'Protect your state',note:'Screens down, wind down. Guard sleep - it builds your reserves.'}
 ];
 function chargeToggle(id){var k=viewKey();if(!chargeDone[k])chargeDone[k]={};if(chargeDone[k][id])delete chargeDone[k][id];else chargeDone[k][id]=true;sv('chargeDone',chargeDone);renderCharge();}
 function chargeNoteToggle(id){chargeOpen[id]=!chargeOpen[id];renderCharge();}
@@ -4056,7 +4056,7 @@ function renderNight(){var host=document.getElementById('nightCheckTask');if(!ho
   var ok=NIGHT_CHECKS.filter(function(c){return done[c.id];}).length;var all=ok===NIGHT_CHECKS.length;var open=localStorage.getItem('nightOpen')==='1';
   var head='<div onclick="nightOpenToggle()" style="display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid var(--b);cursor:pointer;">'
     +'<span class="chk" style="border-radius:50%;flex-shrink:0;'+(all?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'"></span>'
-    +'<span style="flex:1;font-size:14px;font-weight:600;'+(all?'color:var(--t3);text-decoration:line-through;':'')+'">🌙 Close the Loop — Exchange &amp; Protect</span>'
+    +'<span style="flex:1;font-size:14px;font-weight:600;'+(all?'color:var(--t3);text-decoration:line-through;':'')+'">🌙 Close the Loop - Exchange &amp; Protect</span>'
     +'<span style="font-size:11px;color:var(--t3);">'+ok+'/'+NIGHT_CHECKS.length+' '+(open?'▾':'▸')+'</span></div>';
   var body='';
   if(open){body='<div style="padding:2px 0 8px 6px;">'+NIGHT_CHECKS.map(function(c){var on=!!done[c.id];return '<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0;"><button class="chk" style="border-radius:50%;margin-top:1px;flex-shrink:0;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="nightToggle(\''+c.id+'\')"></button><div style="flex:1;"><div style="font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+c.name+'</div><div style="font-size:11px;color:var(--t3);line-height:1.35;">'+c.note+'</div></div></div>';}).join('')+'</div>';}
@@ -4075,8 +4075,8 @@ function renderProtocol(){var el=document.getElementById('protoBody');if(!el)ret
     +'<input class="inp" placeholder="Today I\'m looking for ___" value="'+esc(day.intent)+'" onchange="protoText(\'intent\',this)" style="margin-bottom:14px;">'
     +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:2px;font-weight:700;">Night &middot; How I Showed Up</div>'
     +protoBattRow('&#129504; Mind','mind',day)+protoBattRow('&#10084;&#65039; Heart','heart',day)+protoBattRow('&#129522; Attraction','attraction',day)
-    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg &mdash; Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>';
-  // "What pulled me off" now lives in the night journal — keep that input in sync
+    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg - Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>';
+  // "What pulled me off" now lives in the night journal - keep that input in sync
   var _nl=document.getElementById('nightLeakInp');if(_nl)_nl.value=day.leak||'';
 }
 // ── SUBSTANCE TRACKER: tobacco / weed / alcohol + estimated times ──
@@ -4094,14 +4094,14 @@ function renderSubstance(){var bt=document.getElementById('substanceBtns');if(!b
   var corr=document.getElementById('substanceCorr');if(!corr)return;var tot=Object.keys(substanceLog).length;
   if(tot<3){corr.innerHTML='<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and your used-vs-clean completion &amp; money shows up here.</div>';return;}
   function row(l,c){if(!c.n)return '';return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b);flex-wrap:wrap;"><span style="min-width:120px;font-weight:700;font-size:12px;">'+l+'</span><span style="font-size:11px;color:var(--t2);">'+c.n+' day'+(c.n===1?'':'s')+'</span><span style="margin-left:auto;font-size:12px;"><b style="color:var(--gold);">'+Math.round(c.pct/c.n)+'%</b> <span style="color:var(--t3);font-size:10px;">avg day</span></span><span style="font-size:12px;"><b style="color:var(--green);">$'+Math.round(c.rev/c.n).toLocaleString()+'</b> <span style="color:var(--t3);font-size:10px;">avg</span></span></div>';}
-  corr.innerHTML='<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">Used vs clean &mdash; avg day completion &amp; revenue</div>'+row('&#128683; Clean days',g.clean)+row('&#9888;&#65039; Used days',g.used);
+  corr.innerHTML='<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">Used vs clean - avg day completion &amp; revenue</div>'+row('&#128683; Clean days',g.clean)+row('&#9888;&#65039; Used days',g.used);
 }
 // Per-day model: {sex:[time,...], solo:[time,...]}. Count = array length.
 // Legacy values ('none'/'solo'/'sex' strings) are normalized on read.
 function intimacyNorm(v){
   if(v&&typeof v==='object'&&!Array.isArray(v))return {sex:(v.sex||[]).slice(),solo:(v.solo||[]).slice()};
-  if(v==='sex')return {sex:['—'],solo:[]};
-  if(v==='solo')return {sex:[],solo:['—']};
+  if(v==='sex')return {sex:['-'],solo:[]};
+  if(v==='solo')return {sex:[],solo:['-']};
   return {sex:[],solo:[]};
 }
 function intimacyAdd(type){
@@ -4153,7 +4153,7 @@ function renderIntimacy(){
   var corr=document.getElementById('intimacyCorr');if(!corr)return;
   corr.innerHTML=tot<3
     ?'<div style="font-size:11px;color:var(--t3);padding-top:2px;">Log a few days and the breakdown vs your money &amp; completion shows up here.</div>'
-    :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">By state &mdash; avg day completion &amp; revenue</div>'+rows;
+    :'<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:8px 0 1px;">By state - avg day completion &amp; revenue</div>'+rows;
 }
 const SMOKE_KINDS=[{key:'alcohol',label:'Alcohol &#127866;'},{key:'tobacco',label:'Tobacco &#128684;'},{key:'weed',label:'Weed &#127807;'}];
 
@@ -4194,7 +4194,7 @@ function smokeStreak(map){
 }
 
 function renderSmokeTracker(){
-  // DAYS WITHOUT — one row per substance: big current streak, longest, and a
+  // DAYS WITHOUT - one row per substance: big current streak, longest, and a
   // one-tap "Clean today" check. Old weed/tobacco sun data carries over.
   var el=document.getElementById('smokeRows');
   if(!el)return;
@@ -4319,7 +4319,7 @@ function delPersonalTodo(id){
   sv('personalTodos',personalTodos);
   renderPersonalTodo();
 }
-// -- collapsible Personal To-Do — defaults closed on every load; remembers
+// -- collapsible Personal To-Do - defaults closed on every load; remembers
 // whichever state you last left it in during a session via localStorage --
 function togglePersonalTodo(e){
   if(e)e.stopPropagation();
@@ -4397,7 +4397,7 @@ function setTodayItems(items){todayLists[viewKey()]=items;sv('todayLists',todayL
 // -- TODAY-LIST MERGE HELPERS (moved out of the Firebase module) ----------------
 // These are pure JS with no Firebase dependency. They used to live in the
 // module script, which is deferred AND can fail to run entirely if the
-// gstatic import is slow or blocked — which left rolloverTodayList calling
+// gstatic import is slow or blocked - which left rolloverTodayList calling
 // window.killTodayGhosts before it existed. Defined here, they're always
 // available, online or offline. Still assigned to window.* so the module's
 // sync listener finds them.
@@ -4405,7 +4405,7 @@ function setTodayItems(items){todayLists[viewKey()]=items;sv('todayLists',todayL
 window._tlKey = function(item){ return item.todoId ? 't:' + item.todoId : 'n:' + item.name; };
 
 // -- DELETION TOMBSTONES -------------------------------------------------------
-// The sync merge is a union — without these, deleting an item locally loses to
+// The sync merge is a union - without these, deleting an item locally loses to
 // any device/cloud copy that still has it, and the item resurrects at the
 // bottom of the list on the next sync. X-ing an item now records a tombstone;
 // merges and rollover drop any copy of that item CREATED BEFORE the deletion.
@@ -4418,10 +4418,10 @@ window._tlItemTs = function(item){
 window.recordTlTombstone = function(item){
   try{
     var tomb=ld('tlTombstones',{});
-    // store the delete DAY too — carried copies get fresh ids each rollover,
+    // store the delete DAY too - carried copies get fresh ids each rollover,
     // so a raw timestamp compare can't tell a stale carry from a real re-add
     tomb[window._tlKey(item)]={ts:Date.now(),day:todayKey()};
-    // prune tombstones older than 14 days — by then every device has synced
+    // prune tombstones older than 14 days - by then every device has synced
     var cutoff=Date.now()-14*86400000;
     Object.keys(tomb).forEach(function(k){
       var r=tomb[k];var rts=(typeof r==='number')?r:(r&&r.ts)||0;
@@ -4442,7 +4442,7 @@ window.applyTlTombstones = function(lists){
         var tts=(typeof rec==='number')?rec:(rec.ts||0);
         var tday=(typeof rec==='object'&&rec.day)?rec.day:null;
         if(item.carriedFrom){
-          // a CARRIED copy is never a fresh re-add — its rollover-fresh id
+          // a CARRIED copy is never a fresh re-add - its rollover-fresh id
           // can't vouch for it. It survives only if its lineage began AFTER
           // the day it was deleted (a real re-add that later carried over).
           return tday?item.carriedFrom>tday:false;
@@ -4457,7 +4457,7 @@ window.applyTlTombstones = function(lists){
 
 // GHOST KILLER: once an item is marked done on day D, any INCOMPLETE copy of the
 // same item whose lineage (carriedFrom, or its own day) started on-or-before D is
-// a stale-device ghost — kill it. A genuinely new task re-added later has a
+// a stale-device ghost - kill it. A genuinely new task re-added later has a
 // lineage that starts AFTER the done record, so it survives.
 window.killTodayGhosts = function(lists) {
   try {
@@ -4473,11 +4473,11 @@ window.killTodayGhosts = function(lists) {
     Object.keys(lists).forEach(function(day){
       var filtered = (lists[day] || []).filter(function(item){
         if(!item || !item.name) return false;
-        if(item.done) return true; // done items are the archive record — always keep
+        if(item.done) return true; // done items are the archive record - always keep
         var dd = doneDay[window._tlKey(item)];
         if(!dd) return true;
         // a CARRIED copy whose lineage began on-or-before the done day is a
-        // stale-device rollover of the finished item — kill it. (This is how
+        // stale-device rollover of the finished item - kill it. (This is how
         // done items were coming back: an item added+finished the same day
         // had carriedFrom === doneDay on the stale copy, and >= let it live.)
         if(item.carriedFrom) return item.carriedFrom > dd;
@@ -4505,7 +4505,7 @@ window.mergeTodayLists = function(a, b) {
         const key = item.todoId ? 't:' + item.todoId : 'n:' + item.name;
         const prev = seen[key];
         if(!prev) { seen[key] = Object.assign({}, item); order.push(key); return; }
-        // same logical item on both sides — combine
+        // same logical item on both sides - combine
         if(item.done && !prev.done) { prev.done = true; prev.ts = item.ts || prev.ts; }
         if(item.carriedFrom && (!prev.carriedFrom || item.carriedFrom < prev.carriedFrom)) prev.carriedFrom = item.carriedFrom;
         if(!prev.todoId && item.todoId) prev.todoId = item.todoId;
@@ -4545,7 +4545,7 @@ window.mergeTodayLists = function(a, b) {
 // Carry unfinished items from previous days into today (priority list).
 // Done items stay on their original day as the record. Idempotent + deduped.
 // HARDENED: per-item error isolation (one bad record can't abort the whole
-// carry), and NOTHING is ever silently deleted — an item either carries to
+// carry), and NOTHING is ever silently deleted - an item either carries to
 // today or stays on its day as a done record.
 function rolloverTodayList(){
   try{
@@ -4588,7 +4588,7 @@ function rolloverTodayList(){
             var isGhost=item.carriedFrom?(item.carriedFrom<=dd):(k<dd);
             if(isGhost){changed=true;return;}
           }
-          // if the linked to-do was completed elsewhere, the work IS done —
+          // if the linked to-do was completed elsewhere, the work IS done -
           // keep the item on its day as a DONE record instead of deleting it
           if(item.todoId){
             var td=todosArr.find(function(x){return x&&x.id===item.todoId;});
@@ -4613,7 +4613,7 @@ function rolloverTodayList(){
             today.push(carried);
           }
         }catch(itemErr){
-          // never let one bad record kill the whole carry — keep it in place
+          // never let one bad record kill the whole carry - keep it in place
           console.error('Rollover item error (kept in place):',itemErr,item);
           keep.push(item);
         }
@@ -4643,7 +4643,7 @@ function renderToday(){
   var emp=document.getElementById('todayEmpty');
   if(!el)return;
   // self-heal: if anything incomplete is still sitting on a past day (a
-  // skipped/failed rollover, or synced-in data), carry it now. Idempotent —
+  // skipped/failed rollover, or synced-in data), carry it now. Idempotent -
   // writes only when something actually moves.
   if(viewingDay===0)rolloverTodayList();
   var items=getTodayItems();
@@ -4688,7 +4688,7 @@ function renderToday(){
       +'</div>'
       +timerBits
       +'<button class="type-pill '+typ+'" onclick="todayType(this)" title="Cycle type: Task / Photo Edit / Video Edit">'+TYPE_LBL[typ]+'</button>'
-      +'<button class="money-pill'+(hasMoney?' has':'')+'" onclick="todayMoney(this)" title="Set $ — paid work jumps to the top">'+(hasMoney?'$'+fmtMoney(t.amount):'$')+'</button>'
+      +'<button class="money-pill'+(hasMoney?' has':'')+'" onclick="todayMoney(this)" title="Set $ - paid work jumps to the top">'+(hasMoney?'$'+fmtMoney(t.amount):'$')+'</button>'
       +'<button class="tag-pill'+(isClient?' client':'')+'" onclick="todayTag(this)" title="Toggle client / internal">'+(isClient?'CLIENT':'INT')+'</button>'
       +'<button class="task-del" onclick="todayDel(this)">&#215;</button></div>';
   }
@@ -4749,7 +4749,7 @@ function makeTodaySectionsDraggable(){
     });
   }
   function commit(){ todayRebuildFromDOM(); renderToday(); }
-  // Slot the dragged row into wherever (x,y) points — a row (above/below its
+  // Slot the dragged row into wherever (x,y) points - a row (above/below its
   // midpoint) or a section's blank area.
   function moveTo(x,y){
     if(!dragged)return;
@@ -4858,7 +4858,7 @@ function todayTimer(btn){
   setTodayItems(items);
   renderToday();
 }
-// live tick — update just the elapsed text every second while anything runs
+// live tick - update just the elapsed text every second while anything runs
 function tickTodayTimers(){
   var spans=document.querySelectorAll('#todayList .task-time.running');
   if(!spans.length)return;
@@ -4902,7 +4902,7 @@ function confirmTlAdd(){
   if(!n){closeTlAdd();return;}
   var amt=parseFloat((document.getElementById('tlAddAmt').value||'').replace(/[^0-9.]/g,''));
   var item={id:'ty'+Date.now(),name:n,done:false,type:tlAddType};
-  if(amt&&amt>0)item.amount=amt;         // paid work — render floats it to the top
+  if(amt&&amt>0)item.amount=amt;         // paid work - render floats it to the top
   var items=getTodayItems();
   items.push(item);
   setTodayItems(items);
@@ -4925,7 +4925,7 @@ function todayType(btn){
 // Tap the $ pill to set / edit / clear the amount. Setting one makes it priority.
 function todayMoney(btn){
   var id=btn.closest('.task-row').dataset.tid;
-  openModal('Set $ amount','e.g. 120 — blank to clear','',false,function(v){
+  openModal('Set $ amount','e.g. 120 - blank to clear','',false,function(v){
     var items=getTodayItems();
     var t=items.find(function(x){return x.id===id;});
     if(!t)return;
@@ -5020,7 +5020,7 @@ let readyToPost=ld('readyToPost',[]);
 // save on the fly. Posts group under these in the Projects tab.
 const DEF_RTP_TAGS=['Sab Zada Shorts','Client Spotlights','Mini Vlogs','Which Shot is AI?'];
 let rtpTags=ld('rtpTags',DEF_RTP_TAGS.slice());
-let rtpView='queue';          // 'queue' | 'projects' — UI state, not persisted
+let rtpView='queue';          // 'queue' | 'projects' - UI state, not persisted
 let rtpTagEditId=null;        // id of the row whose tag editor is open
 let rtpProjClosed={};         // tag -> true when that project group is collapsed
 const RTP_TAG_COLORS=['#f2c94c','#ec4899','#5b8dee','#00d68f','#a855f7','#f97316','#14b8a6','#ff6b6b'];
@@ -5061,7 +5061,7 @@ function rtpBuckets(){
   return b;
 }
 // Mirror posting into the daily tracker: ticking any platform here auto-checks
-// the daily "Post on UTS daily — multiple platforms" box (v3) for TODAY, so a
+// the daily "Post on UTS daily - multiple platforms" box (v3) for TODAY, so a
 // post is never logged twice. If every platform-post for today gets undone and
 // we were the one who checked the box, we clear it again. Manual checks are left
 // alone (we only clear boxes we set ourselves, flagged with an _auto marker).
@@ -5094,7 +5094,7 @@ function rtpPlatChips(it){
   return '<div class="rtp-plats">'+RTP_PLATS.map(function(p){
     var on=it.posted&&it.posted[p.k];
     var when=(on&&it.postedAt&&it.postedAt[p.k])?fmtDate(it.postedAt[p.k]):'';
-    return '<span class="rtp-plat'+(on?' on':'')+'" onclick="rtpTogglePlat(\''+it.id+'\',\''+p.k+'\')" title="'+(on?'Posted '+when+' — click to undo':'Mark posted on '+p.l)+'">'+(on?'\u2713 ':'')+p.l+'</span>';
+    return '<span class="rtp-plat'+(on?' on':'')+'" onclick="rtpTogglePlat(\''+it.id+'\',\''+p.k+'\')" title="'+(on?'Posted '+when+' - click to undo':'Mark posted on '+p.l)+'">'+(on?'\u2713 ':'')+p.l+'</span>';
   }).join('')+'</div>';
 }
 function rtpTagsBar(it){
@@ -5348,7 +5348,7 @@ function renderPipeline(){
     return '<div class="pipe-row'+(stale?' stale':'')+(t.stage==='won'?' won':'')+(t.stage==='lost'?' lost':'')+'" data-pid="'+t.id+'">'
       +'<div class="pipe-info"><div class="pipe-name">'+escAttr(t.name)+'</div>'+sub+'</div>'
       +'<button class="pipe-stage" style="color:'+st.c+';border-color:'+st.c+';" onclick="cycleLeadStage(this)" title="Tap to advance stage">'+st.l+'</button>'
-      +(active?'<button class="pipe-touch" onclick="touchLead(this)" title="Log an outreach — stamps today">&#128075;</button>':'')
+      +(active?'<button class="pipe-touch" onclick="touchLead(this)" title="Log an outreach - stamps today">&#128075;</button>':'')
       +'<button class="task-del" onclick="delLead(this)">&#215;</button></div>';
   }).join('');
 }
@@ -5413,7 +5413,7 @@ function renderHours(){
   if(tEl)tEl.textContent=(total%1?total.toFixed(1):total)+'h '+(viewingDay===0?'today':'this day');
   el.innerHTML=HOUR_BUCKETS.map(function(b){
     var v=day[b.k]||0;
-    // scale against an 8h reference day — NOT share-of-today (0.5h as the
+    // scale against an 8h reference day - NOT share-of-today (0.5h as the
     // only entry used to render as a full bar)
     var pct=Math.min(100,Math.round(v/8*100));
     return '<div class="hours-row">'
@@ -5492,7 +5492,7 @@ function renderBizSection(key,elId,dmKey){
       +'<div class="task-name '+(done?'done':'')+'">'+t.name+'</div>'
       +(dm[t.id+'_ts']?'<div class="task-ts">&#10003; '+dm[t.id+'_ts']+'</div>':'')
       +'</div>'
-      +(paced?'<span class="min-chip" onclick="editMin(\''+key+'\',\''+t.id+'\')" title="Minutes budgeted — tap to change">'+taskMin(t,10)+'m</span>':'')
+      +(paced?'<span class="min-chip" onclick="editMin(\''+key+'\',\''+t.id+'\')" title="Minutes budgeted - tap to change">'+taskMin(t,10)+'m</span>':'')
       +'<button class="task-del" onclick="bizDel(this)">&#215;</button>'
       +'</div>';
   }).join('');
@@ -5510,12 +5510,12 @@ function vnDel(btn){var row=btn.closest('.task-row');delBizRaw('visNon','vn',row
 
 function renderAllBiz(){
   const ds=getDS();
-  // Sales — choose one, 3× a week: bar fills as days-with-a-check accumulate
+  // Sales - choose one, 3× a week: bar fills as days-with-a-check accumulate
   renderBizSection('sales','salesList','s');
   const salesDays=countBizDaysThisWeek('s',bizSales);
   applyBar('salesBar','salesPct',Math.min(100,Math.round(salesDays/3*100)));
   var swn=document.getElementById('salesWeekNote');
-  if(swn)swn.textContent=Math.min(salesDays,3)+' of 3 days done this week'+(salesDays>=3?' — done! ✓':'');
+  if(swn)swn.textContent=Math.min(salesDays,3)+' of 3 days done this week'+(salesDays>=3?' - done! ✓':'');
   renderSalesTouches();
 
   // Visibility non-negotiable
@@ -5525,7 +5525,7 @@ function renderAllBiz(){
       +'<span class="drag-handle">&#8942;&#8942;</span>'
       +'<button class="chk '+(done?'done':'')+'" onclick="vnChk(this)"></button>'
       +'<div class="task-info"><div class="task-name '+(done?'done':'')+'">'+t.name+'</div>'+(ts?'<div class="task-ts">&#10003; '+ts+'</div>':'')+'</div>'
-      +'<span class="min-chip" onclick="editMin(\'visNon\',\''+t.id+'\')" title="Minutes budgeted — tap to change">'+taskMin(t,10)+'m</span>'
+      +'<span class="min-chip" onclick="editMin(\'visNon\',\''+t.id+'\')" title="Minutes budgeted - tap to change">'+taskMin(t,10)+'m</span>'
       +'<button class="task-del" onclick="vnDel(this)">&#215;</button>'
       +'</div>';
   }).join('');
@@ -5546,11 +5546,11 @@ function renderAllBiz(){
   // Others
   renderBizSection('client','clientList','c');applyBar('clientBar','clientPct',calcPct(bizClient,ds.c));
   renderBizSection('money','moneyList','mo');applyBar('moneyBar','moneyPct',calcPct(bizMoney,ds.mo));
-  // Admin — weekly deep-work block, not scored daily
+  // Admin - weekly deep-work block, not scored daily
   renderBizSection('admin','adminList','a');
   const adminDm=getWeeklyBizDm('admin');
   applyBar('adminBar','adminPct',calcPct(bizAdmin,adminDm));
-  // Bottlenecks — weekly deep-work block, with change log fed by the block timer
+  // Bottlenecks - weekly deep-work block, with change log fed by the block timer
   renderBizSection('bottle','bottleList','bt');
   const bottleDm=getWeeklyBizDm('bottle');
   applyBar('bottleBar','bottlePct',calcPct(bizBottle,bottleDm));
@@ -5596,7 +5596,7 @@ function toggleBiz(key,id){
 }
 
 // -- SYSTEMS CHANGE LOG ---------------------------------------------------------
-// Fed by the Bottlenecks/Systems weekly block timer (see stopWeeklyTimer) — every
+// Fed by the Bottlenecks/Systems weekly block timer (see stopWeeklyTimer) - every
 // stopped session with a note becomes a change-log entry.
 let sysLog=ld('sysLog',[]);
 function renderSysLog(){
@@ -5691,13 +5691,13 @@ function renderSalesTouches(){
   var doneCount=arr.filter(function(t){return t.done;}).length;
   var rowsHtml=arr.map(function(t,i){
     return '<div class="task-row">'
-      +'<button class="chk '+(t.done?'done':'')+'" onclick="toggleSalesTouch('+i+')" title="'+(t.done?'Uncheck':'Mark sent — logs who/what')+'"></button>'
+      +'<button class="chk '+(t.done?'done':'')+'" onclick="toggleSalesTouch('+i+')" title="'+(t.done?'Uncheck':'Mark sent - logs who/what')+'"></button>'
       +'<div class="task-info" '+(t.done?'style="cursor:pointer;" onclick="editSalesTouch('+i+')"':'')+'>'
       +'<div class="task-name '+(t.done?'done':'')+'">Message '+(i+1)+(t.who?' &rarr; '+escHtml(t.who):'')+'</div>'
       +(t.note?'<div class="task-ts">'+escHtml(t.note)+'</div>':'')
       +'</div></div>';
   }).join('');
-  var noteTxt=doneCount+' of 5 sent'+(k===todayKey()?' today':' on '+fmtDateShort(k))+(doneCount>=5?' — done! ✓':'');
+  var noteTxt=doneCount+' of 5 sent'+(k===todayKey()?' today':' on '+fmtDateShort(k))+(doneCount>=5?' - done! ✓':'');
   ['salesTouchList','sbSalesTouchList'].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.innerHTML=rowsHtml;
@@ -5786,7 +5786,7 @@ function setDayEnd(t){
 }
 window.setDayType=setDayType;window.setDayBlockHours=setDayBlockHours;window.setDayEnd=setDayEnd;
 
-/* ═══════════ SHOOT DAY — Shoot Log + Secure & Handoff closeout ═══════════ */
+/* ═══════════ SHOOT DAY - Shoot Log + Secure & Handoff closeout ═══════════ */
 const CLOSEOUT_ITEMS=[
   {id:'co1',t:'Media secured'},{id:'co2',t:'Backed up'},{id:'co3',t:'Gear accounted for'},
   {id:'co4',t:'Batteries charging'},{id:'co5',t:'Editor handoff'},{id:'co6',t:'Expenses logged'},
@@ -5840,7 +5840,7 @@ function minToClock(mins){
   return h12+':'+p2(m)+' '+ap;
 }
 function nowMinutes(){var d=new Date();return d.getHours()*60+d.getMinutes();}
-// Bottlenecks, Admin, Content and Product are weekly deep-work blocks now — they
+// Bottlenecks, Admin, Content and Product are weekly deep-work blocks now - they
 // don't get a daily time slice in the day schedule anymore (their TimeBadge is
 // driven by renderWeeklyTimer instead, showing time logged this week).
 const BIZ_SECTION_LIST=[
@@ -5863,8 +5863,8 @@ function computeDaySchedule(){
   var totalHours=(75+bizTotalMin+75)/60;
 
   // Each business section (UTS, Client Comms, Sales, Money, Bottlenecks, Admin,
-  // Content, Product) gets its own slice of the business block — they don't get
-  // lumped together as one "shoot" chunk. Sections with a fixedMin (e.g. Money —
+  // Content, Product) gets its own slice of the business block - they don't get
+  // lumped together as one "shoot" chunk. Sections with a fixedMin (e.g. Money -
   // it's a 15-min task, not an even share) get that flat amount; everything else
   // splits what's left evenly.
   var fixedTotal=BIZ_SECTION_LIST.reduce(function(s,x){return s+(x.fixedMin||0);},0);
@@ -5920,7 +5920,7 @@ function renderDaySchedule(){
   if(tot){
     var over=sched.totalHours>12;
     var hrsTxt=(Math.round(sched.totalHours*100)/100)+'';
-    tot.innerHTML='Total scheduled: <b style="'+(over?'color:var(--coral);':'color:var(--t);')+'">'+hrsTxt+'h of 12h max</b>'+(over?' &mdash; over the cap, trim a block':'');
+    tot.innerHTML='Total scheduled: <b style="'+(over?'color:var(--coral);':'color:var(--t);')+'">'+hrsTxt+'h of 12h max</b>'+(over?' - over the cap, trim a block':'');
   }
 
   var applyBlock=function(cardId,badgeId,b){
@@ -6007,7 +6007,7 @@ function renderScoreboard(){
       var pct=Math.min(100,Math.round(dn/30*100));
       var daysLeft=Math.max(0,30-dn);
       cb.innerHTML='<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;">'
-        +'<span>Day '+dn+' of 30'+(dn>=30?' — complete! ✓':' &middot; '+daysLeft+' day'+(daysLeft===1?'':'s')+' left')+'</span>'
+        +'<span>Day '+dn+' of 30'+(dn>=30?' - complete! ✓':' &middot; '+daysLeft+' day'+(daysLeft===1?'':'s')+' left')+'</span>'
         +'<span class="sec-pct" style="color:var(--y)">'+pct+'%</span>'
         +'</div>'
         +'<div class="sec-track"><div class="sec-fill" style="width:'+pct+'%;background:var(--y)"></div></div>'
@@ -6077,7 +6077,7 @@ window.renderScoreboard=renderScoreboard;
 // -- OVERALL ------------------------------------------------------------------─
 // The bars AND the graph now share one source of truth: computeDayPct, which
 // reads straight from the trackers. hist/histSplit are kept only as snapshot
-// backups (export compatibility + fallback for pre-tracker days) — the graph
+// backups (export compatibility + fallback for pre-tracker days) - the graph
 // never depends on when a journal was saved.
 function renderOverall(){
   publishLifeDaily();
@@ -6092,7 +6092,7 @@ function renderOverall(){
   document.getElementById('overallSub').textContent=`${done} of ${total} complete`;
   const topPct=document.getElementById('topOverallPct');
   if(topPct)topPct.textContent=pct+'%';
-  // keep snapshots in sync for whatever day is being viewed/edited — so
+  // keep snapshots in sync for whatever day is being viewed/edited - so
   // retro edits to past days update their saved percent too
   const hist=ld('hist',{});
   if(hist[vk]!==pct){hist[vk]=pct;sv('hist',hist);}
@@ -6141,7 +6141,7 @@ function trendDateKeys(hist){
     d=new Date();d.setDate(d.getDate()-13);
   }else if(trendRange==='month'){
     d=new Date();d.setDate(1);
-  }else{ // all time: starts July 10, 2026 — everything before that lives in the test-month chart above
+  }else{ // all time: starts July 10, 2026 - everything before that lives in the test-month chart above
     d=new Date(2026,6,10);
   }
   while(d<=end){
@@ -6220,7 +6220,7 @@ function renderTrendChart(hist){
     var p=k.split('-').map(Number);
     var d=new Date(p[0],p[1]-1,p[2]);
     labels.push(d.toLocaleDateString('en-US',long?{month:'short',day:'numeric',year:'2-digit'}:{month:'short',day:'numeric'}));
-    // live from trackers — NOT from when a journal happened to be saved
+    // live from trackers - NOT from when a journal happened to be saved
     var lv=liveDayVals(k,rawHist,histS);
     var preSplit=splitStart?(k<splitStart):true;
     values.push(lv.v);
@@ -6312,12 +6312,12 @@ function renderTrendChart(hist){
             var v=item.raw;
             if(v===null||v===undefined)return null;
             if(item.dataset.label==='Money')return 'Money: $'+v.toLocaleString();
-            if(item.dataset.label==='Intimacy')return 'Intimacy: '+(intimacyMeta[item.dataIndex]||'—');
+            if(item.dataset.label==='Intimacy')return 'Intimacy: '+(intimacyMeta[item.dataIndex]||'-');
             return item.dataset.label+': '+v+'%';
           },
           afterBody:function(items){
             var idx=items[0].dataIndex;
-            // overall day completion — only on split-era days (pre-split the purple line IS the overall)
+            // overall day completion - only on split-era days (pre-split the purple line IS the overall)
             if(bizVals[idx]===null||values[idx]===null||values[idx]===undefined)return null;
             return 'Overall day: '+values[idx]+'%';
           },
@@ -6334,7 +6334,7 @@ function renderTrendChart(hist){
               y1:{position:'right',beginAtZero:true,ticks:{color:'#e0686d',font:{size:8},callback:function(v){return '$'+v;}},grid:{display:false},border:{display:false}}}}
   });
 
-  // ── purple START chart, stacked above — the whole test-month era ──
+  // ── purple START chart, stacked above - the whole test-month era ──
   var tb=document.getElementById('testChartBlock');
   var tc=document.getElementById('trendTestChart');
   if(tb&&tc){
@@ -6384,7 +6384,7 @@ function renderBestDay(hist){
   Object.keys(hist).forEach(function(k){
     if(hist[k]>=best){best=hist[k];bestKey=k;} // >= keeps most recent on ties
   });
-  if(bestKey===null){pctEl.textContent='—';if(lblEl)lblEl.textContent='Best day';return;}
+  if(bestKey===null){pctEl.textContent='-';if(lblEl)lblEl.textContent='Best day';return;}
   pctEl.textContent=best+'%';
   if(lblEl)lblEl.textContent='Best · '+fmtDateShort(bestKey);
 }
@@ -6495,7 +6495,7 @@ function saveJournal(sfx){
   sv('journals',journals);
   const s=document.getElementById('journalSaved'+sfx);
   if(s){s.style.display='inline';setTimeout(()=>s.style.display='none',2000);}
-  // keep the morning/evening box in sync — same day, same entry
+  // keep the morning/evening box in sync - same day, same entry
   const other=sfx==='2'?'':'2';
   const oi=document.getElementById('journalInput'+other);
   const ot=document.getElementById('journalTitle'+other);
@@ -6523,12 +6523,12 @@ function renderJournalHistory(){
     var entry=getJournalEntry(journals,k);
     var text=entry.text;
     var title=entry.title||'';
-    // live tracker percent for that day — not the value from when the journal was saved
+    // live tracker percent for that day - not the value from when the journal was saved
     var pct=liveDayVals(k,hist,null).v;
     var preview=text.replace(/\n/g,' ').slice(0,100)+(text.length>100?'...':'');
     return '<div class="j-entry" id="je-'+k+'">'
       +'<div class="j-date" data-jk="'+k+'" onclick="toggleJEntry(this.dataset.jk)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">'
-      +'<span>'+(entry.mood&&moodByKey(entry.mood)?moodByKey(entry.mood).e+' ':'')+fmtDate(k)+(title?' — <span style="color:var(--t);font-weight:600;">'+title+'</span>':'')+' <span style="color:var(--t2);font-weight:400;">('+pct+'%)</span></span>'
+      +'<span>'+(entry.mood&&moodByKey(entry.mood)?moodByKey(entry.mood).e+' ':'')+fmtDate(k)+(title?' - <span style="color:var(--t);font-weight:600;">'+title+'</span>':'')+' <span style="color:var(--t2);font-weight:400;">('+pct+'%)</span></span>'
       +'<span id="je-arrow-'+k+'" style="color:var(--t3);font-size:11px;">▸</span>'
       +'</div>'
       +'<div id="je-preview-'+k+'" class="j-text" style="margin-top:3px;">'+preview+'</div>'
@@ -6591,7 +6591,7 @@ function saveJEntry(btn){
 
 // -- CLIENT TARGETS -------------------------------------------------------------
 // Types of clients you WANT (luxury hotels, injury lawyers...) + prospect bank.
-// Separate from Ideas (content) and Pipeline (active leads) — push a prospect
+// Separate from Ideas (content) and Pipeline (active leads) - push a prospect
 // to Pipeline when you actually reach out.
 let clientTargets=ld('clientTargets',[]);
 function renderTargets(){
@@ -6633,7 +6633,7 @@ function openAddTargetType(){
   });
 }
 function openAddProspect(typeId){
-  openModal('Add Prospect','Business / person name...','Note (site, IG, contact — optional)',false,function(n,note){
+  openModal('Add Prospect','Business / person name...','Note (site, IG, contact - optional)',false,function(n,note){
     if(!n.trim())return;
     var t=clientTargets.find(function(x){return x.id===typeId;});
     if(!t)return;
@@ -6666,7 +6666,7 @@ function prospectToPipeline(typeId,pid){
 
 // -- LAUNDRY ---------------------------------------------------------------------
 // 3 loads a week, wash + dry checks per load. Hitting Wash arms a 1.5h
-// reminder (on-screen toast + browser notification) to move it to the dryer —
+// reminder (on-screen toast + browser notification) to move it to the dryer -
 // persisted, so it fires even after a reload.
 const LAUNDRY_REMIND_MS=90*60*1000;
 function getLaundryWeek(){
@@ -6853,7 +6853,7 @@ function renderCalls(){
     var slots='';
     for(var i=0;i<Math.max(p.target,stamps.length);i++){
       var ts=stamps[i];
-      slots+='<button class="laundry-chk'+(ts?' done':'')+'" onclick="callTap(\''+p.id+'\','+i+')" title="'+(ts?'Called '+fmtCallStamp(ts)+' — tap to undo':'Tap when you call')+'">'
+      slots+='<button class="laundry-chk'+(ts?' done':'')+'" onclick="callTap(\''+p.id+'\','+i+')" title="'+(ts?'Called '+fmtCallStamp(ts)+' - tap to undo':'Tap when you call')+'">'
         +(ts?'&#10003; '+new Date(ts).toLocaleDateString('en-US',{weekday:'short',timeZone:'America/Los_Angeles'}):'Call')+'</button>';
     }
     var last=lastCallFor(p.id);
@@ -7124,7 +7124,7 @@ function loadJournalForDay(){
 
 // -- WEEKLY GRID --------------------------------------------------------------─
 function renderWeeklyGrid(){
-  // recurring now lives ON the calendar — refresh it whenever recurring changes
+  // recurring now lives ON the calendar - refresh it whenever recurring changes
   if(typeof renderWeekCal==='function'){try{renderWeekCal();}catch(e){}}
   var el=document.getElementById('weeklyGrid');
   if(!el)return;
@@ -7184,7 +7184,7 @@ function renderWeeklyGrid(){
         item.dataset.wid=w.id;
         item.dataset.origday=origDay;
 
-        // checkbox — always checkable from any column
+        // checkbox - always checkable from any column
         var chk=document.createElement('button');
         chk.className='week-chk'+(done?' done':'');
         chk.addEventListener('click',(function(wid,od,btn){
@@ -7232,7 +7232,7 @@ function renderWeeklyGrid(){
     } else {
       var emp=document.createElement('div');
       emp.className='week-empty';
-      emp.textContent='—';
+      emp.textContent='-';
       col.appendChild(emp);
     }
 
@@ -7404,7 +7404,7 @@ function doMoveWeekly(id,targetKey){
 }
 
 // -- CALENDAR EVENTS: full Sun–Sat week grid with week paging -----------------
-function renderCalEvents(){renderWeekCal();} // old name kept — auth module + init still call it
+function renderCalEvents(){renderWeekCal();} // old name kept - auth module + init still call it
 function renderWeekCal(){
   var grid=document.getElementById('weekCalGrid');
   if(!grid)return;
@@ -7436,7 +7436,7 @@ function renderWeekCal(){
   grid.className='wc-grid'+(calWeekOffset===0?' wc-rolling':'');
   var names=['SUN','MON','TUE','WED','THU','FRI','SAT'];
   var wkData=gcalWeeks[wkStart];
-  // recurring items done-state — only ever checkable on today
+  // recurring items done-state - only ever checkable on today
   var dsW={};
   try{ if(calWeekOffset===0&&typeof getDS==='function')dsW=getDS().w||{}; }catch(e){}
   // the window can straddle two stored weeks now, so moves are looked up per day
@@ -7452,7 +7452,7 @@ function renderWeekCal(){
   for(var i=0;i<7;i++){
     var d=new Date(b.start);d.setDate(d.getDate()+i);
     var k=gcalDK(d);
-    var dow=d.getDay(); // real weekday — the column index is no longer the weekday
+    var dow=d.getDay(); // real weekday - the column index is no longer the weekday
     var mv=movesFor(k);
     // recurring items that fall on this weekday (honoring that week's moves)
     var recur=(typeof weekly!=='undefined'?weekly:[]).filter(function(w){
@@ -7475,7 +7475,7 @@ function renderWeekCal(){
       // recurring pinned on top, yellow-highlighted, so double-booking is obvious
       +recur.map(function(w){
           var done=isToday&&!!dsW[w.id];
-          var click=isToday?' onclick="toggleWeekly(\''+w.id+'\')" title="Recurring — tap to check off"':' title="Recurring"';
+          var click=isToday?' onclick="toggleWeekly(\''+w.id+'\')" title="Recurring - tap to check off"':' title="Recurring"';
           return '<div class="wc-ev wc-recur'+(done?' wc-done':'')+'"'+click+'>'
             +'<div class="wc-ev-t">'+escHtml(w.dur||'')+'<span class="wc-rtag">&#8635;</span></div>'
             +'<div class="wc-ev-n">'+escHtml(w.name)+'</div>'
@@ -7483,13 +7483,13 @@ function renderWeekCal(){
         }).join('')
       +(all.length?all.map(function(ev){
           var click=ev.isGoogle
-            ?' onclick="delGoogleEvent(\''+wkStart+'\',\''+k+'\','+ev.gidx+')" title="From Google Calendar — tap to delete"'
-            :' onclick="delCalEvent(\''+k+'\','+ev.idx+')" title="Local event — tap to remove"';
+            ?' onclick="delGoogleEvent(\''+wkStart+'\',\''+k+'\','+ev.gidx+')" title="From Google Calendar - tap to delete"'
+            :' onclick="delCalEvent(\''+k+'\','+ev.idx+')" title="Local event - tap to remove"';
           return '<div class="wc-ev'+(ev.isGoogle?' wc-g':'')+'"'+click+'>'
             +'<div class="wc-ev-t">'+escHtml(ev.time)+(ev.isGoogle?'<span class="wc-gtag">G</span>':'')+'</div>'
             +'<div class="wc-ev-n">'+escHtml(ev.name)+'</div>'
           +'</div>';
-        }).join(''):(recur.length?'':'<div class="wc-empty">&mdash;</div>'))
+        }).join(''):(recur.length?'':'<div class="wc-empty">-</div>'))
       +'</div></div>';
   }
   grid.innerHTML=html;
@@ -7498,13 +7498,13 @@ function renderWeekCal(){
     if(fetching){
       note.innerHTML='Loading Google Calendar&hellip;';
     }else if(!tokenValid){
-      note.innerHTML='<span style="color:var(--blue);cursor:pointer;font-weight:700;" onclick="connectGoogleCalendar()">Connect Google Calendar &#8599;</span> <span style="color:var(--t3);">&mdash; Google only issues a ~1-hour access token, so if events disappear after a while, tap this to reconnect.</span>';
+      note.innerHTML='<span style="color:var(--blue);cursor:pointer;font-weight:700;" onclick="connectGoogleCalendar()">Connect Google Calendar &#8599;</span> <span style="color:var(--t3);">- Google only issues a ~1-hour access token, so if events disappear after a while, tap this to reconnect.</span>';
     }else if(gcalError==='api_disabled'){
       note.innerHTML='<span style="color:var(--coral);font-weight:700;">Google Calendar API is not enabled for this app\'s Google Cloud project.</span> <span style="color:var(--t3);">Go to console.cloud.google.com &rarr; APIs &amp; Services &rarr; Library &rarr; enable "Google Calendar API" for project life-8b09d, then</span> <span style="color:var(--blue);cursor:pointer;" onclick="retryGCal()">retry</span>.';
     }else if(gcalError==='denied'){
       note.innerHTML='<span style="color:var(--coral);font-weight:700;">Google rejected the calendar request.</span> <span style="color:var(--blue);cursor:pointer;" onclick="connectGoogleCalendar()">Reconnect &amp; approve calendar access &#8599;</span> <span style="color:var(--t3);">(make sure the calendar checkboxes are checked on the Google consent screen)</span>';
     }else if(gcalError==='no_write'){
-      note.innerHTML='<span style="color:var(--coral);font-weight:700;">Google blocked the change &mdash; your current sign-in is read-only.</span> <span style="color:var(--blue);cursor:pointer;" onclick="connectGoogleCalendar()">Reconnect &amp; approve edit access &#8599;</span>';
+      note.innerHTML='<span style="color:var(--coral);font-weight:700;">Google blocked the change - your current sign-in is read-only.</span> <span style="color:var(--blue);cursor:pointer;" onclick="connectGoogleCalendar()">Reconnect &amp; approve edit access &#8599;</span>';
     }else if(gcalError==='network'){
       note.innerHTML='<span style="color:var(--coral);">Couldn\'t reach Google Calendar.</span> <span style="color:var(--blue);cursor:pointer;" onclick="retryGCal()">Retry</span>';
     }else{
@@ -8088,8 +8088,8 @@ function copyPrompt(which){
   var text=which==='monthly'?MONTHLY_PROMPT:WEEKLY_PROMPT;
   var label=which==='monthly'?'Monthly':'Weekly';
   var msg=document.getElementById('promptCopyMsg');
-  var done=function(){if(msg){msg.style.color='var(--green)';msg.textContent='\u2713 '+label+' prompt copied — paste it into Claude with your exported file.';}};
-  var fail=function(){if(msg){msg.style.color='var(--coral)';msg.textContent='Copy failed — try again.';}};
+  var done=function(){if(msg){msg.style.color='var(--green)';msg.textContent='\u2713 '+label+' prompt copied - paste it into Claude with your exported file.';}};
+  var fail=function(){if(msg){msg.style.color='var(--coral)';msg.textContent='Copy failed - try again.';}};
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,function(){_promptClipFallback(text,done,fail);});
   } else {_promptClipFallback(text,done,fail);}
@@ -8113,9 +8113,9 @@ function checkMonthEndReminder() {
   const d = new Date();
   const lastDay = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
   if(d.getDate() >= lastDay - 1) {
-    // last 2 days of month — show reminder
+    // last 2 days of month - show reminder
     const rem = document.getElementById('exportOv').querySelector('.modal-title');
-    if(rem) rem.textContent = '📊 Export Data — End of Month!';
+    if(rem) rem.textContent = '📊 Export Data - End of Month!';
   }
 }
 
@@ -8141,7 +8141,7 @@ function dateInRange(dateStr, start, end) {
 }
 
 // ---- export helpers ----------------------------------------------------------
-// Every day key that ANY tracker touched — not just days with a ds_ record, so
+// Every day key that ANY tracker touched - not just days with a ds_ record, so
 // journal-only / hours-only / today-list-only days still make the export.
 function allTrackedDays(hist){
   var set={};
@@ -8424,7 +8424,7 @@ function doExport() {
   }
 
   // ============================== TO-DO QUEUE ==============================
-  hdr('TO-DO QUEUE (business — looming, no deadline)');
+  hdr('TO-DO QUEUE (business - looming, no deadline)');
   var todoActive=todos.filter(function(t){return !t.completedAt;});
   var todoDone=todos.filter(function(t){return !!t.completedAt;});
   push('Open: ' + todoActive.length + ' | Completed all-time: ' + todoDone.length);
@@ -8845,7 +8845,7 @@ function doExport() {
   closeExportModal();
 }
 
-// Raw dump — every key this app owns, exactly as stored. Nothing summarized,
+// Raw dump - every key this app owns, exactly as stored. Nothing summarized,
 // nothing dropped. This is the backup / the "give the AI literally everything"
 // option. Ignores the range filter on purpose.
 function doExportRaw(){
@@ -8889,7 +8889,7 @@ function checkMonthEnd() {
       btn.style.background = 'var(--coral)';
       btn.style.color = '#fff';
       btn.style.borderColor = 'var(--coral)';
-      btn.textContent = '📊 Export — Month Ending!';
+      btn.textContent = '📊 Export - Month Ending!';
     }
   }
 }
@@ -9021,7 +9021,7 @@ function _fixClipboard(text,label){
   function flash(){
     var n=document.getElementById('fixCopyNote');
     if(!n)return;
-    n.textContent='✓ '+(label||'Copied')+' — paste it into Claude with your index file.';
+    n.textContent='✓ '+(label||'Copied')+' - paste it into Claude with your index file.';
     n.style.display='block';
     setTimeout(function(){n.style.display='none';},3500);
   }
@@ -9049,11 +9049,11 @@ function copyFixLog(mode){
   var open=fixLog.filter(function(e){return !e.fixedAt;});
   if(mode==='flag')open=open.filter(function(e){return e.flag;});
   if(!open.length){
-    _fixClipboard('(nothing to fix — queue is clear)','Queue is empty');
+    _fixClipboard('(nothing to fix - queue is clear)','Queue is empty');
     return;
   }
   var lines=[];
-  lines.push('SYSTEM FIX QUEUE — '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));
+  lines.push('SYSTEM FIX QUEUE - '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));
   lines.push('These are changes I need made to the attached index.html. Please make each one and tell me what you changed.');
   lines.push('');
   var systems=[];
@@ -9114,7 +9114,7 @@ function renderFixLog(){
     el.innerHTML='';
     if(emp){
       emp.style.display='block';
-      emp.textContent=_fixFilter==='fixed'?'Nothing marked fixed yet.':(fixLog.length?'Nothing open — queue is clear. ✓':'Nothing logged. Add the first thing you want changed.');
+      emp.textContent=_fixFilter==='fixed'?'Nothing marked fixed yet.':(fixLog.length?'Nothing open - queue is clear. ✓':'Nothing logged. Add the first thing you want changed.');
     }
     return;
   }
@@ -9127,7 +9127,7 @@ function renderFixLog(){
       ? '<span class="fix-fixed">✓ Fixed '+fixTs(e.fixedAt)+'</span> · logged '+fixDateOnly(e.created)
       : 'logged '+fixDateOnly(e.created)+(days>=1?' · sitting '+days+' day'+(days===1?'':'s'):' · today');
     return '<div class="fix-row'+(e.flag&&!isDone?' flagged':'')+(isDone?' isdone':'')+'">'
-      +'<button class="chk '+(isDone?'done':'')+'" onclick="fixToggleDone(\''+e.id+'\')" title="'+(isDone?'Reopen':'Mark fixed — stamps the date and time')+'"></button>'
+      +'<button class="chk '+(isDone?'done':'')+'" onclick="fixToggleDone(\''+e.id+'\')" title="'+(isDone?'Reopen':'Mark fixed - stamps the date and time')+'"></button>'
       +'<button class="fix-flagbtn'+(e.flag?' on':'')+'" onclick="fixToggleFlag(\''+e.id+'\')" title="Flag / unflag">&#128681;</button>'
       +'<div style="flex:1;min-width:0;">'
         +'<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">'
@@ -9148,7 +9148,7 @@ window.addFix=addFix;window.fixToggleDone=fixToggleDone;window.fixToggleFlag=fix
 window.fixEdit=fixEdit;window.fixDel=fixDel;window.copyFixLog=copyFixLog;window.fixCopyOne=fixCopyOne;
 window.renderFixLog=renderFixLog;window.clearFixedOlderThan30=clearFixedOlderThan30;
 
-/* ═══════════ TRAIN THE MIND — listening program ═══════════ */
+/* ═══════════ TRAIN THE MIND - listening program ═══════════ */
 const DEF_LISTEN=[
   {ph:'01',tag:'Foundation',aim:'Rewire the self-image',items:[
     {id:'lp1',t:'Psycho-Cybernetics',by:'Maxwell Maltz',tag:'Start here'},
@@ -9311,12 +9311,12 @@ function toggleContentIdeas(){
 }
 window.togglePitch=togglePitch;window.toggleContentIdeas=toggleContentIdeas;
 
-/* Weekly deep-work blocks — Content, Product, Bottlenecks/Systems and Admin
+/* Weekly deep-work blocks - Content, Product, Bottlenecks/Systems and Admin
    Cleanup all follow the same shape: mark the block done each week (resets on
    weekKey), plus a start/stop timer that logs sessions with a note of what got
    done. Bottlenecks additionally feeds each session note into the systems
    change log instead of a plain session list. None of this counts toward the
-   daily score — these are scored/tracked per week only. */
+   daily score - these are scored/tracked per week only. */
 const WEEKLY_TASK_CONFIG={
   content:{label:'Weekly Content Build',target:'≈ 4 hr weekly block',targetMin:240,color:'pink',blockRow:'contentBlockRow',timerRow:'contentTimerRow',badge:'contentTimeBadge',ph:'What did you work on this block?',card:'cardContent',body:'contentBody',arrow:'contentArrow'},
   product:{label:'Weekly Product Improvement',target:'1 hr weekly block',targetMin:60,color:'orange',blockRow:'productBlockRow',timerRow:'productTimerRow',badge:'productTimeBadge',ph:'What did you improve?',card:'cardProduct',body:'productBody',arrow:'productArrow'},
@@ -9324,7 +9324,7 @@ const WEEKLY_TASK_CONFIG={
   admin:{label:'Admin Cleanup',target:'1 hr weekly block',targetMin:60,color:'blue',blockRow:'adminBlockRow',timerRow:'adminTimerRow',badge:'adminTimeBadge',ph:'What did you clean up?',card:'cardAdmin',body:'adminBody',arrow:'adminArrow'},
 };
 // Each card starts collapsed and highlighted gold until opened for the first
-// time that week — clicking the header opens it (and clears the highlight for
+// time that week - clicking the header opens it (and clears the highlight for
 // the week) so he knows at a glance which weekly blocks he hasn't touched yet.
 let weeklyCardState=ld('weeklyCardState',{});
 function toggleWeeklyCard(key){
@@ -9412,7 +9412,7 @@ function renderWeeklyTimer(key){
     ? '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-size:18px;font-weight:800;color:var(--'+cfg.color+');" id="'+clockId+'">0:00</span><button class="btn btn-ghost btn-sm" onclick="stopWeeklyTimer(\''+key+'\')">&#9632; Stop</button></div>'
     : '<button class="btn btn-y btn-sm" onclick="startWeeklyTimer(\''+key+'\')">&#9654; Start block timer</button>';
   var sessions=(!cfg.changeLog&&arr.length)?('<div style="margin-top:6px;border-top:1px solid var(--b);padding-top:5px;">'+arr.map(function(x){
-      return '<div style="font-size:10px;color:var(--t2);padding:2px 0;">'+escHtml(x.date)+' &middot; '+fmtMins(x.min)+(x.note?' &mdash; '+escHtml(x.note):'')+'</div>';
+      return '<div style="font-size:10px;color:var(--t2);padding:2px 0;">'+escHtml(x.date)+' &middot; '+fmtMins(x.min)+(x.note?' - '+escHtml(x.note):'')+'</div>';
     }).join('')+'</div>'):'';
   el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
     +top
@@ -9426,10 +9426,10 @@ function renderWeeklyTimer(key){
 }
 window.startWeeklyTimer=startWeeklyTimer;window.stopWeeklyTimer=stopWeeklyTimer;window.renderWeeklyTimer=renderWeeklyTimer;
 
-/* Car Cleaning — lives with Laundry/Grocery under Life Maintenance now, not the
+/* Car Cleaning - lives with Laundry/Grocery under Life Maintenance now, not the
    weekly deep-work blocks. No timer, just log the moment you clean it. "Done
    this week" is derived from whether any log entry falls in the current week;
-   the full log (every date+time, all-time) is what surfaces trends later —
+   the full log (every date+time, all-time) is what surfaces trends later -
    never trimmed or reset. */
 let carCleanLog=ld('carCleanLog',[]); // [{date, ts}] oldest first
 function logCarClean(){
@@ -9475,7 +9475,7 @@ function renderCarClean(){
 }
 window.logCarClean=logCarClean;window.undoLastCarClean=undoLastCarClean;window.renderCarClean=renderCarClean;window.carCleanedThisWeek=carCleanedThisWeek;
 
-// Week ends Sunday 11pm (matches weekKey's flip) — used for the "days left" readout.
+// Week ends Sunday 11pm (matches weekKey's flip) - used for the "days left" readout.
 function weekEndDate(){
   var d=new Date();
   var daysUntilSun=(7-d.getDay())%7;
@@ -9485,7 +9485,7 @@ function weekEndDate(){
 }
 function daysLeftInWeek(){return Math.max(0,Math.ceil((weekEndDate()-new Date())/86400000));}
 
-/* Always-visible status strip for the weekly deep-work blocks — lives above the
+/* Always-visible status strip for the weekly deep-work blocks - lives above the
    (collapsed) cards so he knows what's done, how much logged time is left
    against the week's target hours, and how many days remain to fit it in,
    without opening a single card. */
@@ -9534,7 +9534,7 @@ function renderAllWeeklyTasks(){
 }
 window.renderAllWeeklyTasks=renderAllWeeklyTasks;
 
-/* Deep Work — office-day focus period. Start/stop clocks each session (start+end
+/* Deep Work - office-day focus period. Start/stop clocks each session (start+end
    clock times + minutes) and he notes what he worked on. Per date. */
 let deepWork=ld('deepWork',{});          // dateKey -> [{start,end,min,note}]
 let deepWorkStart=ld('deepWorkStart',0); // 0 or start time in ms
@@ -9574,7 +9574,7 @@ function renderDeepWork(){
   var listEl=document.getElementById('deepWorkList');
   if(listEl)listEl.innerHTML=arr.map(function(x){
     return '<div style="font-size:10px;color:var(--t2);padding:3px 0;border-bottom:1px solid var(--b);">'
-      +escHtml(x.start)+'\u2013'+escHtml(x.end)+' &middot; '+fmtMins(x.min)+(x.note?' &mdash; '+escHtml(x.note):'')+'</div>';
+      +escHtml(x.start)+'\u2013'+escHtml(x.end)+' &middot; '+fmtMins(x.min)+(x.note?' - '+escHtml(x.note):'')+'</div>';
   }).join('');
   var meta=document.getElementById('deepWorkMeta');if(meta)meta.textContent=arr.length?fmtMins(total)+' today':'';
   if(running){if(!_dwInt)_dwInt=setInterval(tickDeepWork,1000);tickDeepWork();}
@@ -9582,7 +9582,7 @@ function renderDeepWork(){
 }
 window.startDeepWork=startDeepWork;window.stopDeepWork=stopDeepWork;window.renderDeepWork=renderDeepWork;
 
-/* Bonus rounds — end-of-night level-up prompt. Once the day's logged it asks if
+/* Bonus rounds - end-of-night level-up prompt. Once the day's logged it asks if
    he's got time; saying yes surfaces the 30-Day challenge + Kundalini spirit quest. */
 let bonusRounds=ld('bonusRounds',{}); // dateKey -> 'yes' | 'no'
 function setBonus(v){bonusRounds[viewKey()]=v;sv('bonusRounds',bonusRounds);renderBonus();}
@@ -9596,7 +9596,7 @@ function renderBonus(){
   var el=document.getElementById('bonusPrompt');if(!el)return;
   var v=bonusRounds[viewKey()];
   if(v==='yes'){
-    el.innerHTML='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">Level up &mdash; get closer to what you need:</div>'
+    el.innerHTML='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">Level up - get closer to what you need:</div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;">'
       +'<button class="btn btn-y btn-sm" style="justify-content:flex-start;" onclick="openBonus30()">\uD83C\uDFC6 30-Day Challenge</button>'
       +'<a class="btn btn-ghost btn-sm" style="justify-content:flex-start;text-decoration:none;" href="kundalini.html">\uD83C\uDF00 Kundalini Spirit Quest \u2192</a>'
@@ -9605,13 +9605,13 @@ function renderBonus(){
   } else if(v==='no'){
     el.innerHTML='<div style="font-size:12px;color:var(--t3);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">Resting tonight.<button class="btn btn-ghost btn-sm" onclick="setBonus(\'yes\')">Actually, let\u2019s go</button></div>';
   } else {
-    el.innerHTML='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">Day\u2019s logged. Got time for bonus rounds &mdash; level up tonight?</div>'
+    el.innerHTML='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">Day\u2019s logged. Got time for bonus rounds - level up tonight?</div>'
       +'<div style="display:flex;gap:6px;"><button class="btn btn-y btn-sm" onclick="setBonus(\'yes\')">Yes, let\u2019s go</button><button class="btn btn-ghost btn-sm" onclick="setBonus(\'no\')">Not tonight</button></div>';
   }
 }
 window.setBonus=setBonus;window.openBonus30=openBonus30;window.renderBonus=renderBonus;
 
-/* ── Meals / refuel log — what he eats each day, per date, with protein + calories
+/* ── Meals / refuel log - what he eats each day, per date, with protein + calories
    tracked against a daily protein goal (default 160g) and a calorie budget he sets. ── */
 let meals=ld('meals',{});
 let mealGoals=ld('mealGoals',{protein:160,cals:0});
@@ -9649,7 +9649,7 @@ function renderMealHistory(){
       +'<span style="color:'+cColor+';">'+tc+(goalC?'/'+goalC:'')+' cal</span>'
       +'<span style="color:var(--t3);">'+list.length+'\u00d7</span>'
       +'</div>';
-  }).join('')||'<div style="font-size:11px;color:var(--t3);padding:6px 0;">No meals logged yet — log some and your day-to-day shows up here.</div>';
+  }).join('')||'<div style="font-size:11px;color:var(--t3);padding:6px 0;">No meals logged yet - log some and your day-to-day shows up here.</div>';
   var sum=document.getElementById('mealsHistSummary');
   if(sum){
     if(keys.length){
@@ -9752,7 +9752,7 @@ function saveMealPopup(){
 }
 window.isMealTask=isMealTask;window.openMealPopup=openMealPopup;window.closeMealPopup=closeMealPopup;window.saveMealPopup=saveMealPopup;
 
-/* ═══════════ PITCH LIST — people to email ═══════════ */
+/* ═══════════ PITCH LIST - people to email ═══════════ */
 const DEF_PITCH=[
   {id:'p_maya',name:'The Maya',star:true,loc:'Long Beach \u00b7 Waterfront',hook:'Mid-rebrand right now = content-hungry. Waterfront footage sells itself. Pitch first.',contact:'562-435-7676 \u00b7 themayalongbeach.com',status:0},
   {id:'p_cove',name:'The Cove Hotel',star:true,loc:'Long Beach',hook:'"White Lotus vibes," design-forward \u2014 the look is ahead of the content. A refresh reel. Pitch first.',contact:'562-426-7611 \u00b7 covelongbeach.com',status:0},
@@ -9800,7 +9800,7 @@ function addPitch(){
 }
 window.cyclePitch=cyclePitch;window.delPitch=delPitch;window.addPitch=addPitch;window.renderPitch=renderPitch;
 
-/* ═══════════ I SAID — promises to keep ═══════════ */
+/* ═══════════ I SAID - promises to keep ═══════════ */
 let saidList=ld('saidList',[]);
 function resolveDue(txt){
   if(!txt)return {label:'',key:''};
@@ -9877,7 +9877,7 @@ function toggleSaid(id){var it=saidList.find(function(x){return x.id===id;});if(
 function delSaid(id){saidList=saidList.filter(function(x){return x.id!==id;});sv('saidList',saidList);renderSaid();}
 window.addSaid=addSaid;window.toggleSaid=toggleSaid;window.delSaid=delSaid;window.renderSaid=renderSaid;
 
-/* ═══════════ PLAN A DAY — pick which day you're planning ═══════════ */
+/* ═══════════ PLAN A DAY - pick which day you're planning ═══════════ */
 function pad2x(n){return (n<10?'0':'')+n;}
 function planDayKeyOff(off){var d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+pad2x(d.getMonth()+1)+'-'+pad2x(d.getDate());}
 var planPickKey=planDayKeyOff(1);
@@ -10115,7 +10115,7 @@ function waitForChartThenInit(){
       setTimeout(check,50);
       return;
     }
-    // Either Chart loaded, or we gave up waiting — init anyway so the app isn't stuck
+    // Either Chart loaded, or we gave up waiting - init anyway so the app isn't stuck
     safeInit();
   }
   check();
