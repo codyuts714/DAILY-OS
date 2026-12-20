@@ -919,7 +919,9 @@ body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
 /* DOULA V1 — pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt{display:none!important}
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks{display:none!important}
+/* Center the app as a clean column on any screen */
+.dashboard{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -2494,6 +2496,9 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 // -- DEFAULTS ----------------------------------------------------------------─
 const DEF_MORNING=[
   {id:'m0',name:'Wake up',dur:'6:00am'},
+  {id:'m_q',name:'10 min quiet — settle before the day',dur:'10 min'},
+  {id:'m_sun',name:'Morning sun + air',dur:'15 min'},
+  {id:'m_own',name:"Own thoughts before anyone else's — no phone / feed",dur:'—'},
   {id:'m1',name:'Drink water',dur:'5 min'},
   {id:'m2',name:'Vitamins',dur:'5 min'},
   {id:'m3',name:'Make bed',dur:'5 min'},
@@ -2866,7 +2871,8 @@ function computeDayPct(k){
       bPct=Math.max(0,Math.min(100,Math.round(+_cb[k]||0)));
       bDone=Math.round(bPct/100*(bTotal>0?bTotal:4)); if(bTotal<=0)bTotal=4;
     }}catch(e){}
-  var done=pDone+bDone,total=pTotal+bTotal;
+  // Doula V1: business buckets removed — the day score is personal completion only
+  var done=pDone,total=pTotal;
   var pct=total?Math.round(done/total*100):0;
   return {pct:pct,pPct:pPct,bPct:bPct,done:done,total:total,hasData:localStorage.getItem('ds_'+k)!==null};
 }
@@ -3869,6 +3875,43 @@ let intimacyLog=ld('intimacyLog',{});
 function applySkin(){var s=ld('skin','vintage');document.body.classList.toggle('skin-crm',s==='crm');document.body.classList.toggle('skin-crm-dark',s==='crmdark');var b=document.getElementById('skinToggleBtn');if(b)b.textContent=({vintage:'🎨 CRM look',crm:'🌙 CRM dark',crmdark:'🕹️ Vintage'}[s]||'🎨 Skin');}
 function toggleSkin(){var c=ld('skin','vintage');var n=(c==='vintage')?'crm':(c==='crm'?'crmdark':'vintage');sv('skin',n);applySkin();}
 if(document.readyState!=='loading')applySkin();else document.addEventListener('DOMContentLoaded',applySkin);
+// ── DOULA V1 RESHAPE: reorder + collapse (idempotent) ──
+function _mv(id,afterEl){var el=document.getElementById(id);if(el&&afterEl&&el!==afterEl)afterEl.insertAdjacentElement('afterend',el);}
+function _collapseToggle(headEl,bodyEl,key,defOpen){
+  if(!headEl||!bodyEl||headEl._dc)return;headEl._dc=1;headEl.style.cursor='pointer';
+  var open=(localStorage.getItem(key)!=null)?localStorage.getItem(key)==='1':!!defOpen;
+  var arr=document.createElement('span');arr.style.cssText='margin-left:6px;color:var(--t3);font-size:12px;';headEl.appendChild(arr);
+  function ap(){bodyEl.style.display=open?'':'none';arr.textContent=open?'▾':'▸';}
+  headEl.addEventListener('click',function(){open=!open;try{localStorage.setItem(key,open?'1':'0');}catch(e){}ap();});ap();
+}
+function _collapseCard(card,key,defOpen){
+  if(!card||card._dc)return;card._dc=1;var kids=Array.prototype.slice.call(card.children);if(kids.length<2)return;
+  var head=kids[0],rest=kids.slice(1);head.style.cursor='pointer';
+  var open=(localStorage.getItem(key)!=null)?localStorage.getItem(key)==='1':!!defOpen;
+  var arr=document.createElement('span');arr.style.cssText='margin-left:6px;color:var(--t3);font-size:12px;';head.appendChild(arr);
+  function ap(){rest.forEach(function(n){n.style.display=open?'':'none';});arr.textContent=open?'▾':'▸';}
+  head.addEventListener('click',function(){open=!open;try{localStorage.setItem(key,open?'1':'0');}catch(e){}ap();});ap();
+}
+function doulaReshape(){
+  try{
+    var topbar=document.querySelector('.dashboard .topbar')||document.querySelector('.topbar');
+    var cm=document.getElementById('cardMorning');
+    var cp=document.getElementById('cardProtocol');
+    // morning checklist first, protocol right under it (enforce each pass — last wins over app's own reorders)
+    if(cm&&topbar){ topbar.insertAdjacentElement('afterend',cm); if(cp)cm.insertAdjacentElement('afterend',cp); }
+    // money under scoreboard
+    var mz=document.getElementById('moneyZone'),sz=document.getElementById('scoreboardZone');
+    if(mz&&sz){ sz.insertAdjacentElement('afterend',mz); }
+    // intimacy under evening journal, collapsed
+    var ci=document.getElementById('cardIntimacy'),ej=document.getElementById('cardEveningJournal');
+    if(ci&&ej&&!ci._moved){ ej.insertAdjacentElement('afterend',ci); ci._moved=1; }
+    if(ci)_collapseCard(ci,'dc_intimacy',false);
+    // patterns collapsed by default (toggle via its divider)
+    _collapseToggle(document.getElementById('secPatterns'),document.getElementById('cardPatterns'),'dc_patterns',false);
+  }catch(e){}
+}
+function _doulaReshapeSchedule(){[0,600,1600].forEach(function(t){setTimeout(doulaReshape,t);});}
+if(document.readyState!=='loading')_doulaReshapeSchedule();else document.addEventListener('DOMContentLoaded',_doulaReshapeSchedule);
 // ── BUILD-YOUR-OWN BLOCKS: user-defined checklists, checked per day ──
 let customBlocks=ld('customBlocks',[]); let customDone=ld('customDone',{});
 function mbUid(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
