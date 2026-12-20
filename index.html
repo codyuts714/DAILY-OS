@@ -1549,7 +1549,17 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-track"><div class="sec-fill" id="morningBar" style="width:0%;background:var(--orange)"></div></div>
   <div id="burstStrip_m" style="margin:7px 0 2px;padding:7px 9px;background:var(--bg3);border:1px solid var(--b);border-radius:8px;"></div>
   <div class="choose-label" style="color:var(--t2);">Complete in order, top to bottom</div>
+  <!-- CHARGE — by the book: start the day charged -->
+  <div id="chargeGroup" style="border:1px solid var(--b);border-radius:10px;padding:10px;margin:2px 0 10px;background:var(--bg3);">
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:6px;">&#9728; Charge — by the book</div>
+    <div id="chargeList"></div>
+  </div>
   <div id="morningList"></div>
+  <!-- TODAY'S INTENTION -->
+  <div style="margin-top:12px;border-top:1px solid var(--b);padding-top:10px;">
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">Today's Intention</div>
+    <input class="inp" id="dayIntentionInp" placeholder="Today I'm looking for ___ (the one thing)" onchange="saveDayIntention(this.value)" style="margin:0;">
+  </div>
 </div>
 
 <!-- MORNING JOURNAL — removed in Doula V1 (Today's Plan serves as the morning input; journaling happens at night) -->
@@ -2050,6 +2060,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div class="sec-track"><div class="sec-fill" id="eveningBar" style="width:0%;background:var(--purple)"></div></div>
   <div id="burstStrip_e" style="margin:7px 0 2px;padding:7px 9px;background:var(--bg3);border:1px solid var(--b);border-radius:8px;"></div>
   <div id="eveningList"></div>
+  <!-- NIGHT CHECKS — Close the Loop / Exchange / Protect, collapsed into one task -->
+  <div id="nightCheckTask" style="margin-top:4px;"></div>
 </div>
 
 </div>
@@ -2496,9 +2508,6 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 // -- DEFAULTS ----------------------------------------------------------------─
 const DEF_MORNING=[
   {id:'m0',name:'Wake up',dur:'6:00am'},
-  {id:'m_q',name:'10 min quiet — settle before the day',dur:'10 min'},
-  {id:'m_sun',name:'Morning sun + air',dur:'15 min'},
-  {id:'m_own',name:"Own thoughts before anyone else's — no phone / feed",dur:'—'},
   {id:'m1',name:'Drink water',dur:'5 min'},
   {id:'m2',name:'Vitamins',dur:'5 min'},
   {id:'m3',name:'Make bed',dur:'5 min'},
@@ -3908,6 +3917,10 @@ function doulaReshape(){
     if(ci)_collapseCard(ci,'dc_intimacy',false);
     // patterns collapsed by default (toggle via its divider)
     _collapseToggle(document.getElementById('secPatterns'),document.getElementById('cardPatterns'),'dc_patterns',false);
+    // ensure the new morning/evening blocks are populated even if main render is delayed
+    try{if(typeof renderCharge==='function')renderCharge();}catch(e){}
+    try{if(typeof renderDayIntention==='function')renderDayIntention();}catch(e){}
+    try{if(typeof renderNight==='function')renderNight();}catch(e){}
   }catch(e){}
 }
 function _doulaReshapeSchedule(){[0,600,1600].forEach(function(t){setTimeout(doulaReshape,t);});}
@@ -3974,6 +3987,36 @@ function exportPatterns(){var J=_journalsArr();var o=[];
   J.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}).forEach(function(e){o.push('['+(e.date||'')+(e.mood?' · '+e.mood:'')+'] '+e.text);});
   var txt=o.join('\n');var done=function(){var m=document.getElementById('patExpMsg');if(m){m.style.display='inline';setTimeout(function(){m.style.display='none';},4000);}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){_patCopy(txt,done);});}else{_patCopy(txt,done);}}catch(e){_patCopy(txt,done);}
+}
+// ── CHARGE (by the book) + TODAY'S INTENTION (morning) + NIGHT CHECKS (evening) ──
+let chargeDone=ld('chargeDone',{}); let dayIntention=ld('dayIntention',{}); let nightChecks=ld('nightChecks',{});
+const CHARGE_TASKS=[
+  {id:'quiet',name:'10 min quiet',note:'Charge before you spend — settle your state before the day pulls on it.'},
+  {id:'sun',name:'Morning sun + air (15 min)',note:'Light, air and sun are fuel — the base of your energy.'},
+  {id:'own',name:"Own thoughts before anyone else's",note:"Your mind boots before anyone else's. No phone or feed first."}
+];
+const NIGHT_CHECKS=[
+  {id:'loops',name:'Close open loops',note:"Write down what's unfinished so it stops running in your head."},
+  {id:'tomorrow',name:'Program tomorrow',note:"Set tomorrow's one thing before you sleep."},
+  {id:'exchange',name:'Exchange — connect',note:'A real moment with someone, or gratitude. Give before you rest.'},
+  {id:'protect',name:'Protect your state',note:'Screens down, wind down. Guard sleep — it builds your reserves.'}
+];
+function chargeToggle(id){var k=viewKey();if(!chargeDone[k])chargeDone[k]={};if(chargeDone[k][id])delete chargeDone[k][id];else chargeDone[k][id]=true;sv('chargeDone',chargeDone);renderCharge();}
+function renderCharge(){var el=document.getElementById('chargeList');if(!el)return;var k=viewKey();var done=chargeDone[k]||{};
+  el.innerHTML=CHARGE_TASKS.map(function(t){var on=!!done[t.id];return '<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0;"><button class="chk" style="border-radius:50%;margin-top:1px;flex-shrink:0;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="chargeToggle(\''+t.id+'\')"></button><div style="flex:1;"><div style="font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+t.name+'</div><div style="font-size:11px;color:var(--t3);line-height:1.35;">'+t.note+'</div></div></div>';}).join('');}
+function saveDayIntention(v){var k=viewKey();dayIntention[k]=v;sv('dayIntention',dayIntention);}
+function renderDayIntention(){var el=document.getElementById('dayIntentionInp');if(el){var k=viewKey();el.value=dayIntention[k]||'';}}
+function nightToggle(id){var k=viewKey();if(!nightChecks[k])nightChecks[k]={};if(nightChecks[k][id])delete nightChecks[k][id];else nightChecks[k][id]=true;sv('nightChecks',nightChecks);renderNight();}
+function nightOpenToggle(){var o=localStorage.getItem('nightOpen')==='1';try{localStorage.setItem('nightOpen',o?'0':'1');}catch(e){}renderNight();}
+function renderNight(){var host=document.getElementById('nightCheckTask');if(!host)return;var k=viewKey();var done=nightChecks[k]||{};
+  var ok=NIGHT_CHECKS.filter(function(c){return done[c.id];}).length;var all=ok===NIGHT_CHECKS.length;var open=localStorage.getItem('nightOpen')==='1';
+  var head='<div onclick="nightOpenToggle()" style="display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid var(--b);cursor:pointer;">'
+    +'<span class="chk" style="border-radius:50%;flex-shrink:0;'+(all?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'"></span>'
+    +'<span style="flex:1;font-size:14px;font-weight:600;'+(all?'color:var(--t3);text-decoration:line-through;':'')+'">🌙 Close the Loop — Exchange &amp; Protect</span>'
+    +'<span style="font-size:11px;color:var(--t3);">'+ok+'/'+NIGHT_CHECKS.length+' '+(open?'▾':'▸')+'</span></div>';
+  var body='';
+  if(open){body='<div style="padding:2px 0 8px 6px;">'+NIGHT_CHECKS.map(function(c){var on=!!done[c.id];return '<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0;"><button class="chk" style="border-radius:50%;margin-top:1px;flex-shrink:0;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="nightToggle(\''+c.id+'\')"></button><div style="flex:1;"><div style="font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+c.name+'</div><div style="font-size:11px;color:var(--t3);line-height:1.35;">'+c.note+'</div></div></div>';}).join('')+'</div>';}
+  host.innerHTML=head+body;
 }
 // ── DAILY PROTOCOL: morning intention + nightly state (Mind/Heart/Attraction) + what pulled me off ──
 let protocolLog=ld('protocolLog',{});
@@ -9871,6 +9914,9 @@ function renderAll(){
   safeCall(renderShootLog,'renderShootLog');
   safeCall(renderCloseout,'renderCloseout');
   safeCall(renderMeals,'renderMeals');
+  safeCall(renderCharge,'renderCharge');
+  safeCall(renderDayIntention,'renderDayIntention');
+  safeCall(renderNight,'renderNight');
   safeCall(renderMyBlocks,'renderMyBlocks');
   safeCall(renderPatterns,'renderPatterns');
   safeCall(renderProtocol,'renderProtocol');
@@ -9914,6 +9960,9 @@ function reloadFromStorage(){
   protocolLog=ld('protocolLog',{});
   customBlocks=ld('customBlocks',[]);
   customDone=ld('customDone',{});
+  chargeDone=ld('chargeDone',{});
+  dayIntention=ld('dayIntention',{});
+  nightChecks=ld('nightChecks',{});
   selfCheck=ld('selfCheck',{});
   personalTodos=ld('personalTodos',[]);
   listenProgram=ld('listenProgram',DEF_LISTEN);
