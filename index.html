@@ -878,22 +878,22 @@ html{scrollbar-width:auto;scrollbar-color:#3d3d3d var(--bg2);}
 
 /* ═══ CRM SKIN - clean light/gold, rounded (toggle via 🎨) ═══ */
 body.skin-crm{
-  --y:#e0a400; --gold:#e0a400; --bg:#fffdf5; --bg2:#ffffff; --bg3:#fff9e9;
+  --y:#e0a400; --gold:#e0a400; --bg:#fdf4c6; --bg2:#fffbe8; --bg3:#fdf0ba;
   --b:#efe2b4; --b2:#e9d79a; --b3:#cbb784; --t:#3a2f17; --t2:#8a784a; --t3:#b6a371; --ink:#3a2f17;
-  background:#fffdf5!important; color:#3a2f17!important;
+  background:#fdf4c6!important; color:#3a2f17!important;
 }
 body.skin-crm::after{display:none!important}
 body.skin-crm .card,body.skin-crm .mission-banner,body.skin-crm .goals-banner,body.skin-crm .plan-card,body.skin-crm .day-nav,body.skin-crm .modal,body.skin-crm .section-divider{
-  background:#fff!important;border:1px solid #f0e2b0!important;border-radius:18px!important;box-shadow:0 6px 22px -12px rgba(184,134,11,.30)!important;}
+  background:#fffbe8!important;border:1px solid #f0e2b0!important;border-radius:18px!important;box-shadow:0 6px 22px -12px rgba(184,134,11,.30)!important;}
 body.skin-crm .section-divider{box-shadow:none!important;border:none!important;border-bottom:2px solid #f0e2b0!important;border-radius:0!important}
-body.skin-crm .topbar{background:rgba(255,253,245,.92)!important;border:none!important;border-bottom:1px solid #f0e2b0!important;box-shadow:0 2px 12px -8px rgba(184,134,11,.3)!important}
+body.skin-crm .topbar{background:rgba(253,244,198,.95)!important;border:none!important;border-bottom:1px solid #f0e2b0!important;box-shadow:0 2px 12px -8px rgba(184,134,11,.3)!important}
 body.skin-crm .topbar-title,body.skin-crm .topbar-title span{text-transform:none!important;letter-spacing:-.01em!important}
 body.skin-crm .sec-headline{text-transform:none!important;letter-spacing:-.01em!important}
-body.skin-crm .btn,body.skin-crm .mood-chip,body.skin-crm .time-chip{border:1px solid #e9d79a!important;box-shadow:none!important;border-radius:999px!important;background:#fff!important;color:#3a2f17!important}
+body.skin-crm .btn,body.skin-crm .mood-chip,body.skin-crm .time-chip{border:1px solid #e9d79a!important;box-shadow:none!important;border-radius:999px!important;background:#fffdf2!important;color:#3a2f17!important}
 body.skin-crm .btn-y,body.skin-crm .mood-chip.active{background:#e0a400!important;color:#2a1e00!important;border-color:#e0a400!important}
-body.skin-crm .chk{border:2px solid #e9d79a!important;background:#fff!important;border-radius:50%!important}
+body.skin-crm .chk{border:2px solid #e9d79a!important;background:#fffdf2!important;border-radius:50%!important}
 body.skin-crm .chk.done{background:#e0a400!important;border-color:#e0a400!important}
-body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm select,body.skin-crm input,body.skin-crm textarea{background:#fff!important;border:1px solid #e9d79a!important;border-radius:12px!important;color:#3a2f17!important}
+body.skin-crm .inp,body.skin-crm .jta,body.skin-crm .plan-ta,body.skin-crm select,body.skin-crm input,body.skin-crm textarea{background:#fffdf2!important;border:1px solid #e9d79a!important;border-radius:12px!important;color:#3a2f17!important}
 body.skin-crm .sec-track,body.skin-crm .prog-track{background:#f3e8c6!important;border:none!important;border-radius:999px!important}
 body.skin-crm .sec-fill,body.skin-crm .prog-fill{background:#e0a400!important;border-radius:999px!important}
 
@@ -931,8 +931,10 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 .section-divider{text-align:center!important}
 .sec-eyebrow,.sec-headline,.gl-sec,.gl-line{text-align:center!important}
 .sec-underline{margin-left:auto!important;margin-right:auto!important}
-.card-hd{justify-content:center!important;gap:8px!important}
-.card-title{justify-content:center!important;text-align:center!important;flex:0 1 auto!important}
+.card{text-align:center!important}
+.choose-label{text-align:center!important}
+.card-hd{flex-wrap:wrap!important;justify-content:center!important;gap:6px!important}
+.card-title{flex:1 1 100%!important;justify-content:center!important;text-align:center!important}
 /* keep To-Do | Today side by side (don't stack until really narrow) */
 .dashboard>.grid-2{grid-template-columns:1fr 1fr!important;gap:12px!important}
 @media(max-width:560px){.dashboard>.grid-2{grid-template-columns:1fr!important}}
