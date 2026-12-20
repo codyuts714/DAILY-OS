@@ -919,7 +919,7 @@ body.skin-crm-dark .sec-track,body.skin-crm-dark .prog-track{background:#3a3320!
 body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!important;border-radius:999px!important}
 
 /* DOULA V1 — pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
-#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks{display:none!important}
+#cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks,#cardCharge{display:none!important}
 /* Center the app as a clean column on any screen */
 .dashboard{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
@@ -3908,13 +3908,20 @@ function doulaReshape(){
     var cp=document.getElementById('cardProtocol');
     // morning checklist first, protocol right under it (enforce each pass — last wins over app's own reorders)
     if(cm&&topbar){ topbar.insertAdjacentElement('afterend',cm); if(cp)cm.insertAdjacentElement('afterend',cp); }
-    // money under scoreboard
     var mz=document.getElementById('moneyZone'),sz=document.getElementById('scoreboardZone');
-    if(mz&&sz){ sz.insertAdjacentElement('afterend',mz); }
     // intimacy under evening journal, collapsed
     var ci=document.getElementById('cardIntimacy'),ej=document.getElementById('cardEveningJournal');
     if(ci&&ej&&!ci._moved){ ej.insertAdjacentElement('afterend',ci); ci._moved=1; }
     if(ci)_collapseCard(ci,'dc_intimacy',false);
+    // scoreboard below intimacy, money right under scoreboard
+    if(sz&&ci){ ci.insertAdjacentElement('afterend',sz); }
+    if(mz&&sz){ sz.insertAdjacentElement('afterend',mz); }
+    // substances below the money stuff
+    var cs=document.getElementById('cardSubstance');
+    if(cs&&mz){ mz.insertAdjacentElement('afterend',cs); }
+    // weekly charge block drops just above the patterns section
+    var cw=document.getElementById('cardChargeWeek'),sp=document.getElementById('secPatterns');
+    if(cw&&sp){ sp.insertAdjacentElement('beforebegin',cw); }
     // patterns collapsed by default (toggle via its divider)
     _collapseToggle(document.getElementById('secPatterns'),document.getElementById('cardPatterns'),'dc_patterns',false);
     // ensure the new morning/evening blocks are populated even if main render is delayed
