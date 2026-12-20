@@ -921,12 +921,18 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 /* DOULA V1 - pure pattern tracker. Hidden: business buckets, weekly deep work, day-type (shoot/office), the Shoot section, calendar, bonus, 30-day, contractor. Kept: morning/night checklists, journal, earnings, pattern trackers, build-your-own blocks. */
 #cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks,#cardCharge{display:none!important}
 /* Center the app as a clean column on any screen */
-.dashboard{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
-/* center section titles + card titles */
+/* wider two-column layout so the page isn't so tall */
+.dashboard{max-width:1060px!important;margin-left:auto!important;margin-right:auto!important;padding-left:20px!important;padding-right:20px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;align-items:start!important;grid-auto-flow:row dense!important}
+.dashboard>*{min-width:0!important;margin-bottom:0!important}
+/* daily flow + anything with charts stays full width; simple cards pair up 2-across */
+.dashboard>.topbar,.dashboard>.section-divider,.dashboard>.grid-2,#dayNav,#viewingPast,#secWinMorning,#cardMorning,#reflectZone,#cardProtocol,#cardEvening,#cardEveningJournal,#cardIntimacy,#scoreboardZone,#moneyZone{grid-column:1 / -1!important}
+@media(max-width:640px){.dashboard{grid-template-columns:1fr!important;padding-left:12px!important;padding-right:12px!important}.dashboard>*{grid-column:1 / -1!important}}
+/* center section titles + card headers */
 .section-divider{text-align:center!important}
 .sec-eyebrow,.sec-headline,.gl-sec,.gl-line{text-align:center!important}
 .sec-underline{margin-left:auto!important;margin-right:auto!important}
-.card-title{justify-content:center!important;text-align:center!important}
+.card-hd{justify-content:center!important;gap:8px!important}
+.card-title{justify-content:center!important;text-align:center!important;flex:0 1 auto!important}
 /* slimmer, cleaner goals + mission block */
 .mission-banner.mb-compact,.goals-banner.mb-compact{background:var(--bg2)!important;border:1px solid var(--b2)!important;border-left:2px solid var(--gold)!important;border-radius:10px!important;padding:8px 11px!important;margin-bottom:6px!important;min-height:0!important;box-shadow:none!important;gap:8px!important;align-items:center!important}
 .mb-compact .mission-label,.mb-compact .goals-label{font-size:9px!important;letter-spacing:.07em!important;margin:0!important;padding:0!important}
