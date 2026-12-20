@@ -922,6 +922,17 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 #cardDeepWork,#calCard,#cardBonus,#cardScoreboard30,#cardProduct,#cardBottle,#cardAdmin,#cardContent,#secWeeklyDW,#weeklyDeepWorkSummary,#contractorBlock,#dayScheduleCard,#cardUts,#cardClient,#cardSales,#cardMoney,.shoot-only,#secBuildMachine,#cardMorningJournal,#cardHelpHurt,#planTodayCard,#planDayCard,#secMyBlocks,#cardCharge{display:none!important}
 /* Center the app as a clean column on any screen */
 .dashboard{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+/* center section titles + card titles */
+.section-divider{text-align:center!important}
+.sec-eyebrow,.sec-headline,.gl-sec,.gl-line{text-align:center!important}
+.sec-underline{margin-left:auto!important;margin-right:auto!important}
+.card-title{justify-content:center!important;text-align:center!important}
+/* slimmer, cleaner goals + mission block */
+.mission-banner.mb-compact,.goals-banner.mb-compact{background:var(--bg2)!important;border:1px solid var(--b2)!important;border-left:2px solid var(--gold)!important;border-radius:10px!important;padding:8px 11px!important;margin-bottom:6px!important;min-height:0!important;box-shadow:none!important;gap:8px!important;align-items:center!important}
+.mb-compact .mission-label,.mb-compact .goals-label{font-size:9px!important;letter-spacing:.07em!important;margin:0!important;padding:0!important}
+.mb-compact .mission-items,.mb-compact .goals-items{font-size:11px!important;gap:5px!important}
+#reflectZone .section-divider{margin:10px 0 8px!important}
+#reflectZone .sec-underline{display:none!important}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -1527,7 +1538,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
   <div style="font-size:11px;color:var(--t2);margin-top:8px;padding-top:8px;border-top:1px solid var(--b);" id="dayScheduleTotal"></div>
 </div>
 
-<div class="section-divider">
+<div class="section-divider" id="secWinMorning">
   <div class="sec-eyebrow">🌅 Start</div>
   <div class="sec-headline">Win the Morning</div>
   <div class="sec-underline"></div>
@@ -2113,6 +2124,10 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
     <button class="btn btn-y btn-sm" onclick="saveJournal()">Save</button>
     <span id="journalSaved" style="font-size:11px;color:var(--green);display:none;">&#10003; Saved</span>
   </div>
+  <div style="margin-top:12px;border-top:1px solid var(--b);padding-top:10px;">
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">What pulled me off today</div>
+    <input class="inp" id="nightLeakInp" placeholder="What pulled you off center today?" onchange="protoText('leak',this)" style="margin:0;">
+  </div>
   <div class="jh-toggle" onclick="toggleJournalHistory()">
     <span>&#128214; Journal History <span id="jhCount" style="color:var(--t3);font-weight:400;"></span></span>
     <span id="jhArrow">&#9656;</span>
@@ -2272,7 +2287,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 <!-- LIFE MAINTENANCE — Laundry, Grocery, Car Cleaning: recurring upkeep, grouped
      together and kept separate from the daily/weekly business trackers. -->
 <div style="margin-bottom:10px;">
-<div class="card">
+<div class="card" id="cardMaint">
   <div class="card-hd">
     <div class="card-title"><span class="dot" style="background:var(--teal)"></span>&#129529; Life Maintenance</div>
   </div>
@@ -3906,8 +3921,17 @@ function doulaReshape(){
     var topbar=document.querySelector('.dashboard .topbar')||document.querySelector('.topbar');
     var cm=document.getElementById('cardMorning');
     var cp=document.getElementById('cardProtocol');
-    // morning checklist first, protocol right under it (enforce each pass — last wins over app's own reorders)
-    if(cm&&topbar){ topbar.insertAdjacentElement('afterend',cm); if(cp)cm.insertAdjacentElement('afterend',cp); }
+    var swm=document.getElementById('secWinMorning');
+    var rz=document.getElementById('reflectZone');
+    // top order: Win the Morning header → morning checklist → Reflect/Goals (under Today's Intention) → Daily Protocol
+    if(topbar){ var a=topbar;
+      if(swm){a.insertAdjacentElement('afterend',swm);a=swm;}
+      if(cm){a.insertAdjacentElement('afterend',cm);a=cm;}
+      if(rz){a.insertAdjacentElement('afterend',rz);a=rz;}
+      if(cp){a.insertAdjacentElement('afterend',cp);a=cp;}
+    }
+    // keep these collapsed by default (user opens when doing them)
+    ['cardMeals','cardMaint','cardCallFamily'].forEach(function(id){var c=document.getElementById(id);if(c)_collapseCard(c,'dc_'+id,false);});
     var mz=document.getElementById('moneyZone'),sz=document.getElementById('scoreboardZone');
     // intimacy under evening journal, collapsed
     var ci=document.getElementById('cardIntimacy'),ej=document.getElementById('cardEveningJournal');
@@ -4038,9 +4062,9 @@ function renderProtocol(){var el=document.getElementById('protoBody');if(!el)ret
     +'<input class="inp" placeholder="Today I\'m looking for ___" value="'+esc(day.intent)+'" onchange="protoText(\'intent\',this)" style="margin-bottom:14px;">'
     +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:2px;font-weight:700;">Night &middot; How I Showed Up</div>'
     +protoBattRow('&#129504; Mind','mind',day)+protoBattRow('&#10084;&#65039; Heart','heart',day)+protoBattRow('&#129522; Attraction','attraction',day)
-    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg &mdash; Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>'
-    +'<div class="proto-eyebrow" style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin:12px 0 2px;font-weight:700;">Night &middot; What Pulled Me Off</div>'
-    +'<input class="inp" placeholder="What pulled you off center today?" value="'+esc(day.leak)+'" onchange="protoText(\'leak\',this)">';
+    +'<div style="font-size:11px;color:var(--t3);margin:7px 0 2px;">14-day avg &mdash; Mind <b style="color:var(--t2);">'+avg('mind')+'</b> &middot; Heart <b style="color:var(--t2);">'+avg('heart')+'</b> &middot; Attraction <b style="color:var(--t2);">'+avg('attraction')+'</b></div>';
+  // "What pulled me off" now lives in the night journal — keep that input in sync
+  var _nl=document.getElementById('nightLeakInp');if(_nl)_nl.value=day.leak||'';
 }
 // ── SUBSTANCE TRACKER: tobacco / weed / alcohol + estimated times ──
 let substanceLog=ld('substanceLog',{});
@@ -10282,7 +10306,7 @@ function apply(){
   document.querySelectorAll('.sec-headline').forEach(function(h){
     var host=h.parentElement;if(!host||host.querySelector('.gl-sec'))return;
     var k=h.textContent.trim().toLowerCase().replace(/&amp;/g,'&');var s=SEC[k];if(!s)return;
-    var d=document.createElement('div');d.className='gl-sec';d.innerHTML=esc(s.p)+' '+chips(s.l);h.insertAdjacentElement('afterend',d);
+    var d=document.createElement('div');d.className='gl-sec';d.innerHTML=esc(s.p);h.insertAdjacentElement('afterend',d);
   });
   Object.keys(CARD).forEach(function(id){
     var c=document.getElementById(id);if(!c)return;var t=c.querySelector('.card-title');if(!t||c.querySelector('.gl-line'))return;
