@@ -933,13 +933,9 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 .mb-compact .mission-items,.mb-compact .goals-items{font-size:11px!important;gap:5px!important}
 #reflectZone .section-divider{margin:10px 0 8px!important}
 #reflectZone .sec-underline{display:none!important}
-/* goals as a clean checklist, not pills */
-.goals-items{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:1px!important}
-.goal-row{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer;user-select:none}
-.goal-row .goal-box{width:18px;height:18px;flex-shrink:0;border:1.5px solid var(--b2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--gold)}
-.goal-row .goal-line{font-size:13px;color:var(--t)}
-.goal-row.done .goal-box{background:var(--gold);border-color:var(--gold);color:#1a1205}
-.goal-row.done .goal-line{color:var(--t3);text-decoration:line-through}
+/* goals styled like the "Why I Do This" lines */
+.goal-m{font-size:13px;color:var(--t);background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:6px 12px;line-height:1.4;cursor:pointer;}
+.goal-m.done{color:var(--t3);text-decoration:line-through;}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -3035,9 +3031,7 @@ function renderGoals(){
   var el=document.getElementById('goalsItems');if(!el)return;
   el.innerHTML=goals.length
     ?goals.map(function(g,i){var on=!!g.done;
-      return '<div class="goal-row'+(on?' done':'')+'" onclick="toggleGoal('+i+')">'
-        +'<span class="goal-box">'+(on?'&#10003;':'')+'</span>'
-        +'<span class="goal-line">'+g.text+'</span></div>';
+      return '<span class="goal-m'+(on?' done':'')+'" onclick="toggleGoal('+i+')">'+(on?'&#10003; ':'')+g.text+'</span>';
     }).join('')
     :'<span style="font-size:11px;color:var(--t3)">No goals set yet — add real, finishable goals and check them off</span>';
 }
@@ -4029,7 +4023,7 @@ function exportPatterns(){var J=_journalsArr();var o=[];
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){_patCopy(txt,done);});}else{_patCopy(txt,done);}}catch(e){_patCopy(txt,done);}
 }
 // ── CHARGE (by the book) + TODAY'S INTENTION (morning) + NIGHT CHECKS (evening) ──
-let chargeDone=ld('chargeDone',{}); let dayIntention=ld('dayIntention',{}); let nightChecks=ld('nightChecks',{});
+let chargeDone=ld('chargeDone',{}); let dayIntention=ld('dayIntention',{}); let nightChecks=ld('nightChecks',{}); let chargeOpen={};
 const CHARGE_TASKS=[
   {id:'quiet',name:'10 min quiet',note:'Eyes closed, slow breathing, one phrase. Flow and calm come through daily practice, not reading about it — a calm baseline makes every decision better. (Law 18 · Daily quiet)'},
   {id:'sun',name:'Morning sun + air (15 min)',note:'Before the screen. Five fuel sources: food, air, light, sun, good people. Sun, air and movement are free charge — energy is the base of all output. (Law 46 · 40)'},
@@ -4042,8 +4036,18 @@ const NIGHT_CHECKS=[
   {id:'protect',name:'Protect your state',note:'Screens down, wind down. Guard sleep — it builds your reserves.'}
 ];
 function chargeToggle(id){var k=viewKey();if(!chargeDone[k])chargeDone[k]={};if(chargeDone[k][id])delete chargeDone[k][id];else chargeDone[k][id]=true;sv('chargeDone',chargeDone);renderCharge();}
+function chargeNoteToggle(id){chargeOpen[id]=!chargeOpen[id];renderCharge();}
 function renderCharge(){var el=document.getElementById('chargeList');if(!el)return;var k=viewKey();var done=chargeDone[k]||{};
-  el.innerHTML=CHARGE_TASKS.map(function(t){var on=!!done[t.id];return '<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0;"><button class="chk" style="border-radius:50%;margin-top:1px;flex-shrink:0;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="chargeToggle(\''+t.id+'\')"></button><div style="flex:1;"><div style="font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+t.name+'</div><div style="font-size:11px;color:var(--t3);line-height:1.35;">'+t.note+'</div></div></div>';}).join('');}
+  el.innerHTML=CHARGE_TASKS.map(function(t){var on=!!done[t.id];var op=!!chargeOpen[t.id];
+    return '<div style="padding:5px 0;">'
+      +'<div style="display:flex;gap:9px;align-items:center;">'
+        +'<button class="chk" style="border-radius:50%;flex-shrink:0;'+(on?'background:var(--gold)!important;border-color:var(--gold)!important;':'')+'" onclick="chargeToggle(\''+t.id+'\')"></button>'
+        +'<span style="flex:1;font-size:14px;'+(on?'color:var(--t3);text-decoration:line-through;':'')+'">'+t.name+'</span>'
+        +'<button onclick="chargeNoteToggle(\''+t.id+'\')" style="flex-shrink:0;font-size:10px;font-weight:700;color:var(--gold);background:var(--bg3);border:1px solid var(--b2);border-radius:999px;padding:3px 10px;cursor:pointer;">&#128220; '+(op?'Hide':'Law')+'</button>'
+      +'</div>'
+      +(op?'<div style="font-size:12px;color:var(--t3);line-height:1.4;margin:5px 0 2px 31px;">'+t.note+'</div>':'')
+    +'</div>';
+  }).join('');}
 function saveDayIntention(v){var k=viewKey();dayIntention[k]=v;sv('dayIntention',dayIntention);}
 function renderDayIntention(){var el=document.getElementById('dayIntentionInp');if(el){var k=viewKey();el.value=dayIntention[k]||'';}}
 function nightToggle(id){var k=viewKey();if(!nightChecks[k])nightChecks[k]={};if(nightChecks[k][id])delete nightChecks[k][id];else nightChecks[k][id]=true;sv('nightChecks',nightChecks);renderNight();}
