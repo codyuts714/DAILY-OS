@@ -933,6 +933,13 @@ body.skin-crm-dark .sec-fill,body.skin-crm-dark .prog-fill{background:#f5c542!im
 .mb-compact .mission-items,.mb-compact .goals-items{font-size:11px!important;gap:5px!important}
 #reflectZone .section-divider{margin:10px 0 8px!important}
 #reflectZone .sec-underline{display:none!important}
+/* goals as a clean checklist, not pills */
+.goals-items{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:1px!important}
+.goal-row{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer;user-select:none}
+.goal-row .goal-box{width:18px;height:18px;flex-shrink:0;border:1.5px solid var(--b2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--gold)}
+.goal-row .goal-line{font-size:13px;color:var(--t)}
+.goal-row.done .goal-box{background:var(--gold);border-color:var(--gold);color:#1a1205}
+.goal-row.done .goal-line{color:var(--t3);text-decoration:line-through}
 /* Contractor + manual payment logging moved to CRM — Revenue goes full width */
 .money-2col{display:block!important;grid-template-columns:1fr!important}
 /* Weekly Charge block fills the row */
@@ -3024,11 +3031,12 @@ function normalizeGoals(arr){
   }).filter(function(g){return g.text;});
 }
 function renderGoals(){
-  document.getElementById('goalsItems').innerHTML=goals.length
-    ?goals.map(function(g,i){
-      return '<span class="goal-pill'+(g.done?' done':'')+'" onclick="toggleGoal('+i+')">'
-        +'<span class="g-chk">'+(g.done?'&#10003;':'')+'</span>'
-        +'<span class="g-txt">'+g.text+'</span></span>';
+  var el=document.getElementById('goalsItems');if(!el)return;
+  el.innerHTML=goals.length
+    ?goals.map(function(g,i){var on=!!g.done;
+      return '<div class="goal-row'+(on?' done':'')+'" onclick="toggleGoal('+i+')">'
+        +'<span class="goal-box">'+(on?'&#10003;':'')+'</span>'
+        +'<span class="goal-line">'+g.text+'</span></div>';
     }).join('')
     :'<span style="font-size:11px;color:var(--t3)">No goals set yet — add real, finishable goals and check them off</span>';
 }
