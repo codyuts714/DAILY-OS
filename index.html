@@ -2393,8 +2393,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
       <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;">
         <button class="trend-rng" id="rng14d" onclick="setTrendRange('14d')">14D</button>
         <button class="trend-rng" id="rngMonth" onclick="setTrendRange('month')">Month</button>
-        <button class="trend-rng active" id="rngAll" onclick="setTrendRange('all')">All</button>
-        <button class="trend-rng" id="rngWeekly" onclick="setTrendRange('weekly')">Weekly</button>
+        <button class="trend-rng" id="rngAll" onclick="setTrendRange('all')">All</button>
+        <button class="trend-rng active" id="rngWeekly" onclick="setTrendRange('weekly')">Weekly</button>
       </div>
     </div>
     <div class="chart-wrap" style="height:110px;"><canvas id="trendChart"></canvas></div>
@@ -6133,7 +6133,7 @@ function calcStreak(hist){
   return{current,best,total};
 }
 
-let trendRange='all';
+let trendRange='weekly';
 function setTrendRange(r){
   trendRange=r;
   ['rng14d','rngMonth','rngAll','rngWeekly'].forEach(function(id){
@@ -6168,45 +6168,54 @@ function renderWeeklyTrendChart(hist){
   var start=new Date(2026,6,10);            // same all-time floor as the "All" view
   var s=new Date(start);s.setDate(s.getDate()-s.getDay()); // back up to that week's Sunday
   var now=new Date();
-  var labels=[],vals=[],counts=[];
+  var rawHist=ld('hist',{}),histS=ld('histSplit',{});
+  var revByDay={};(revAll()||[]).forEach(function(r){revByDay[r.date]=(revByDay[r.date]||0)+(+r.amount||0);});
+  var labels=[],ov=[],biz=[],life=[],money=[];
   var cur=new Date(s);
   while(cur<=now){
-    var sum=0,count=0;
+    var oS=0,oN=0,bS=0,bN=0,lS=0,lN=0,mSum=0;
     for(var i=0;i<7;i++){
       var d=new Date(cur);d.setDate(d.getDate()+i);
       if(d>now)break;
       if(d<start)continue;
       var k=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
-      if(hist[k]!==undefined){sum+=hist[k];count++;}
+      var lv=liveDayVals(k,rawHist,histS);
+      if(lv){ if(lv.v!=null){oS+=lv.v;oN++;} if(lv.b!=null){bS+=lv.b;bN++;} if(lv.p!=null){lS+=lv.p;lN++;} }
+      if(revByDay[k])mSum+=revByDay[k];
     }
     labels.push(cur.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
-    vals.push(count?Math.round(sum/count):null);
-    counts.push(count);
+    ov.push(oN?Math.round(oS/oN):null);
+    biz.push(bN?Math.round(bS/bN):null);
+    life.push(lN?Math.round(lS/lN):null);
+    money.push(mSum||null);
     cur.setDate(cur.getDate()+7);
   }
-  var nWeeks=vals.filter(function(v){return v!==null;}).length;
+  var nWeeks=ov.filter(function(v){return v!==null;}).length;
   var lbl=document.getElementById('trendLbl');
   if(lbl)lbl.textContent='Weekly averages \u00b7 '+nWeeks+' week'+(nWeeks===1?'':'s')+' tracked';
   if(typeof Chart==='undefined')return;
   if(trendChart)trendChart.destroy();
   var canvas=document.getElementById('trendChart');if(!canvas)return;
   var ctx=canvas.getContext('2d');
+  function line(label,data,color,axis){return {label:label,data:data,borderColor:color,backgroundColor:color+'22',fill:false,tension:0.35,spanGaps:true,pointBackgroundColor:color,pointRadius:3,pointHoverRadius:5,pointHitRadius:8,borderWidth:2.4,yAxisID:axis||'y'};}
   trendChart=new Chart(ctx,{
-    type:'bar',
-    data:{labels:labels,datasets:[{
-      label:'Weekly avg',
-      data:vals,
-      backgroundColor:vals.map(function(v){return v===null?'rgba(242,201,76,.08)':v>=80?'#f2c94c':v>=50?'rgba(242,201,76,.6)':'rgba(242,201,76,.32)';}),
-      borderRadius:4,borderSkipped:false,maxBarThickness:26
-    }]},
+    type:'line',
+    data:{labels:labels,datasets:[
+      line('Overall',ov,'#a855f7'),
+      line('Business',biz,'#f2c94c'),
+      line('Life',life,'#00d68f'),
+      line('Money',money,'#ff6b6b','y1')
+    ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
-      plugins:{legend:{display:false},
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:true,position:'top',align:'end',labels:{color:'#7c6a3f',boxWidth:8,boxHeight:8,usePointStyle:true,font:{size:9,weight:'600'},padding:8}},
         tooltip:{callbacks:{
           title:function(items){return 'Week of '+items[0].label;},
-          label:function(it){var i=it.dataIndex;return counts[i]?it.parsed.y+'% avg \u00b7 '+counts[i]+' day'+(counts[i]===1?'':'s'):'no data';}
+          label:function(it){var v=it.raw;if(v==null)return null;return it.dataset.label==='Money'?('Money: $'+v.toLocaleString()):(it.dataset.label+': '+v+'%');}
         }}},
-      scales:{x:{ticks:{color:'#7a7f8a',font:{size:8},maxTicksLimit:8,autoSkip:true},grid:{display:false}},
-              y:{ticks:{color:'#7a7f8a',font:{size:8},stepSize:25,callback:function(v){return v+'%';}},grid:{color:'rgba(255,255,255,.05)'},min:0,max:100}}}
+      scales:{x:{ticks:{color:'#7c6a3f',font:{size:8},maxTicksLimit:8,autoSkip:true},grid:{display:false}},
+              y:{ticks:{color:'#7c6a3f',font:{size:8},stepSize:25,callback:function(v){return v+'%';}},grid:{color:'rgba(58,45,23,.08)'},min:0,max:100},
+              y1:{position:'right',beginAtZero:true,ticks:{color:'#e0686d',font:{size:8},callback:function(v){return '$'+v;}},grid:{display:false}}}}
   });
 }
 
